@@ -1311,7 +1311,7 @@
         animators.push((_, dt) => mixer.update(dt));
       });
 
-      // The three skills keep their original orbit.
+      // Three elemental skills orbiting with luminous fading trails (no solid track ring)
       const fire = new THREE.Shape();
       fire.moveTo(0, -0.32);
       fire.bezierCurveTo(-0.42, -0.27, -0.28, 0.12, -0.09, 0.39);
@@ -1323,11 +1323,16 @@
         [-0.15, -0.4], [-0.05, -0.08], [-0.23, -0.08],
       ].map(([x, y]) => new THREE.Vector2(x, y)));
       const gemOptions = { depth: 0.08, bevelSize: 0.018, bevelThickness: 0.026, bevelSegments: 3 };
-      const flame = part(group, new THREE.ExtrudeGeometry(fire, gemOptions), solid(0xff5615, 0.65));
+
+      const flamePivot = new THREE.Group();
+      const flame = part(flamePivot, new THREE.ExtrudeGeometry(fire, gemOptions), solid(0xff5615, 0.65));
       const core = part(flame, new THREE.SphereGeometry(0.105, 12, 10), solid(0xffdb36, 1), 0, -0.135, 0.09);
       core.scale.y = 1.45;
+      group.add(flamePivot);
+
+      const icePivot = new THREE.Group();
       const ice = new THREE.Group();
-      group.add(ice);
+      icePivot.add(ice);
       const frost = solid(0x60edff, 0.64);
       const spike = new THREE.OctahedronGeometry(0.37);
       for (let i = 0; i < 3; i++) {
@@ -1335,22 +1340,51 @@
         shard.scale.set(0.21, 1, 0.25);
         shard.rotation.z = i * Math.PI / 3;
       }
-      const lightning = part(group, new THREE.ExtrudeGeometry(bolt, gemOptions), solid(0xf9a8ff, 0.92));
-      const skills = [flame, ice, lightning];
-      const path = [];
-      for (let i = 0; i <= 100; i++) {
-        const a = i * Math.PI / 50;
-        path.push(new THREE.Vector3(1.7 * Math.cos(a), 1.59 * Math.sin(a), -0.94 * Math.sin(a)));
+      group.add(icePivot);
+
+      const lightningPivot = new THREE.Group();
+      part(lightningPivot, new THREE.ExtrudeGeometry(bolt, gemOptions), solid(0xf9a8ff, 0.92));
+      group.add(lightningPivot);
+
+      const skills = [flamePivot, icePivot, lightningPivot];
+      const skillColors = [0xff6b2b, 0x5eeeff, 0xd884ff];
+      if (!isMini) {
+        skills.forEach((pivot, i) => {
+          pivot.add(createGlowSprite(skillColors[i], 1.28, 0.36));
+          const trail = new THREE.BufferGeometry();
+          trail.setAttribute("position", new THREE.BufferAttribute(new Float32Array(20 * 3), 3));
+          const tint = new THREE.Color(skillColors[i]);
+          const fade = [];
+          for (let j = 0; j < 20; j++) {
+            const k = (1 - j / 19) ** 2;
+            fade.push(tint.r * k, tint.g * k, tint.b * k);
+          }
+          trail.setAttribute("color", new THREE.Float32BufferAttribute(fade, 3));
+          const line = new THREE.Line(trail, new THREE.LineBasicMaterial({
+            vertexColors: true, transparent: true, opacity: 0.84, depthWrite: false, blending: THREE.AdditiveBlending,
+          }));
+          line.frustumCulled = false;
+          group.add(line);
+          pivot.userData.trail = trail.attributes.position;
+        });
       }
-      part(group, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 100, 0.014, 6), solid(0x9eacff, 0.45));
+
       group.add(createGlowSprite("#8b5cf6", 5.4, 0.58));
       animators.push(t => {
         group.lookAt(camera.position);
-        runner.rotation.y = t * 0.45 - Math.PI - 0.32;
-        skills.forEach((skill, i) => {
+        // Gentle three-quarter sway instead of continuous 360° spinning in place
+        runner.rotation.y = -Math.PI - 0.36 + Math.sin(t * 0.95) * 0.26;
+        skills.forEach((pivot, i) => {
           const a = i * Math.PI * 2 / 3 + t * 0.58;
-          skill.position.set(1.7 * Math.cos(a), 1.59 * Math.sin(a), -0.94 * Math.sin(a));
-          skill.rotation.y = 0.38 * Math.cos(a);
+          pivot.position.set(1.7 * Math.cos(a), 1.59 * Math.sin(a), -0.94 * Math.sin(a));
+          pivot.rotation.y = 0.38 * Math.cos(a);
+          const trail = pivot.userData.trail;
+          if (!trail) return;
+          for (let j = 0; j < trail.count; j++) {
+            const b = a - j * 0.058;
+            trail.setXYZ(j, 1.7 * Math.cos(b), 1.59 * Math.sin(b), -0.94 * Math.sin(b));
+          }
+          trail.needsUpdate = true;
         });
         ice.rotation.z = t * 0.8;
         flame.scale.y = 1 + 0.13 * Math.sin(t * 7);
@@ -2732,10 +2766,18 @@
   const hitMeshesMain = [];
   const hitMeshesProj = [];
 
+  const IDENTITY_QUAT = new THREE.Quaternion();
+  const _inspectUp = new THREE.Vector3();
+  const _inspectRight = new THREE.Vector3();
+  const _inspectQYaw = new THREE.Quaternion();
+  const _inspectQPitch = new THREE.Quaternion();
+
   function registerItem(parentCluster, hitList, item, builtGroup) {
     const wrapper = new THREE.Group();
     wrapper.position.set(item.pos[0], item.pos[1], item.pos[2]);
-    wrapper.add(builtGroup);
+    const inspectPivot = new THREE.Group();
+    inspectPivot.add(builtGroup);
+    wrapper.add(inspectPivot);
 
     const hitMesh = new THREE.Mesh(
       new THREE.SphereGeometry(item.hitRadius, 16, 16),
@@ -2748,12 +2790,21 @@
     hitList.push(hitMesh);
     meshRegistry.set(item.id, {
       wrapper,
+      inspectPivot,
+      inspectQuat: new THREE.Quaternion(),
+      inspectTargetQuat: new THREE.Quaternion(),
       inner: builtGroup,
       hitMesh,
       item,
       baseY: item.pos[1],
       phase: Math.random() * Math.PI * 2,
     });
+  }
+
+  function resetAllInspectQuats() {
+    for (const entry of meshRegistry.values()) {
+      entry.inspectTargetQuat.identity();
+    }
   }
 
   const mainBuilders = {
@@ -2812,6 +2863,7 @@
 
   function resetCamera(keepSelection) {
     if (!keepSelection) closeDrawer(false);
+    resetAllInspectQuats();
     const yaw = state.mode === "main" ? 0 : 0.08;
     // A reset after several full rotations should take the shortest route.
     state.targetCam.yaw = yaw + Math.round((state.cam.yaw - yaw) / (2 * Math.PI)) * 2 * Math.PI;
@@ -3329,6 +3381,7 @@
   }
 
   function openDrawerForItem(item) {
+    resetAllInspectQuats();
     state.selectedId = item.id;
     drawer.style.setProperty("--drawer-color", item.color);
     if (item.iconImg) {
@@ -3362,6 +3415,7 @@
 
   function closeDrawer(recenter) {
     state.selectedId = null;
+    resetAllInspectQuats();
     drawer.classList.remove("is-open");
     drawer.inert = true;
     drawer.setAttribute("aria-hidden", "true");
@@ -3678,7 +3732,23 @@
     for (let i = 0; i < shaderUniforms.length; i++) {
       shaderUniforms[i].uTime.value = elapsed;
     }
+    // Reset inspect pivots to neutral before animators so lookAt() computes cleanly in camera space
+    for (const entry of meshRegistry.values()) {
+      if (entry.inspectPivot.quaternion.w !== 1) {
+        entry.inspectPivot.quaternion.identity();
+        entry.inspectPivot.updateMatrixWorld(true);
+      }
+    }
+
     for (let i = 0; i < animators.length; i++) animators[i](elapsed, motionDt);
+
+    // Apply smooth 360° free-inspection quaternion ONLY to the focused artifact (outer view stays untouched)
+    const inspectEase = reduceMotion.matches ? 1 : 1 - Math.exp(-(state.pointer.down ? 24 : 11) * dt);
+    for (const entry of meshRegistry.values()) {
+      const targetQ = state.selectedId === entry.item.id ? entry.inspectTargetQuat : IDENTITY_QUAT;
+      entry.inspectQuat.slerp(targetQ, inspectEase);
+      entry.inspectPivot.quaternion.copy(entry.inspectQuat);
+    }
 
     const activeItems = getActiveItems();
     for (const item of activeItems) {
@@ -3760,8 +3830,19 @@
       if (Math.hypot(e.clientX - state.pointer.startX, e.clientY - state.pointer.startY) > 6) {
         state.pointer.moved = true;
       }
-      state.targetCam.yaw -= dx * 0.0068;
-      state.targetCam.pitch = Math.max(-0.08, Math.min(1.08, state.targetCam.pitch + dy * 0.0052));
+      if (state.selectedId) {
+        const selEntry = meshRegistry.get(state.selectedId);
+        if (selEntry) {
+          _inspectUp.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
+          _inspectRight.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
+          _inspectQYaw.setFromAxisAngle(_inspectUp, dx * 0.0095);
+          _inspectQPitch.setFromAxisAngle(_inspectRight, dy * 0.0095);
+          selEntry.inspectTargetQuat.premultiply(_inspectQYaw).premultiply(_inspectQPitch).normalize();
+        }
+      } else {
+        state.targetCam.yaw -= dx * 0.0068;
+        state.targetCam.pitch = Math.max(-0.08, Math.min(1.08, state.targetCam.pitch + dy * 0.0052));
+      }
     } else {
       if (e.pointerType !== "touch") pendingHover = e;
     }

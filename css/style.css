@@ -6648,9 +6648,9 @@ body .navbar-container .navbar-content .left .logo-image img {
 width: 100% !important;
 height: 100% !important;
 border-radius: 9999px !important;
-object-fit: cover;
-background: var(--background-color);
-padding: 2px;
+object-fit: contain;
+background: #14161c;
+padding: 3px;
 box-sizing: border-box;
 }
 body .navbar-container .navbar-content .left .logo-title,body .navbar-container .navbar-content .left .logo-title h1 {
