@@ -33,25 +33,85 @@
 
   if (!canvas || !stage) return;
 
-  // Load local Three.js, local GLTFLoader, and smooth NetEase 3D paths in parallel
+  // 0-100% Unified Asset Preloader (blocks reveal until CSS, 3D modules, all GLB models & icon textures finish!)
+  const loaderEl = document.getElementById("realm-loader");
+  const loaderPctEl = document.getElementById("realm-loader-pct");
+  const loaderFillEl = document.getElementById("realm-loader-fill");
+  const loaderStatusEl = document.getElementById("realm-loader-status");
+  const progressTasks = new Map();
+  const pendingAssets = [];
+  let loaderDone = false;
+  let loaderShownPct = 0;
+  let loaderRaf = 0;
+
+  function addProgressTask(id, weight) {
+    if (!progressTasks.has(id)) progressTasks.set(id, { weight, ratio: 0 });
+  }
+  function setProgressTask(id, ratio) {
+    const t = progressTasks.get(id);
+    if (!t) return;
+    t.ratio = Math.max(t.ratio, Math.min(1, Number(ratio) || 0));
+  }
+  function computeRawProgress() {
+    let totalW = 0, doneW = 0;
+    for (const t of progressTasks.values()) {
+      totalW += t.weight;
+      doneW += t.weight * t.ratio;
+    }
+    return totalW > 0 ? doneW / totalW : 0;
+  }
+  function renderLoaderUi(pct, statusText) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (loaderPctEl) loaderPctEl.textContent = clamped + "%";
+    if (loaderFillEl) loaderFillEl.style.width = clamped + "%";
+    if (loaderStatusEl && statusText) loaderStatusEl.textContent = statusText;
+  }
+  function tickLoaderUi() {
+    if (loaderDone || !root.isConnected) return;
+    const raw = computeRawProgress() * 99;
+    const target = Math.max(loaderShownPct, raw);
+    loaderShownPct += (target - loaderShownPct) * 0.22;
+    if (target - loaderShownPct < 0.2) loaderShownPct = target;
+    let msg = "正在加载 3D 引擎与样式…";
+    if (loaderShownPct >= 82) msg = "正在装配图标贴图与星系…";
+    else if (loaderShownPct >= 14) msg = "正在加载 3D 建模与材质…";
+    renderLoaderUi(loaderShownPct, msg);
+    loaderRaf = requestAnimationFrame(tickLoaderUi);
+  }
+  addProgressTask("css", 5);
+  addProgressTask("three", 6);
+  addProgressTask("gltf", 3);
+  addProgressTask("utils", 2);
+  addProgressTask("nePaths", 2);
+  addProgressTask("compile", 4);
+  if (loaderEl) loaderRaf = requestAnimationFrame(tickLoaderUi);
+
+  // Load stylesheet, local Three.js, local GLTFLoader, and smooth NetEase 3D paths in parallel
   let THREE;
   let GLTFLoader, mergeGeometries;
   let neteasePaths = [];
   try {
+    const cssWait = typeof window.__EM_WAIT_CSS__ === "function"
+      ? window.__EM_WAIT_CSS__("about-islands.css", 3500).then(() => setProgressTask("css", 1))
+      : Promise.resolve().then(() => setProgressTask("css", 1));
     const [threeMod, gltfMod, geometryUtils, neResp] = await Promise.all([
-      window.__ELECMARK_THREE__
+      (window.__ELECMARK_THREE__
         ? Promise.resolve(window.__ELECMARK_THREE__)
-        : import("/about/three.module.min.js").then((m) => (window.__ELECMARK_THREE__ = m)),
-      window.__ELECMARK_GLTFLOADER__
+        : import("/about/three.module.min.js").then((m) => (window.__ELECMARK_THREE__ = m))
+      ).then((m) => { setProgressTask("three", 1); return m; }),
+      (window.__ELECMARK_GLTFLOADER__
         ? Promise.resolve(window.__ELECMARK_GLTFLOADER__)
-        : import("/about/GLTFLoader.js").then((m) => (window.__ELECMARK_GLTFLOADER__ = m)),
-      import("/about/BufferGeometryUtils.js"),
-      window.__ELECMARK_NE_PATHS_V2__
+        : import("/about/GLTFLoader.js").then((m) => (window.__ELECMARK_GLTFLOADER__ = m))
+      ).then((m) => { setProgressTask("gltf", 1); return m; }),
+      import("/about/BufferGeometryUtils.js").then((m) => { setProgressTask("utils", 1); return m; }),
+      (window.__ELECMARK_NE_PATHS_V2__
         ? Promise.resolve(window.__ELECMARK_NE_PATHS_V2__)
         : fetch("/about/assets/netease-logo-paths.json?v=2")
             .then((r) => (r.ok ? r.json() : []))
             .then((d) => (window.__ELECMARK_NE_PATHS_V2__ = d))
-            .catch(() => []),
+            .catch(() => [])
+      ).then((d) => { setProgressTask("nePaths", 1); return d; }),
+      cssWait,
     ]);
     THREE = threeMod;
     GLTFLoader = gltfMod.GLTFLoader;
@@ -59,10 +119,18 @@
     neteasePaths = Array.isArray(neResp) ? neResp : [];
   } catch (err) {
     console.error("[About 3D] Failed to initialize 3D modules:", err);
+    loaderDone = true;
+    cancelAnimationFrame(loaderRaf);
+    root.classList.add("is-ready");
+    if (loaderEl) loaderEl.classList.add("is-done");
     return;
   }
 
-  if (!document.body.contains(root)) return;
+  if (!document.body.contains(root)) {
+    loaderDone = true;
+    cancelAnimationFrame(loaderRaf);
+    return;
+  }
 
   /* =========================================================================
      DATA MODEL (All 6 projects have real covers & direct post/video links)
@@ -1140,20 +1208,106 @@
     return badge;
   }
 
-  // Load once per scene & cache raw GLB ArrayBuffers across Swup navigations.
+  // Load once per scene & cache raw GLB ArrayBuffers across Swup navigations (with streaming byte progress!)
   const projectLoader = new GLTFLoader();
+  const sharedTexLoader = new THREE.TextureLoader();
+  function loadTrackedTexture(url, weight = 1.0) {
+    const taskId = "tex:" + url;
+    addProgressTask(taskId, weight);
+    let resolveDone;
+    const donePromise = new Promise((res) => { resolveDone = res; });
+    pendingAssets.push(donePromise);
+    const tex = sharedTexLoader.load(
+      url,
+      () => { setProgressTask(taskId, 1); resolveDone(tex); },
+      undefined,
+      () => { setProgressTask(taskId, 1); resolveDone(tex); }
+    );
+    return tex;
+  }
+  function loadTrackedTextureAsync(url, weight = 1.0) {
+    const taskId = "tex:" + url;
+    addProgressTask(taskId, weight);
+    const p = sharedTexLoader.loadAsync(url).then(
+      (tex) => { setProgressTask(taskId, 1); return tex; },
+      (err) => { setProgressTask(taskId, 1); throw err; }
+    );
+    pendingAssets.push(p.catch(() => {}));
+    return p;
+  }
+  function preloadImageAsset(url, weight = 0.8) {
+    const taskId = "img:" + url;
+    addProgressTask(taskId, weight);
+    const p = new Promise((resolve) => {
+      const img = new Image();
+      const finish = () => { setProgressTask(taskId, 1); resolve(); };
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = url;
+      if (img.complete) finish();
+    });
+    pendingAssets.push(p);
+    return p;
+  }
+  // Preload drawer & digest images so opening any card or scrolling digest is instant
+  preloadImageAsset("/about/assets/netease-logo-white.png", 0.8);
+  preloadImageAsset("/about/assets/cover-shengyu.jpg", 1.2);
+  preloadImageAsset("/about/assets/cover-wuxiang.jpg", 1.0);
+
+  const GLB_WEIGHTS = {
+    "xbox-elite-2.glb": 42,
+    "nexus-hero.glb": 10,
+    "office-projectiles.glb": 3,
+    "genie-player.glb": 3,
+    "guardian-masks.glb": 3,
+    "wuxiang-mask.glb": 2,
+  };
   const glbBufCache = (window.__ELECMARK_GLB_BUF__ = window.__ELECMARK_GLB_BUF__ || new Map());
+  function fetchGlbWithProgress(url, taskId) {
+    return fetch(url).then(async (r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
+      const total = parseInt(r.headers.get("content-length") || "0", 10);
+      if (!r.body || !total) {
+        const buf = await r.arrayBuffer();
+        setProgressTask(taskId, 0.85);
+        return buf;
+      }
+      const reader = r.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          chunks.push(value);
+          received += value.byteLength;
+          setProgressTask(taskId, Math.min(0.85, (received / total) * 0.85));
+        }
+      }
+      const out = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return out.buffer;
+    });
+  }
   function fetchGlbCached(url) {
+    const base = url.split("/").pop().split("?")[0];
+    const taskId = "glb:" + base;
+    addProgressTask(taskId, GLB_WEIGHTS[base] || 3);
     if (!glbBufCache.has(url)) {
-      glbBufCache.set(
-        url,
-        fetch(url).then((r) => {
-          if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
-          return r.arrayBuffer();
-        })
-      );
+      glbBufCache.set(url, fetchGlbWithProgress(url, taskId));
+    } else {
+      setProgressTask(taskId, 0.85);
     }
-    return glbBufCache.get(url).then((buf) => projectLoader.parseAsync(buf.slice(0), ""));
+    const p = glbBufCache.get(url)
+      .then((buf) => projectLoader.parseAsync(buf.slice(0), ""))
+      .then((gltf) => { setProgressTask(taskId, 1); return gltf; })
+      .catch((err) => { setProgressTask(taskId, 1); throw err; });
+    pendingAssets.push(p.catch(() => {}));
+    return p;
   }
   const models = new Map();
   let disposed = false;
@@ -1167,9 +1321,10 @@
         )
       );
     }
-    models.get(name).then((model) => {
+    const attachPromise = models.get(name).then((model) => {
       if (model && !disposed && document.body.contains(root)) attach(model.scene, model.animations);
     });
+    pendingAssets.push(attachPromise.catch(() => {}));
   }
 
   function solid(color, glow = 0.08) {
@@ -1477,7 +1632,7 @@
     const rig = new THREE.Group();
     group.add(rig, createGlowSprite("#0ea5ff", 5.5, 0.49));
     if (!oceanMap) {
-      oceanMap = new THREE.TextureLoader().load("/about/assets/ocean-earth.jpg");
+      oceanMap = loadTrackedTexture("/about/assets/ocean-earth.jpg", 1.8);
       oceanMap.colorSpace = THREE.SRGBColorSpace;
     }
     const globe = part(rig, new THREE.SphereGeometry(1.47, 64, 40), new THREE.MeshStandardMaterial({
@@ -1987,7 +2142,6 @@
 
     // Education timeline
     // Hover or focus reveals a single left-to-right pulse.
-    const texLoader = new THREE.TextureLoader();
     const schoolMilestones = [
       {
         img: "/about/assets/school-szsy.jpg",
@@ -2036,7 +2190,7 @@
     archGroup.add(bead, comet);
 
     const schoolItems = schoolMilestones.map((cfg) => {
-      const tex = texLoader.load(cfg.img);
+      const tex = loadTrackedTexture(cfg.img, 1.4);
       tex.colorSpace = THREE.SRGBColorSpace;
 
       const medalGroup = new THREE.Group();
@@ -2186,7 +2340,7 @@
       logoMeshes.scale.setScalar(1.06);
       logoPivot.add(logoMeshes);
     } else {
-      const tex = new THREE.TextureLoader().load("/about/assets/netease-logo.png");
+      const tex = loadTrackedTexture("/about/assets/netease-logo.png", 1.0);
       tex.colorSpace = THREE.SRGBColorSpace;
       logoPivot.add(
         new THREE.Mesh(
@@ -2233,13 +2387,12 @@
     }
     uvAttr.needsUpdate = true;
 
-    const texLoader = new THREE.TextureLoader();
     // Only add the corner mark to artwork that ships without one.
-    const mark = texLoader.loadAsync("/about/assets/game-onmyoji.webp");
+    const mark = loadTrackedTextureAsync("/about/assets/game-onmyoji.webp", 0.6);
     function cardTexture(card) {
-      if (!card.needsMark) return texLoader.load(card.img);
+      if (!card.needsMark) return loadTrackedTexture(card.img, 1.0);
       const texture = new THREE.Texture();
-      Promise.all([texLoader.loadAsync(card.img), mark]).then(([icon, logo]) => {
+      const composePromise = Promise.all([loadTrackedTextureAsync(card.img, 1.0), mark]).then(([icon, logo]) => {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 256;
         const ctx = canvas.getContext("2d");
@@ -2260,11 +2413,12 @@
         texture.needsUpdate = true;
         icon.dispose();
       }).catch(() => {
-        texLoader.load(card.img, original => {
+        sharedTexLoader.load(card.img, original => {
           texture.image = original.image;
           texture.needsUpdate = true;
         });
       });
+      pendingAssets.push(composePromise);
       return texture;
     }
 
@@ -3088,7 +3242,6 @@
     }
     sUv.needsUpdate = true;
 
-    const skillTexLoader = new THREE.TextureLoader();
     // 8 Skill Peripheral Tiles — Mode 3: 4-Quadrant PCB Circuit Matrix (non-rotating)
     // Overview: 100% pure metallic CPU (icons hidden inside chip); Hover: traces peek; Focus: 90°/45° PCB beams shoot out!
     const skillCircuitNodes = [
@@ -3154,7 +3307,7 @@
       via.position.copy(pts[0]);
       pcbMatrixGroup.add(via);
 
-      const tex = skillTexLoader.load(cfg.img);
+      const tex = loadTrackedTexture(cfg.img, 0.9);
       tex.colorSpace = THREE.SRGBColorSpace;
       const tileGroup = new THREE.Group();
       const tileTilt = new THREE.Group();
@@ -3296,7 +3449,7 @@
       metalness: 0.45,
     });
 
-    fetchGlbCached("/about/assets/xbox-elite-2.glb")
+    const xboxAttachPromise = fetchGlbCached("/about/assets/xbox-elite-2.glb")
       .then((gltf) => {
         if (!document.body.contains(root)) return;
         const model = gltf.scene;
@@ -3364,6 +3517,7 @@
       .catch((err) => {
         console.error("[About 3D] Failed to load xbox-elite-2.glb:", err);
       });
+    pendingAssets.push(xboxAttachPromise);
 
     // 6 Orbiting Beveled 3D Glossy Gaming Platform Tiles + Color-Matched GLSL Flowing Comet Trails!
     function makePlatformRoundedSquare(size, r) {
@@ -3400,7 +3554,6 @@
     }
     pUv.needsUpdate = true;
 
-    const platTexLoader = new THREE.TextureLoader();
     // 6 Gaming Platform Tiles — Mode 4: Console Holographic Radial Carousel (Pedestal -> Stepped Weapon Wheel)
     // Overview: low horizontal pedestal ring beneath grips (zero front obstruction!);
     // Focus: lifts to waist-level tilted radial carousel with stepped 60° console detent spotlighting each platform!
@@ -3441,7 +3594,7 @@
       const comet = makeCircularCometRibbon(baseCarouselR, -1, cfg.head, cfg.tail, 0.88, 0.082, 0.88);
       slotGroup.add(comet);
 
-      const tex = platTexLoader.load(cfg.img);
+      const tex = loadTrackedTexture(cfg.img, 0.9);
       tex.colorSpace = THREE.SRGBColorSpace;
       const tileGroup = new THREE.Group();
       const tileTilt = new THREE.Group();
@@ -4579,7 +4732,7 @@
       return;
     }
 
-    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    const dt = lastTs ? Math.max(0.001, Math.min(0.05, (ts - lastTs) / 1000)) : 0.016;
     lastTs = ts;
     const motionDt = reduceMotion.matches ? 0 : dt;
     elapsed += motionDt;
@@ -4903,6 +5056,8 @@
   function cleanup() {
     if (disposed) return;
     disposed = true;
+    loaderDone = true;
+    cancelAnimationFrame(loaderRaf);
     canvasObserver.disconnect();
     stageObserver.disconnect();
     pinObserver.disconnect();
@@ -4942,17 +5097,44 @@
 
   window.__ELECMARK_ABOUT_CLEANUP__ = cleanup;
 
-  // Boot!
+  // Boot: wait until EVERY GLB 3D model, icon texture & shader compilation is ready before revealing at 100%!
   applySceneTheme();
   document.addEventListener("swup:content:replace", cleanupIfDetached);
   drawer.inert = true;
   canvasObserver.observe(canvas);
-  stageObserver.observe(stage);
   resize();
   rebuildPins();
   resetCamera(true);
   updateHudChrome();
   renderDigest();
   digestEl.classList.add("is-visible");
+
+  await Promise.race([
+    Promise.allSettled(pendingAssets),
+    new Promise((res) => setTimeout(res, 20000)),
+  ]);
+  if (disposed || !document.body.contains(root)) return;
+
+  // Warm up GPU shaders & paint two clean initial frames before lifting the loader veil
+  resize();
+  try { renderer.compile(scene, camera); } catch (_) {}
+  setProgressTask("compile", 1);
+  tick(performance.now());
+  cancelAnimationFrame(rafId);
+  rafId = 0;
+  tick(performance.now() + 16);
+  cancelAnimationFrame(rafId);
+  rafId = 0;
+  lastTs = 0;
+
+  loaderDone = true;
+  cancelAnimationFrame(loaderRaf);
+  renderLoaderUi(100, "星系就绪");
+  await new Promise((res) => setTimeout(res, reduceMotion.matches ? 20 : 180));
+  if (disposed || !document.body.contains(root)) return;
+
+  root.classList.add("is-ready");
+  if (loaderEl) loaderEl.classList.add("is-done");
+  stageObserver.observe(stage);
   rafId = requestAnimationFrame(tick);
 })();

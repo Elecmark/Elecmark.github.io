@@ -124,15 +124,30 @@
     }
   }
 
+  const loaderEl = document.getElementById("folio-loader");
+  const revealRoom = () => {
+    root.classList.add("is-ready");
+    if (loaderEl) loaderEl.classList.add("is-done");
+  };
+
   let rawItems = [];
   try {
-    const resp = await fetch(root.dataset.source || "/portfolio/data.json");
+    const cssWait = typeof window.__EM_WAIT_CSS__ === "function"
+      ? window.__EM_WAIT_CSS__("portfolio-room.css", 3200)
+      : Promise.resolve();
+    const [resp] = await Promise.all([
+      fetch(root.dataset.source || "/portfolio/data.json"),
+      cssWait,
+    ]);
     const json = await resp.json();
     rawItems = Array.isArray(json.items) ? json.items : [];
   } catch (err) {
     console.error("[FolioRoom] Failed to load data:", err);
   }
-  if (!rawItems.length) return;
+  if (!rawItems.length) {
+    revealRoom();
+    return;
+  }
 
   const BOOKS = rawItems.map((it, i) => {
     const pal = PALETTES[i % PALETTES.length];
@@ -400,7 +415,7 @@
       sh,
       frontEl,
       sheenEl,
-      releaseAt: reduceMotion.matches ? 0 : 0.25 + i * 0.07,
+      releaseAt: reduceMotion.matches ? 0 : 0.02 + i * 0.038,
       p: { x: startX, y: startY, z: -80, rx: 0, ry: 0, rz: b.tilt, s: reduceMotion.matches ? 1 : 0.15, o: reduceMotion.matches ? 1 : 0, open: 0 },
       v: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0, o: 0, open: 0 },
       target: { x: startX, y: startY, z: 0, rx: 0, ry: 0, rz: b.tilt, s: 1, o: 1, open: 0 },
@@ -971,7 +986,7 @@
       cleanup();
       return;
     }
-    const dt = lastTs ? Math.min(0.033, (ts - lastTs) / 1000) : 0.016;
+    const dt = lastTs ? Math.max(0.001, Math.min(0.033, (ts - lastTs) / 1000)) : 0.016;
     lastTs = ts;
     elapsed += dt;
 
@@ -1047,5 +1062,28 @@
 
   window.__ELECMARK_FOLIO_CLEANUP__ = cleanup;
   document.addEventListener("swup:content:replace", cleanupIfDetached);
+
+  // Wait briefly for book cover thumbnails so covers & palettes are crisp before revealing!
+  const coverImgs = Array.from(stage.querySelectorAll("img"));
+  const waitCovers = Promise.all(
+    coverImgs.map((img) =>
+      img.complete
+        ? Promise.resolve()
+        : new Promise((res) => {
+            img.addEventListener("load", res, { once: true });
+            img.addEventListener("error", res, { once: true });
+          })
+    )
+  );
+  await Promise.race([waitCovers, new Promise((res) => setTimeout(res, 1800))]);
+  if (disposed || !root.isConnected) return;
+
+  // Paint initial book placements cleanly before lifting the transition veil
+  computeMetrics();
+  buildRingLut();
+  tick(performance.now());
+  cancelAnimationFrame(rafId);
+  lastTs = 0;
   rafId = requestAnimationFrame(tick);
+  requestAnimationFrame(revealRoom);
 })();

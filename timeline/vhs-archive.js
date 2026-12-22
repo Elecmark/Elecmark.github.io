@@ -40,15 +40,30 @@
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const loaderEl = document.getElementById("vhs-loader");
+  const revealArchive = () => {
+    root.classList.add("is-ready");
+    if (loaderEl) loaderEl.classList.add("is-done");
+  };
+
   let items = [];
   try {
-    const resp = await fetch(root.dataset.source || "/timeline/data.json");
+    const cssWait = typeof window.__EM_WAIT_CSS__ === "function"
+      ? window.__EM_WAIT_CSS__("vhs-archive.css", 3200)
+      : Promise.resolve();
+    const [resp] = await Promise.all([
+      fetch(root.dataset.source || "/timeline/data.json"),
+      cssWait,
+    ]);
     const json = await resp.json();
     items = Array.isArray(json.items) ? json.items : [];
   } catch (err) {
     console.error("[VhsArchive] Failed to load timeline data:", err);
   }
-  if (!items.length) return;
+  if (!items.length) {
+    revealArchive();
+    return;
+  }
 
   // Curated archival screen-print palettes (inspired by Leon Vasari cobalt / vermilion / ink / forest / ochre)
   const PALETTES = [
@@ -905,5 +920,30 @@
 
   window.__ELECMARK_VHS_CLEANUP__ = cleanup;
   document.addEventListener("swup:content:replace", cleanupIfDetached);
+
+  // Measure & place initial tapes once, wait briefly for visible tape cover thumbnails, then lift veil cleanly!
+  measureGeometry();
+  tick(performance.now());
+  cancelAnimationFrame(rafId);
+  lastTs = 0;
+  const visibleImgs = Array.from(stageEl.querySelectorAll(".vhs-tape"))
+    .filter((el) => el.style.display !== "none")
+    .flatMap((el) => Array.from(el.querySelectorAll("img")));
+  const waitVisibleCovers = Promise.all(
+    visibleImgs.map((img) => {
+      img.loading = "eager";
+      return img.complete
+        ? Promise.resolve()
+        : new Promise((res) => {
+            img.addEventListener("load", res, { once: true });
+            img.addEventListener("error", res, { once: true });
+          });
+    })
+  );
+  await Promise.race([waitVisibleCovers, new Promise((res) => setTimeout(res, 1800))]);
+  if (disposed || !root.isConnected) return;
+
+  measureGeometry();
   rafId = requestAnimationFrame(tick);
+  requestAnimationFrame(revealArchive);
 })();
