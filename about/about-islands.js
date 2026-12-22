@@ -451,8 +451,12 @@
   }
 
   const glowSpriteMats = [];
+  const glowSprites = [];
   const trailMats = [];
   const orbitTrackMats = [];
+  const _glowParentW = new THREE.Vector3();
+  const _glowDir = new THREE.Vector3();
+  const _glowTargetW = new THREE.Vector3();
 
   function registerTrailMat(mat, baseOpacity) {
     mat.userData.baseOpacity = baseOpacity;
@@ -605,6 +609,11 @@
     glowSpriteMats.push(mat);
     const sp = new THREE.Sprite(mat);
     sp.scale.set(scale, scale, 1);
+    sp.renderOrder = -5;
+    sp.userData.baseScale = scale;
+    // Push backdrop glow strictly behind the 3D mesh volume along the view ray so it never z-slices tilted models!
+    sp.userData.pushBack = scale > 2.5 ? 2.8 : 0.75;
+    glowSprites.push(sp);
     return sp;
   }
 
@@ -3023,63 +3032,98 @@
         console.error("[About 3D] Failed to load xbox-elite-2.glb:", err);
       });
 
-    // TWO CROSSED "X"-SHAPED ORBITAL RINGS — ONE PEARL WHITE, ONE OBSIDIAN BLACK!
-    const whiteRingMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      metalness: 0.35,
-      roughness: 0.06,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      iridescence: 0.55,
-      emissive: 0xf1f5f9,
-      emissiveIntensity: 0.45,
-      envMapIntensity: 2.2,
+    // 6 Orbiting Beveled 3D Glossy Gaming Platform Tiles + Color-Matched GLSL Flowing Comet Trails!
+    function makePlatformRoundedSquare(size, r) {
+      const h = size / 2;
+      const s = new THREE.Shape();
+      s.moveTo(-h + r, -h);
+      s.lineTo(h - r, -h);
+      s.quadraticCurveTo(h, -h, h, -h + r);
+      s.lineTo(h, h - r);
+      s.quadraticCurveTo(h, h, h - r, h);
+      s.lineTo(-h + r, h);
+      s.quadraticCurveTo(-h, h, -h, h - r);
+      s.lineTo(-h, -h + r);
+      s.quadraticCurveTo(-h, -h, -h + r, -h);
+      return s;
+    }
+
+    const platFrameGeo = new THREE.ExtrudeGeometry(makePlatformRoundedSquare(0.58, 0.13), {
+      depth: 0.052,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.02,
+      bevelSegments: 5,
+      curveSegments: 14,
     });
-    const blackRingMat = new THREE.MeshPhysicalMaterial({
-      color: 0x090b10,
-      metalness: 0.94,
-      roughness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      iridescence: 0.4,
-      emissive: 0x111827,
-      emissiveIntensity: 0.15,
-      envMapIntensity: 2.4,
+    platFrameGeo.translate(0, 0, -0.026);
+
+    const pInner = 0.52;
+    const pHalf = pInner / 2;
+    const platFaceGeo = new THREE.ShapeGeometry(makePlatformRoundedSquare(pInner, 0.11), 14);
+    const pUv = platFaceGeo.attributes.uv;
+    for (let k = 0; k < pUv.count; k++) {
+      pUv.setXY(k, (pUv.getX(k) + pHalf) / pInner, (pUv.getY(k) + pHalf) / pInner);
+    }
+    pUv.needsUpdate = true;
+
+    const platTexLoader = new THREE.TextureLoader();
+    const platformOrbits = [
+      { img: "/about/assets/platform-steam.webp",       radius: 2.38, tilt: [0.32, 0.16, 0.28],   head: 0x66c0f4, tail: 0x1b2838, bezel: 0x1e3a5f, speed: 0.46,  phase: 0.2,  roll: -0.11 },
+      { img: "/about/assets/platform-switch.webp",      radius: 2.54, tilt: [-0.36, 0.30, -0.34], head: 0xff4b4b, tail: 0xb91c1c, bezel: 0x991b1b, speed: -0.42, phase: 1.25, roll: 0.12  },
+      { img: "/about/assets/platform-playstation.webp", radius: 2.66, tilt: [0.44, -0.26, -0.20], head: 0x3b82f6, tail: 0x1d4ed8, bezel: 0x1e3a8a, speed: 0.39,  phase: 2.35, roll: -0.09 },
+      { img: "/about/assets/platform-xbox.webp",        radius: 2.44, tilt: [-0.26, -0.36, 0.42], head: 0x22c55e, tail: 0x15803d, bezel: 0x14532d, speed: -0.44, phase: 3.45, roll: 0.11  },
+      { img: "/about/assets/platform-epic.webp",        radius: 2.72, tilt: [0.20, 0.44, -0.44],  head: 0xe2e8f0, tail: 0x64748b, bezel: 0x334155, speed: 0.36,  phase: 4.5,  roll: -0.10 },
+      { img: "/about/assets/platform-taptap.webp",      radius: 2.48, tilt: [-0.42, -0.18, -0.28],head: 0x2dd4bf, tail: 0x0891b2, bezel: 0x0e7490, speed: -0.40, phase: 5.5,  roll: 0.10  },
+    ];
+
+    const platformOrbitItems = [];
+    platformOrbits.forEach((cfg) => {
+      const planeGroup = new THREE.Group();
+      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+
+      const armGroup = new THREE.Group();
+      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.head, cfg.tail, 1.56, 0.092, 0.94));
+
+      const tex = platTexLoader.load(cfg.img);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const tileGroup = new THREE.Group();
+      const tileTilt = new THREE.Group();
+      const bezelMat = makeLiquidMetalMat(0xf1f5f9, cfg.bezel, 0.22, 0.76);
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.14,
+        metalness: 0.03,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+      });
+      const frameMesh = new THREE.Mesh(platFrameGeo, bezelMat);
+      const frontFace = new THREE.Mesh(platFaceGeo, faceMat);
+      frontFace.position.z = 0.05;
+      const backFace = new THREE.Mesh(platFaceGeo, faceMat);
+      backFace.rotation.y = Math.PI;
+      backFace.position.z = -0.05;
+      tileTilt.add(frameMesh, frontFace, backFace);
+      tileGroup.add(tileTilt);
+      tileGroup.position.set(cfg.radius, 0, 0);
+
+      armGroup.add(tileGroup);
+      planeGroup.add(armGroup);
+      group.add(planeGroup);
+      platformOrbitItems.push({ armGroup, tileGroup, tileTilt, speed: cfg.speed, phase: cfg.phase, roll: cfg.roll });
     });
 
-    const xRingsGroup = new THREE.Group();
-    const whiteTilt = new THREE.Group();
-    whiteTilt.rotation.set(0, 0, 0.56);
-    const whitePlane = new THREE.Group();
-    whitePlane.rotation.x = 0.78;
-    const ringWhite = new THREE.Mesh(new THREE.TorusGeometry(2.46, 0.044, 28, 128), whiteRingMat);
-    whitePlane.add(ringWhite);
-    whiteTilt.add(whitePlane);
-
-    const blackTilt = new THREE.Group();
-    blackTilt.rotation.set(0, 0, -0.56);
-    const blackPlane = new THREE.Group();
-    blackPlane.rotation.x = 0.78;
-    const ringBlack = new THREE.Mesh(new THREE.TorusGeometry(2.46, 0.048, 28, 128), blackRingMat);
-    const blackRingRim = new THREE.Mesh(
-      new THREE.TorusGeometry(2.52, 0.009, 16, 128),
-      makeLiquidMetalMat(0x94a3b8, 0x475569, 0.4, 0.5)
-    );
-    ringBlack.add(blackRingRim);
-    blackPlane.add(ringBlack);
-    blackTilt.add(blackPlane);
-
-    xRingsGroup.add(whiteTilt, blackTilt);
-    group.add(xRingsGroup);
-    group.add(createGlowSprite("#e2e8f0", 5.8, 0.36));
+    group.add(createGlowSprite("#e2e8f0", 5.8, 0.34));
 
     animators.push((t) => {
       // Gently sway facing the user so the front sticks, chrome D-pad & ABXY stay showcased!
       padPivot.rotation.y = Math.sin(t * 0.65) * 0.26;
       padPivot.rotation.x = Math.cos(t * 0.48) * 0.06;
-      xRingsGroup.rotation.y = Math.sin(t * 0.35) * 0.16;
-      ringWhite.rotation.z = t * 0.3;
-      ringBlack.rotation.z = -t * 0.3;
+      for (const item of platformOrbitItems) {
+        item.armGroup.rotation.y = item.phase + t * item.speed;
+        item.tileGroup.lookAt(camera.position);
+        item.tileTilt.rotation.z = item.roll + Math.sin(t * 1.35 + item.phase) * 0.07;
+      }
     });
     return group;
   }
@@ -4229,6 +4273,26 @@
         } else {
           pinEl.classList.add("is-hidden");
         }
+      }
+    }
+
+    // Keep every 2D backdrop glow sprite strictly behind its 3D sculpture along the camera ray (zero z-slicing!)
+    scene.updateMatrixWorld(false);
+    for (let i = 0; i < glowSprites.length; i++) {
+      const sp = glowSprites[i];
+      const parent = sp.parent;
+      if (!parent) continue;
+      parent.getWorldPosition(_glowParentW);
+      _glowDir.subVectors(_glowParentW, camera.position);
+      const dist = _glowDir.length();
+      if (dist > 0.01) {
+        _glowDir.divideScalar(dist);
+        const pb = sp.userData.pushBack || 2.6;
+        _glowTargetW.copy(_glowParentW).addScaledVector(_glowDir, pb);
+        parent.worldToLocal(_glowTargetW);
+        sp.position.copy(_glowTargetW);
+        const sComp = sp.userData.baseScale * ((dist + pb) / dist);
+        sp.scale.set(sComp, sComp, 1);
       }
     }
 
