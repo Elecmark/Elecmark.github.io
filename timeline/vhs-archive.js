@@ -131,6 +131,7 @@
   const N = POSTS.length;
   const COPIES = N < 24 ? Math.ceil(36 / N) : 1;
   const TOTAL = N * COPIES;
+  let activeIdx = -1;
 
   // Extract average color from loaded thumbnail so VHS tapes with thumbnails match their artwork too
   function extractAverageTapePalette(imgEl) {
@@ -456,7 +457,6 @@
   // Start on the newest post (index N - 1) so visitors see latest highlights immediately!
   let s = N - 1;
   let T = N - 1;
-  let activeIdx = -1;
   let displayYear = POSTS[N - 1].decYear;
 
   function syncCaption(idx, dir, speed = 0) {

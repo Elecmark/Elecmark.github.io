@@ -402,10 +402,16 @@
   pmrem.dispose();
 
   // Balanced studio lighting rig (crisp sculpted highlights without clipping)
-  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x101828, 0.72));
+  const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x101828, 0.72);
+  scene.add(hemiLight);
   const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.65);
   keyLight.position.set(12, 18, 16);
   scene.add(keyLight);
+
+  // Soft front fill active only in Light Mode to keep planets crisp and luminous against the brighter sky
+  const lightModeFrontFill = new THREE.DirectionalLight(0xe0f2fe, 0);
+  lightModeFrontFill.position.set(-7, 7, 18);
+  scene.add(lightModeFrontFill);
 
   const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.05);
   rimLight.position.set(-15, 7, -12);
@@ -1179,8 +1185,13 @@
     return mesh;
   }
 
-  // A tilted elliptical orbit in the model's camera-facing frame. Keep the faces
-  // upright as they circle, with the front of the orbit below the central eyes.
+  // Project galaxy satellites stay permanently visible and continuously orbiting.
+  function makeSatelliteGroup(parent) {
+    const frame = new THREE.Group();
+    parent.add(frame);
+    return frame;
+  }
+
   function addSatellites(group, isMini, masks) {
     const radiusX = masks ? 1.72 : 1.98;
     const radiusY = masks ? 1.67 : 1.46;
@@ -1188,9 +1199,8 @@
     const sizes = masks ? [0.93, 0.94, 1.02] : [0.58, 0.83, 0.97];
     const colors = masks ? [0xff3040, 0xaa64ff, 0x42bdff] : [0xfff4d6, 0xff9f26, 0xffdc32];
     const names = masks ? ["ZhongKui", "MengPo", "XieBiAn"] : ["Paper", "Snack", "SaltedFish"];
-    const frame = new THREE.Group();
+    const frame = makeSatelliteGroup(group, isMini ? "projects" : masks ? "proj_wuxiang" : "proj_shengyu");
     frame.rotation.z = masks ? -0.13 : 0.13;
-    group.add(frame);
 
     loadProjectModel(masks ? "guardian-masks" : "office-projectiles", model => {
       const satellites = names.map((name, i) => {
@@ -1208,6 +1218,7 @@
       });
 
       animators.push(t => {
+        if (!frame.visible) return;
         satellites.forEach((pivot, i) => {
           const a = rotation * t + i * Math.PI * 2 / 3 + 0.35;
           const depth = -Math.sin(a);
@@ -1479,6 +1490,7 @@
       [[155, -15], [158, -34], [186, -44], [240, -43], [274, -28], [272, -10], [210, -6]],
       [[48, -12], [49, -30], [76, -38], [105, -30], [100, -14], [73, -10]],
     ];
+    const currents = makeSatelliteGroup(globe, isMini ? "projects" : "proj_mr");
     const pathsOnSea = paths.map(points => {
       const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)), true);
       const samples = curve.getPoints(100).map(p => {
@@ -1486,12 +1498,12 @@
         return new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)).multiplyScalar(1.492);
       });
       const track = new THREE.CatmullRomCurve3(samples.slice(0, -1), true);
-      part(globe, new THREE.TubeGeometry(track, 96, 0.009, 5, true), solid(0x14caff, 0.75));
+      part(currents, new THREE.TubeGeometry(track, 96, 0.009, 5, true), solid(0x14caff, 0.75));
       return track;
     });
     const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.028, 10, 8), solid(0x88faff, 1.8), 18);
     beads.frustumCulled = false;
-    globe.add(beads);
+    currents.add(beads);
     const marker = new THREE.Object3D();
 
     // The rear strap and the forward sensor bar use different radii.
@@ -1572,6 +1584,7 @@
       group.lookAt(camera.position);
       rig.rotation.set(-0.105 + 0.055 * Math.sin(t * 0.6), -0.26 + Math.sin(t * 0.56) * 0.28, 0.08);
       globe.rotation.y = 1.35 + t * 0.17;
+      if (!currents.visible) return;
       pathsOnSea.forEach((track, i) => {
         for (let j = 0; j < 6; j++) {
           track.getPoint((t * 0.085 + j / 6) % 1, marker.position);
@@ -1652,11 +1665,12 @@
       ].map(([x, y]) => new THREE.Vector2(x, y)));
       const gemOptions = { depth: 0.08, bevelSize: 0.018, bevelThickness: 0.026, bevelSegments: 3 };
 
+      const spells = makeSatelliteGroup(group, isMini ? "projects" : "proj_nexus");
       const flamePivot = new THREE.Group();
       const flame = part(flamePivot, new THREE.ExtrudeGeometry(fire, gemOptions), solid(0xff5615, 0.65));
       const core = part(flame, new THREE.SphereGeometry(0.105, 12, 10), solid(0xffdb36, 1), 0, -0.135, 0.09);
       core.scale.y = 1.45;
-      group.add(flamePivot);
+      spells.add(flamePivot);
 
       const icePivot = new THREE.Group();
       const ice = new THREE.Group();
@@ -1668,11 +1682,11 @@
         shard.scale.set(0.21, 1, 0.25);
         shard.rotation.z = i * Math.PI / 3;
       }
-      group.add(icePivot);
+      spells.add(icePivot);
 
       const lightningPivot = new THREE.Group();
       part(lightningPivot, new THREE.ExtrudeGeometry(bolt, gemOptions), solid(0xf9a8ff, 0.92));
-      group.add(lightningPivot);
+      spells.add(lightningPivot);
 
       const skills = [flamePivot, icePivot, lightningPivot];
       const skillColors = [0xff6b2b, 0x5eeeff, 0xd884ff];
@@ -1681,7 +1695,7 @@
         skills.forEach((pivot, i) => {
           pivot.add(createGlowSprite(skillColors[i], 1.24, 0.34));
           const comet = createCometRibbon(24, skillColors[i], skillTails[i], 0.078, 0.9);
-          group.add(comet);
+          spells.add(comet);
           pivot.userData.comet = comet;
         });
       }
@@ -1691,6 +1705,7 @@
         group.lookAt(camera.position);
         // Face toward the viewer with a gentle small-range sway
         runner.rotation.y = -0.24 + Math.sin(t * 0.95) * 0.24;
+        if (!spells.visible) return;
         skills.forEach((pivot, i) => {
           const a = i * Math.PI * 2 / 3 + t * 0.58;
           pivot.position.set(1.7 * Math.cos(a), 1.59 * Math.sin(a), -0.94 * Math.sin(a));
@@ -1970,8 +1985,8 @@
 
     group.add(createGlowSprite("#3b82f6", 5.8, 0.52));
 
-    // 4 School Emblem Medallions — Mode 1: Chronological Lower Horizontal Timeline Bar (Left -> Right Flow)
-    // Overview: neat compact 4-badge row beneath PDH; Hover/Focus: expands left-to-right below PDH with vivid L->R flowing light stream!
+    // Education timeline
+    // Hover or focus reveals a single left-to-right pulse.
     const texLoader = new THREE.TextureLoader();
     const schoolMilestones = [
       {
@@ -1979,28 +1994,24 @@
         restPos: [-0.84, -1.36, 0.04],
         focusPos: [-1.65, -1.28, 0.04],
         emissive: 0x1d4ed8,
-        phase: 0.2,
       },
       {
         img: "/about/assets/school-hongling.jpg",
         restPos: [-0.28, -1.41, 0.08],
         focusPos: [-0.55, -1.38, 0.14],
         emissive: 0x991b1b,
-        phase: 1.4,
       },
       {
         img: "/about/assets/school-ouc.jpg",
         restPos: [0.28, -1.41, 0.08],
         focusPos: [0.55, -1.38, 0.14],
         emissive: 0x0369a1,
-        phase: 2.6,
       },
       {
         img: "/about/assets/school-polyu.jpg",
         restPos: [0.84, -1.36, 0.04],
         focusPos: [1.65, -1.28, 0.04],
         emissive: 0x9f1239,
-        phase: 3.8,
       },
     ];
 
@@ -2014,26 +2025,17 @@
     const timelineRibbon = createFlowBeam(timelineCurve, 64, 0.032, 0x38bdf8, 0xfbbf24, 0.95, 6.8);
     archGroup.add(timelineRibbon);
 
-    // Subtle secondary halo ribbon + 2 travelling light-comet packets racing strictly Left -> Right!
     const timelineAura = createFlowBeam(timelineCurve, 64, 0.072, 0x60a5fa, 0xf59e0b, 0.34, 4.6);
     archGroup.add(timelineAura);
 
     const flowPacketGeo = new THREE.SphereGeometry(0.052, 12, 10);
-    const flowPackets = [0.0, 0.5].map((offset) => {
-      const mat = new THREE.MeshBasicMaterial({
-        color: 0xfef08a,
-        transparent: true,
-        opacity: 0.95,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      const bead = new THREE.Mesh(flowPacketGeo, mat);
-      const comet = createCometRibbon(16, 0xfef08a, 0x38bdf8, 0.072, 0.95);
-      archGroup.add(bead, comet);
-      return { bead, mat, comet, offset };
-    });
+    const bead = new THREE.Mesh(flowPacketGeo, new THREE.MeshBasicMaterial({
+      color: 0xfef08a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    const comet = createCometRibbon(16, 0xfef08a, 0x38bdf8, 0.072, 0.95);
+    archGroup.add(bead, comet);
 
-    const schoolItems = schoolMilestones.map((cfg, idx) => {
+    const schoolItems = schoolMilestones.map((cfg) => {
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
 
@@ -2061,15 +2063,13 @@
         bezelMat,
         rest: new THREE.Vector3(...cfg.restPos),
         focus: new THREE.Vector3(...cfg.focusPos),
-        phase: cfg.phase,
-        uNode: idx / (schoolMilestones.length - 1),
-        idx,
       };
     });
 
-    const _flowPt = new THREE.Vector3();
     let basicReveal = 0;
-    animators.push((t, _, rawDt) => {
+    let timelineTime = 0;
+    let focused = false;
+    animators.push((t, motionDt, rawDt) => {
       const targetRev = getRevealTarget("basic");
       const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > basicReveal ? 6.8 : 8.0) * (rawDt || 0.016));
       basicReveal += (targetRev - basicReveal) * k;
@@ -2081,60 +2081,46 @@
       logoPivot.rotation.x = -0.06 + Math.cos(t * 0.42) * 0.09 * swayAmp;
       logoPivot.rotation.z = Math.sin(t * 0.36) * 0.035 * swayAmp;
 
+      archGroup.visible = basicReveal > 0.02;
+      const isFocused = state.selectedId === "basic";
+      if (!archGroup.visible || (isFocused && !focused)) timelineTime = 0;
+      focused = isFocused;
+      if (!archGroup.visible) return;
+
       const ribbonRev = smoothstep01((basicReveal - 0.08) / 0.92);
       timelineRibbon.userData.uniforms.uReveal.value = ribbonRev;
       timelineRibbon.visible = ribbonRev > 0.01;
       timelineAura.userData.uniforms.uReveal.value = ribbonRev;
       timelineAura.visible = ribbonRev > 0.01;
 
-      // Update Left -> Right racing light packets along the 4-school timeline curve
-      const packetUList = [];
-      for (const pkt of flowPackets) {
-        if (ribbonRev < 0.18) {
-          pkt.bead.visible = false;
-          pkt.comet.visible = false;
-          continue;
-        }
-        const uHead = (t * 0.54 + pkt.offset) % 1;
-        packetUList.push(uHead);
-        const vis = uHead <= ribbonRev;
-        pkt.bead.visible = vis;
-        pkt.comet.visible = vis;
-        if (!vis) continue;
-        timelineCurve.getPoint(uHead, _flowPt);
-        pkt.bead.position.copy(_flowPt);
-        const edgeFade = Math.sin(Math.min(1, uHead) * Math.PI);
-        pkt.mat.opacity = 0.92 * ribbonRev * (0.35 + 0.65 * edgeFade);
-        const pts = pkt.comet.userData.pts;
-        const tailSpan = 0.18;
+      // A single travelling pulse drives both the light and the four badges.
+      if (basicReveal > 0.85 && !reduceMotion.matches) timelineTime += motionDt;
+      const count = schoolItems.length;
+      const phase = (timelineTime / 0.8) % count - 0.5;
+      const head = phase / (count - 1);
+      bead.visible = comet.visible = head > 0 && head < 1 && !reduceMotion.matches;
+      if (bead.visible) {
+        const fade = smoothstep01(Math.min(head, 1 - head) / 0.1) * ribbonRev;
+        timelineCurve.getPoint(head, bead.position);
+        bead.material.opacity = fade;
+        const pts = comet.userData.pts;
         for (let j = 0; j < pts.length; j++) {
-          const uj = Math.max(0, uHead - (j / (pts.length - 1)) * tailSpan);
-          timelineCurve.getPoint(uj, pts[j]);
+          timelineCurve.getPoint(Math.max(0, head - 0.18 * j / (pts.length - 1)), pts[j]);
         }
-        const posAttr = pkt.comet.geometry.attributes.position;
-        fillCometRibbonPositions(posAttr.array, pts, pkt.comet.userData.baseWidth * ribbonRev);
-        posAttr.needsUpdate = true;
+        const pos = comet.geometry.attributes.position;
+        fillCometRibbonPositions(pos.array, pts, comet.userData.baseWidth * fade);
+        pos.needsUpdate = true;
       }
 
-      for (let i = 0; i < schoolItems.length; i++) {
+      for (let i = 0; i < count; i++) {
         const item = schoolItems[i];
         const stagger = i * 0.07;
-        const localP = THREE.MathUtils.clamp((basicReveal - stagger) / (1 - stagger), 0, 1);
-        const eased = basicReveal > 0.45 ? easeOutBack(localP) : smoothstep01(localP);
-        const bob = Math.sin(t * 1.55 + item.phase) * (0.02 + 0.035 * localP);
-
+        const eased = smoothstep01((basicReveal - stagger) / (1 - stagger));
+        const pulse = reduceMotion.matches ? 0 : smoothstep01(timelineTime / 0.3) *
+          Math.max(0, Math.cos((phase - i) * 2 * Math.PI / count)) ** 4;
         item.medalGroup.position.lerpVectors(item.rest, item.focus, eased);
-        item.medalGroup.position.y += bob;
-
-        // Subtle pulse boost on each school badge as the Left -> Right light packet passes through it!
-        let passBoost = 0;
-        for (const uHead of packetUList) {
-          const d = Math.abs(uHead - item.uNode);
-          if (d < 0.16) passBoost = Math.max(passBoost, 1 - d / 0.16);
-        }
-        const sc = (0.36 + (0.94 - 0.36) * Math.max(0, eased)) * (1 + passBoost * 0.12 * ribbonRev);
-        item.medalGroup.scale.setScalar(sc);
-        item.bezelMat.emissiveIntensity = 0.26 + passBoost * 0.65 * ribbonRev;
+        item.medalGroup.scale.setScalar(0.94 * eased * (1 + 0.16 * pulse));
+        item.bezelMat.emissiveIntensity = 0.26 + pulse * 0.65;
         item.medalGroup.lookAt(camera.position);
       }
     });
@@ -2212,7 +2198,7 @@
 
     group.add(logoPivot);
 
-    // 5 Orbiting Glossy 3D Rounded-Square NetEase Game App Icons with Color-Matched Comet Trails (no rings!)
+    // NetEase game tiles and color-matched trails
     function makeRoundedSquare(size, r) {
       const h = size / 2;
       const s = new THREE.Shape();
@@ -2248,8 +2234,40 @@
     uvAttr.needsUpdate = true;
 
     const texLoader = new THREE.TextureLoader();
-    // 5 NetEase Game App Tiles — Mode 2B: Single Tilted-Plane Ferris Wheel (Orderly Steady Rotation + Front Spotlight!)
-    // Overview: pure crisp crimson flame (wheel tucked cleanly inside); Hover/Focus: blooms into an elegant tilted Ferris Wheel!
+    // Only add the corner mark to artwork that ships without one.
+    const mark = texLoader.loadAsync("/about/assets/game-onmyoji.webp");
+    function cardTexture(card) {
+      if (!card.needsMark) return texLoader.load(card.img);
+      const texture = new THREE.Texture();
+      Promise.all([texLoader.loadAsync(card.img), mark]).then(([icon, logo]) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 256;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(icon.image, 0, 0, 256, 256);
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.moveTo(180, 256);
+        ctx.lineTo(180, 207);
+        ctx.quadraticCurveTo(180, 188, 200, 188);
+        ctx.lineTo(232, 188);
+        ctx.quadraticCurveTo(252, 188, 256, 172);
+        ctx.lineTo(256, 256);
+        ctx.fill();
+        ctx.clip();
+        // Reuse the square app badge, including its white margin, at the original scale.
+        ctx.drawImage(logo.image, 183, 191, 59, 57, 183, 191, 59, 57);
+        texture.image = canvas;
+        texture.needsUpdate = true;
+        icon.dispose();
+      }).catch(() => {
+        texLoader.load(card.img, original => {
+          texture.image = original.image;
+          texture.needsUpdate = true;
+        });
+      });
+      return texture;
+    }
+
     const gameCards = [
       {
         img: "/about/assets/game-marvel-rivals.webp",
@@ -2270,7 +2288,8 @@
         bezelEmissive: 0x701a75,
       },
       {
-        img: "/about/assets/game-eggy-party.webp",
+        img: "/about/assets/game-eggy-party.webp?v=classic",
+        needsMark: true,
         headColor: 0xfde047,
         tailColor: 0x38bdf8,
         bezelEmissive: 0x0369a1,
@@ -2281,6 +2300,11 @@
         tailColor: 0xdc2626,
         bezelEmissive: 0x78350f,
       },
+      { img: "/about/assets/game-fantasy.webp", headColor: 0xffdb27, tailColor: 0xdb2119, bezelEmissive: 0x991b1b },
+      { img: "/about/assets/game-odyssey.webp", needsMark: true, headColor: 0xffb52b, tailColor: 0x1774dd, bezelEmissive: 0x92400e },
+      { img: "/about/assets/game-identity.webp", headColor: 0xa5cede, tailColor: 0x816a58, bezelEmissive: 0x365165 },
+      { img: "/about/assets/game-knives.webp", headColor: 0xffd69d, tailColor: 0xc84231, bezelEmissive: 0xb45309 },
+      { img: "/about/assets/game-lifeafter.webp", headColor: 0xcbd5e1, tailColor: 0x64748b, bezelEmissive: 0x334155 },
     ];
 
     // Steeply tilted single Ferris-Wheel plane angled along the crimson flame wing sweep
@@ -2309,10 +2333,10 @@
       slotGroup.rotation.y = slotAngle;
 
       // Flowing color-matched comet ribbon streaming smoothly behind each wheel gondola
-      const comet = makeCircularCometRibbon(baseFerrisR, 1, cfg.headColor, cfg.tailColor, 1.02, 0.088, 0.90);
+      const comet = makeCircularCometRibbon(baseFerrisR, 1, cfg.headColor, cfg.tailColor, 1.6 * Math.PI / gameCards.length, 0.07, 0.90);
       slotGroup.add(comet);
 
-      const tex = texLoader.load(cfg.img);
+      const tex = cardTexture(cfg);
       tex.colorSpace = THREE.SRGBColorSpace;
       const tileGroup = new THREE.Group();
       const tileTilt = new THREE.Group();
@@ -2377,7 +2401,7 @@
         const frontNorm = THREE.MathUtils.clamp((_ferrisLocal.z + curR * 0.5) / (curR * 1.45), 0, 1);
         const frontHighlight = Math.pow(frontNorm, 2.4);
 
-        const baseSc = Math.max(0.001, revSmooth * 0.88);
+        const baseSc = Math.max(0.001, revSmooth * 0.82);
         item.tileGroup.scale.setScalar(baseSc * (0.86 + frontHighlight * 0.36));
         item.bezelMat.emissiveIntensity = 0.20 + frontHighlight * 0.56;
         item.tileGroup.lookAt(camera.position);
@@ -2415,12 +2439,11 @@
       linePts.push(new THREE.Vector3(...pos), new THREE.Vector3(...next2));
     });
 
-    clusterPivot.add(
-      new THREE.LineSegments(
-        new THREE.BufferGeometry().setFromPoints(linePts),
-        new THREE.LineBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.36 })
-      )
+    const links = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(linePts),
+      new THREE.LineBasicMaterial({ color: 0xc4b5fd, transparent: true, opacity: 0.36 })
     );
+    clusterPivot.add(links);
 
     group.add(clusterPivot);
     group.add(createGlowSprite("#8b5cf6", 6.2, 0.52));
@@ -3185,6 +3208,9 @@
       cpuPivot.rotation.z = Math.sin(t * 0.35) * (0.03 + 0.05 * freeAmp);
       siliconDie.material.emissiveIntensity = 0.62 + skillsReveal * 0.24 + Math.sin(t * 2.4) * 0.18;
 
+      pcbMatrixGroup.visible = skillsReveal > 0.02;
+      if (!pcbMatrixGroup.visible) return;
+      pcbMatrixGroup.scale.setScalar(smoothstep01(skillsReveal));
       for (let i = 0; i < skillMatrixItems.length; i++) {
         const item = skillMatrixItems[i];
         const stagger = (i % 4) * 0.055;
@@ -3457,6 +3483,9 @@
       padPivot.rotation.y = Math.sin(t * 0.65) * (0.24 - 0.06 * revSmooth);
       padPivot.rotation.x = Math.cos(t * 0.48) * 0.055;
       padPivot.position.y = 0.12 + 0.04 * revSmooth;
+      carouselTilt.visible = gamesReveal > 0.02;
+      if (!carouselTilt.visible) return;
+      carouselTilt.scale.setScalar(revSmooth);
 
       // Overview: slightly raised lower-waist ring around grips (y = -0.68, r = 1.66); Focus: waist-level radial wheel (y = -0.30, r = 2.02)
       const curR = THREE.MathUtils.lerp(1.66, baseCarouselR, revSmooth);
@@ -3578,6 +3607,18 @@
 
   function applySceneTheme() {
     const dark = isDarkMode();
+    // Keep Dark Mode lighting untouched; brighten planets cleanly in Light Mode
+    renderer.toneMappingExposure = dark ? 0.98 : 1.18;
+    hemiLight.color.setHex(dark ? 0xdbeafe : 0xf0f7ff);
+    hemiLight.groundColor.setHex(dark ? 0x101828 : 0x3b5280);
+    hemiLight.intensity = dark ? 0.72 : 1.24;
+    keyLight.intensity = dark ? 1.65 : 2.28;
+    lightModeFrontFill.intensity = dark ? 0.0 : 0.72;
+    rimLight.intensity = dark ? 1.05 : 1.38;
+    backRim.intensity = dark ? 0.72 : 0.96;
+    warmAccentLight.intensity = dark ? 0.95 : 1.18;
+    coolAccentLight.intensity = dark ? 0.95 : 1.22;
+
     const colAttr = starGeo.attributes.color;
     colAttr.array.set(starColsDark);
     colAttr.needsUpdate = true;

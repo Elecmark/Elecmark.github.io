@@ -163,6 +163,37 @@
     
     
     
+
+<meta name="color-scheme" content="light dark">
+<style>html.light{color-scheme:light only}html.dark{color-scheme:dark only}</style>
+<script>
+(function(){
+  if (window.__EM_SAFARI_THEME__) return;
+  window.__EM_SAFARI_THEME__ = true;
+  const mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  if (!mq) return;
+  const syncBodyAndScheme = (isDark) => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", isDark);
+    root.classList.toggle("light", !isDark);
+    root.style.colorScheme = isDark ? "dark only" : "light only";
+    if (document.body) {
+      document.body.classList.toggle("dark-mode", isDark);
+      document.body.classList.toggle("light-mode", !isDark);
+    }
+  };
+  syncBodyAndScheme(document.documentElement.classList.contains("dark"));
+  mq.addEventListener("change", (e) => {
+    const wantDark = !!e.matches;
+    const isCurrentlyDark = document.documentElement.classList.contains("dark");
+    if (wantDark !== isCurrentlyDark) {
+      const btn = document.querySelector(".tool-dark-light-toggle");
+      if (btn) btn.click();
+      else syncBodyAndScheme(wantDark);
+    }
+  });
+})();
+</script>
 <meta name="generator" content="Hexo 7.2.0"></head>
 
 
@@ -185,160 +216,1070 @@
 	
 	
     <style>
-        .home-banner-container {
-            background: none !important;
-        }
-        .home-article-item,
-        .sidebar-links,
-        .sidebar-content,
-        a.page-number,
-        a.extend,
-        .sidebar-links .links:hover,
-        .right-bottom-tools,
-        footer.footer {
-            background-color: var(--background-color-transparent-80) !important;
-        }
-        .right-bottom-tools:hover,
-        a.page-number:hover,
-        a.extend:hover {
-            background-color: var(--primary-color) !important;
-        }
-        .site-info,
-        .home-article-sticky-label {
-            background-color: var(--background-color-transparent-15) !important;
-        }
-        .home-article-sticky-label {
-            backdrop-filter: none !important;
-        }
-    </style>
-    <div class="home-banner-background transition-fade fixed top-0 left-0 w-screen h-screen scale-125 sm:scale-110 box-border will-change-transform bg-cover">
-        <img src="/images/wall.webp" alt="home-banner-background" class="w-full h-full object-cover dark:hidden" decoding="async" fetchpriority="high">
-        <img src="/images/wall_shenzhen.webp" alt="home-banner-background" class="w-full h-full object-cover hidden dark:block" decoding="async" fetchpriority="high">
-    </div>
+@font-face{
+  font-family:"InterVar";
+  font-style:normal;
+  font-weight:100 900;
+  font-display:block;
+  src:url(/fonts/inter/inter-var.woff2) format("woff2");
+}
+html{color-scheme:light only}
+html.dark{color-scheme:dark only}
+body.orbit-only{margin:0;background:#f7faff;overflow:hidden}
+html.dark body.orbit-only{background:#000}
+.orbit-only .em-orbit{position:fixed;inset:0}
+.em-orbit,.em-orbit *,.em-orbit *::before,.em-orbit *::after{box-sizing:border-box}
 
+/* Orbit exact rigid --u scaling system + Light (蓝黄白 + 白手柄) / Dark (蓝粉黑 + 黑手柄) tokens */
+.em-orbit{
+  --u:max(min(calc(100vw / 1563),calc(100vh / 460)),.80px);
+  --u:max(min(calc(100vw / 1563),calc(100dvh / 460)),.80px);
+  --sky-bg:linear-gradient(180deg,#fafcff 0%,#eff6ff 42%,#dcedff 72%,#bcdbff 100%);
+  --sky-top:#fafcff;
+  --ink:#091833;
+  --ink-mark:rgba(9,24,51,.96);
+  --ink-nav:rgba(9,24,51,.84);
+  --ink-sub:rgba(15,38,76,.66);
+  --hairline:rgba(9,24,51,.86);
+  --glass-bg:rgba(255,255,255,.72);
+  --glass-line:rgba(30,96,216,.20);
+  --glass-hover:rgba(255,255,255,.92);
+  --solid-bg:#0c214a;
+  --solid-hover:#173873;
+  --solid-ink:#ffffff;
+  --ghost-hover:rgba(13,41,92,.08);
+  --veil:linear-gradient(180deg,rgba(250,252,255,.24) 0%,rgba(250,252,255,.04) 44%,rgba(250,252,255,0) 64%);
+  --foot-bg:rgba(255,255,255,.76);
+  --foot-line:rgba(26,90,210,.22);
+  --foot-ink:#0b1e42;
+  --sheet-bg:rgba(248,251,255,.94);
+  --sheet-line:rgba(22,74,178,.18);
+  --pad-aura:drop-shadow(0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(16,58,154,.28)) drop-shadow(0 0 calc(20 * var(--u)) rgba(255,212,64,.26));
+  --body-shadow:drop-shadow(0 6px 14px rgba(10,36,96,.30));
+  --r-btn:calc(10 * var(--u));
 
-<div class="home-banner-container flex justify-center items-center transition-fade relative">
-    
-    <div class="content mt-8 flex flex-col justify-center items-center transition-fade-down">
-        <div class="description flex flex-col justify-center items-center w-screen font-medium text-center"
-        
-        >
-            Elecmark-Pu Dianheng
-            
-            
-            
-            
-            
-                <p><i id="subtitle"></i></p>
-            
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  width:100%;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:0!important;
+  background:var(--sky-bg);
+  color:var(--ink);
+  font-family:"InterVar","Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,system-ui,sans-serif;
+  font-optical-sizing:none;
+  font-feature-settings:"kern" 1,"calt" 1;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+  transition:background .45s ease,color .35s ease;
+}
+
+html.dark .em-orbit,body.dark-mode .em-orbit{
+  --sky-bg:#000000;
+  --sky-top:#000000;
+  --ink:#ffffff;
+  --ink-mark:rgba(255,255,255,.98);
+  --ink-nav:rgba(255,255,255,.91);
+  --ink-sub:rgba(255,255,255,.58);
+  --hairline:rgba(255,255,255,.96);
+  --glass-bg:rgba(255,255,255,.12);
+  --glass-line:rgba(255,255,255,.16);
+  --glass-hover:rgba(255,255,255,.18);
+  --solid-bg:#ffffff;
+  --solid-hover:#e9e9ea;
+  --solid-ink:#000000;
+  --ghost-hover:rgba(255,255,255,.10);
+  --veil:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.04) 50%,rgba(0,0,0,0) 70%);
+  --foot-bg:rgba(12,14,24,.66);
+  --foot-line:rgba(255,255,255,.16);
+  --foot-ink:rgba(255,255,255,.92);
+  --sheet-bg:rgba(18,18,22,.90);
+  --sheet-line:rgba(255,255,255,.15);
+  --pad-aura:drop-shadow(0 0 calc(26 * var(--u)) rgba(255,96,192,.36)) drop-shadow(0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(28,82,232,.40));
+  --body-shadow:drop-shadow(0 7px 16px rgba(0,0,0,.58));
+}
+
+/* ==================== LAYERED ANIMATED COSMOS STAGE ==================== */
+.em-orbit .em-cosmos{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  user-select:none;
+  overflow:hidden;
+}
+
+.em-orbit .em-stars-cv{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+}
+
+.em-orbit .em-stage{
+  position:absolute;
+  left:50%;
+  bottom:0;
+  transform:translateX(-50%);
+  width:max(100vw,calc(100vh * 1.5));
+  width:max(100vw,calc(100dvh * 1.5));
+  aspect-ratio:3 / 2;
+  z-index:2;
+  perspective:1200px;
+}
+
+.em-orbit .em-layer{
+  position:absolute;
+  inset:0;
+  will-change:transform;
+}
+
+.em-orbit .em-layer img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  display:block;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  pointer-events:none;
+}
+
+/* Smooth Light <-> Dark theme art crossfade */
+.em-orbit .em-img-dark{opacity:0;transition:opacity .48s ease}
+.em-orbit .em-img-light{opacity:1;transition:opacity .48s ease}
+html.dark .em-orbit .em-img-dark,body.dark-mode .em-orbit .em-img-dark{opacity:1}
+html.dark .em-orbit .em-img-light,body.dark-mode .em-orbit .em-img-light{opacity:0}
+
+/* Layer 2: Animated jagged flames corona */
+.em-orbit .em-flames-wrap{z-index:2}
+.em-orbit .em-flames-anim{
+  position:absolute;
+  inset:0;
+  transform-origin:50% 82%;
+  animation:em-flame-breathe 6.8s ease-in-out infinite alternate;
+}
+@keyframes em-flame-breathe{
+  0%{transform:translate3d(0,0,0) scale(1,1);filter:brightness(.97) saturate(1)}
+  50%{transform:translate3d(0,-.55%,0) scale(1.012,1.032);filter:brightness(1.07) saturate(1.06)}
+  100%{transform:translate3d(0,-.2%,0) scale(.994,1.016);filter:brightness(1.01) saturate(1.02)}
+}
+
+/* Layer 3 & 7: 3D Elliptical Back & Front Orbit Containers */
+.em-orbit .em-orbit-back{position:absolute;inset:0;z-index:3}
+.em-orbit .em-orbit-front{position:absolute;inset:0;z-index:7}
+
+/* Layer 4 & 6: Split Tilted Planetary Rings (Back behind Gamepad, Front in front of Gamepad) */
+.em-orbit .em-ring-wrap{
+  position:absolute;
+  left:50%;
+  top:72.2%;
+  width:59.5%;
+  aspect-ratio:1280 / 382;
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.em-orbit .em-ring-back-wrap{z-index:4}
+.em-orbit .em-ring-front-wrap{z-index:6}
+.em-orbit .em-ring-anim{
+  position:absolute;
+  inset:0;
+  transform-origin:50% 50%;
+  animation:em-ring-sway 10.5s ease-in-out infinite alternate;
+}
+.em-orbit .em-ring-anim img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+@keyframes em-ring-sway{
+  0%{transform:translate3d(-.3%,.35%,0) rotate(-1.05deg) scale(.996)}
+  50%{transform:translate3d(.25%,-.4%,0) rotate(.75deg) scale(1.008)}
+  100%{transform:translate3d(-.15%,.2%,0) rotate(1.05deg) scale(1)}
+}
+
+/* Layer 5: Central Gamepad (White in Light Mode, Black in Dark Mode, razor-sharp 1:1 cutout + 3D parallax sway!) */
+.em-orbit .em-gamepad-wrap{
+  position:absolute;
+  left:50%;
+  top:69.4%;
+  width:29.6%;
+  aspect-ratio:960 / 771;
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+  will-change:transform;
+  z-index:5;
+}
+.em-orbit .em-gamepad-anim{
+  position:absolute;
+  inset:0;
+  transform-origin:50% 52%;
+  animation:em-pad-float 7.4s ease-in-out infinite alternate;
+  filter:var(--pad-aura);
+}
+.em-orbit .em-gamepad-anim img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+@keyframes em-pad-float{
+  0%{transform:translate3d(-.45%,1.0%,0) rotate(-1.6deg)}
+  50%{transform:translate3d(.35%,-1.25%,0) rotate(.85deg)}
+  100%{transform:translate3d(-.2%,.45%,0) rotate(1.5deg)}
+}
+
+/* Hand-Painted Tactile Orbiting Satellites & Embossed-Logo Moons */
+.em-orbit .em-body{
+  position:absolute;
+  left:0;
+  top:0;
+  transform:translate(-50%,-50%);
+  will-change:transform,opacity;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.em-orbit .em-body img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  filter:var(--body-shadow);
+}
+.em-orbit .em-sprite-moon{
+  width:var(--sz);
+  height:var(--sz);
+}
+.em-orbit .em-sprite-probe{
+  width:var(--sz);
+  aspect-ratio:460 / 259;
+}
+
+/* Layer 8: Independent Billowing Foreground Cumulus Clouds */
+.em-orbit .em-cloud-l-wrap{z-index:8}
+.em-orbit .em-cloud-r-wrap{z-index:8}
+.em-orbit .em-cloud-b-wrap{z-index:9}
+
+.em-orbit .em-cloud-l-anim{
+  position:absolute;
+  inset:0;
+  transform-origin:0% 100%;
+  animation:em-cloud-left 11.5s ease-in-out infinite alternate;
+}
+.em-orbit .em-cloud-r-anim{
+  position:absolute;
+  inset:0;
+  transform-origin:100% 100%;
+  animation:em-cloud-right 13s ease-in-out -3.5s infinite alternate;
+}
+.em-orbit .em-cloud-b-anim{
+  position:absolute;
+  inset:0;
+  transform-origin:50% 100%;
+  animation:em-cloud-bottom 9.6s ease-in-out -1.8s infinite alternate;
+}
+@keyframes em-cloud-left{
+  0%{transform:translate3d(-.5%,.4%,0) scale(1.01)}
+  100%{transform:translate3d(.9%,-.6%,0) scale(1.035)}
+}
+@keyframes em-cloud-right{
+  0%{transform:translate3d(.6%,.3%,0) scale(1.012)}
+  100%{transform:translate3d(-.85%,-.7%,0) scale(1.036)}
+}
+@keyframes em-cloud-bottom{
+  0%{transform:translate3d(-.4%,.5%,0) scale(1.01)}
+  100%{transform:translate3d(.45%,-.45%,0) scale(1.028)}
+}
+
+.em-orbit .em-veil{
+  position:absolute;
+  inset:0;
+  background:var(--veil);
+  z-index:10;
+  pointer-events:none;
+}
+
+/* ==================== ORBIT EXACT HEADER (STANDALONE) ==================== */
+.em-orbit .em-bar{
+  position:absolute;
+  left:calc(50% - 495.5 * var(--u));
+  top:calc(7.5 * var(--u));
+  width:calc(983.5 * var(--u));
+  height:calc(36.2 * var(--u));
+  z-index:30;
+}
+body:not(.orbit-only) .em-orbit .em-bar{display:none}
+
+.em-orbit a,.em-orbit button{font-family:inherit;text-decoration:none;color:inherit;cursor:pointer}
+.em-orbit a:focus-visible,.em-orbit button:focus-visible{outline:2px solid #9b8cff;outline-offset:3px;border-radius:4px}
+
+.em-orbit .em-brand{
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  gap:calc(11.4 * var(--u));
+  color:var(--ink-mark);
+  font-size:calc(17.5 * var(--u));
+  font-weight:550;
+  font-variation-settings:"opsz" 22;
+  letter-spacing:0;
+  line-height:1;
+}
+.em-orbit .em-brand svg{
+  width:calc(26.9 * var(--u));
+  height:calc(16.6 * var(--u));
+  overflow:visible;
+  display:block;
+}
+
+.em-orbit .em-links{
+  position:absolute;
+  left:calc(353.8 * var(--u));
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  gap:calc(25.2 * var(--u));
+}
+.em-orbit .em-links a{
+  font-size:calc(11.9 * var(--u));
+  font-weight:450;
+  font-variation-settings:"opsz" 15;
+  letter-spacing:calc(-.30 * var(--u));
+  color:var(--ink-nav);
+  white-space:nowrap;
+  transition:color .18s ease;
+}
+.em-orbit .em-links a:hover{color:var(--ink)}
+
+.em-orbit .em-actions{
+  position:absolute;
+  right:0;
+  top:0;
+  display:flex;
+  align-items:center;
+  gap:calc(7.8 * var(--u));
+}
+
+.em-orbit .em-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:var(--r-btn);
+  white-space:nowrap;
+  line-height:1;
+  border:0;
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease;
+}
+.em-orbit .em-btn.ghost{
+  background:transparent;
+  color:var(--ink);
+  border:calc(1 * var(--u)) solid var(--hairline);
+}
+.em-orbit .em-btn.ghost:hover{background:var(--ghost-hover)}
+.em-orbit .em-btn.solid{
+  background:var(--solid-bg);
+  color:var(--solid-ink);
+}
+.em-orbit .em-btn.solid:hover{background:var(--solid-hover)}
+
+.em-orbit .em-bar .em-btn{
+  height:calc(36.2 * var(--u));
+  line-height:calc(36.2 * var(--u));
+  font-size:calc(11.9 * var(--u));
+  font-weight:500;
+  font-variation-settings:"opsz" 15;
+  letter-spacing:calc(-.38 * var(--u));
+}
+.em-orbit .em-bar .em-btn.ghost{width:calc(85.5 * var(--u))}
+.em-orbit .em-bar .em-btn.solid{
+  width:calc(88.2 * var(--u));
+  font-size:calc(12.15 * var(--u));
+  font-weight:550;
+  letter-spacing:calc(-.35 * var(--u));
+}
+
+.em-orbit .em-switch{
+  width:calc(36.2 * var(--u));
+  height:calc(36.2 * var(--u));
+  border-radius:var(--r-btn);
+  border:calc(1 * var(--u)) solid var(--glass-line);
+  background:var(--glass-bg);
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  backdrop-filter:blur(calc(10 * var(--u)));
+  -webkit-backdrop-filter:blur(calc(10 * var(--u)));
+  transition:background-color .18s ease;
+}
+.em-orbit .em-switch:hover{background:var(--glass-hover)}
+.em-orbit .em-switch svg{width:52%;height:52%;display:block}
+.em-orbit .em-sun,html.dark .em-orbit .em-moon{display:none}
+html.dark .em-orbit .em-sun{display:block}
+
+.em-orbit .em-menu{
+  display:none;
+  width:calc(36.2 * var(--u));
+  height:calc(36.2 * var(--u));
+  border-radius:var(--r-btn);
+  border:calc(1 * var(--u)) solid var(--glass-line);
+  background:transparent;
+  color:var(--ink);
+  padding:0;
+  align-items:center;
+  justify-content:center;
+}
+.em-orbit .em-menu svg{width:55%;height:55%}
+.em-orbit .em-menu:hover{background:var(--ghost-hover)}
+
+.em-orbit .em-sheet{
+  display:none;
+  position:absolute;
+  top:calc(100% + 9 * var(--u));
+  right:0;
+  min-width:calc(210 * var(--u));
+  padding:calc(10 * var(--u));
+  border-radius:calc(14 * var(--u));
+  background:var(--sheet-bg);
+  border:calc(1 * var(--u)) solid var(--sheet-line);
+  backdrop-filter:blur(calc(18 * var(--u))) saturate(140%);
+  -webkit-backdrop-filter:blur(calc(18 * var(--u))) saturate(140%);
+  box-shadow:0 calc(18 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.32);
+}
+.em-orbit .em-bar[data-open="true"] .em-sheet{display:block}
+.em-orbit .em-sheet a:not(.em-btn){
+  display:block;
+  padding:calc(9 * var(--u)) calc(10 * var(--u));
+  border-radius:calc(9 * var(--u));
+  color:var(--ink-nav);
+  font-size:calc(14 * var(--u));
+  font-weight:450;
+  letter-spacing:calc(-.30 * var(--u));
+}
+.em-orbit .em-sheet a:not(.em-btn):hover{background:var(--ghost-hover);color:var(--ink)}
+.em-orbit .em-sheet .em-btn.solid{
+  display:flex;
+  width:100%;
+  height:calc(38 * var(--u));
+  line-height:calc(38 * var(--u));
+  margin-top:calc(8 * var(--u));
+  font-size:calc(14 * var(--u));
+  font-weight:500;
+}
+
+/* ==================== CLEAN MINIMAL HERO COPY ==================== */
+.em-orbit .em-screen{
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:calc(1563 * var(--u));
+  height:calc(1006 * var(--u));
+  z-index:20;
+  pointer-events:none;
+}
+.em-orbit .em-hero{
+  position:absolute;
+  left:calc(.9 * var(--u));
+  right:calc(-.9 * var(--u));
+  top:0;
+  text-align:center;
+}
+
+.em-orbit .em-hero h1{
+  position:absolute;
+  left:calc(.6 * var(--u));
+  right:calc(-.6 * var(--u));
+  top:calc(126 * var(--u));
+  margin:0;
+  padding:0;
+  font-family:"InterVar","Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  font-size:calc(56 * var(--u));
+  font-weight:560;
+  font-variation-settings:"opsz" 32;
+  line-height:calc(64 * var(--u));
+  letter-spacing:calc(-.85 * var(--u));
+  color:var(--ink);
+}
+.em-orbit .em-ln{
+  display:block;
+  overflow:hidden;
+  padding-bottom:calc(8 * var(--u));
+  margin-bottom:calc(-8 * var(--u));
+  color:inherit;
+}
+.em-orbit .em-ln-i{display:block;color:inherit}
+
+.em-orbit .em-hero p{
+  position:absolute;
+  left:50%;
+  transform:translateX(calc(-50% + .25 * var(--u)));
+  top:calc(206 * var(--u));
+  margin:0;
+  width:min(calc(820 * var(--u)),90vw);
+  min-height:calc(28 * var(--u));
+  font-size:calc(16.5 * var(--u));
+  font-weight:430;
+  font-variation-settings:"opsz" 20;
+  line-height:calc(26 * var(--u));
+  letter-spacing:calc(.1 * var(--u));
+  color:var(--ink-sub);
+}
+.em-orbit .em-caret{
+  display:inline-block;
+  width:1.5px;
+  height:1.02em;
+  margin-left:3px;
+  vertical-align:-0.14em;
+  background:currentColor;
+  opacity:.72;
+  animation:em-blink .95s steps(2,start) infinite;
+}
+@keyframes em-blink{0%,100%{opacity:.78}50%{opacity:0}}
+
+/* Bottom floating bar (posts scroll + socials) */
+.em-orbit .em-foot{
+  position:absolute;
+  bottom:max(14px,calc(18 * var(--u)));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:25;
+  background:var(--foot-bg);
+  border:1px solid var(--foot-line);
+  color:var(--foot-ink);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  padding:7px 18px;
+  gap:16px;
+  white-space:nowrap;
+  font-size:12.5px;
+  font-weight:500;
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+.em-orbit .em-foot a:first-child{
+  border-right:1px solid var(--foot-line);
+  padding-right:14px;
+}
+.em-orbit .em-foot a:hover{text-decoration:underline}
+
+/* Blog mode positioning cleanly above the flame peak below Redefine navbar */
+body:not(.orbit-only) .em-orbit .em-hero h1{top:calc(124 * var(--u))}
+body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width:1023px){
+  .em-orbit{--u:calc(100vw / 900)}
+  .em-orbit .em-bar{left:4.2vw;width:91.6vw}
+  .em-orbit .em-links,.em-orbit .em-bar .em-btn.solid{display:none}
+  .em-orbit .em-menu{display:inline-flex}
+  .em-orbit .em-stage{width:max(125vw,calc(100dvh * 1.38))}
+}
+@media (max-width:640px){
+  .em-orbit{--u:calc(100vw / 486)}
+  .em-orbit .em-bar{left:5.2vw;width:89.6vw}
+  .em-orbit .em-hero h1{font-size:calc(36 * var(--u));line-height:calc(44 * var(--u));top:calc(124 * var(--u))}
+  .em-orbit .em-hero p{top:calc(188 * var(--u));width:88vw;line-height:calc(24 * var(--u))}
+  .em-orbit .em-stage{width:max(165vw,calc(100dvh * 1.18));bottom:2%}
+  .em-orbit .em-foot{font-size:11.5px;gap:11px;padding:6px 13px}
+}
+@media (max-width:380px){
+  .em-orbit{--u:calc(100vw / 470)}
+}
+@media (max-width:1023px) and (max-height:520px){
+  .em-orbit{--u:min(calc(100vw / 900),calc(100vh / 470))}
+}
+@media (max-height:760px) and (min-width:1024px){
+  .em-orbit{--u:max(min(calc(100vw / 1563),calc(100dvh / 840)),.72px)}
+}
+@media (min-aspect-ratio:19/10){
+  .em-orbit .em-stage{width:max(100vw,calc(100dvh * 1.55));bottom:-6%}
+}
+
+/* ==================== ORBIT ENTRANCE ANIMATION ==================== */
+@media (prefers-reduced-motion:no-preference){
+  .em-orbit{
+    --e-reveal:cubic-bezier(.18,.85,.26,1);
+    --e-soft:cubic-bezier(.22,1,.36,1);
+    --e-nav:cubic-bezier(.33,1,.68,1);
+    --rise:calc(10 * var(--u));
+    --rise-lg:calc(13 * var(--u));
+  }
+  .em-orbit.em-intro .em-brand,
+  .em-orbit.em-intro .em-links a,
+  .em-orbit.em-intro .em-actions > .em-btn,
+  .em-orbit.em-intro .em-actions > .em-switch,
+  .em-orbit.em-intro .em-actions > .em-menu,
+  .em-orbit.em-intro .em-hero p{opacity:0}
+  .em-orbit.em-intro .em-ln-i{transform:translate3d(0,115%,0)}
+  .em-orbit.em-intro .em-brand,
+  .em-orbit.em-intro .em-hero p,
+  .em-orbit.em-intro .em-ln-i{will-change:transform,opacity}
+
+  @keyframes em-i-rise{from{opacity:0;transform:translate3d(0,var(--rise),0)}to{opacity:1;transform:none}}
+  @keyframes em-i-rise-cy{from{opacity:0;transform:translateY(-50%) translate3d(0,var(--rise),0)}to{opacity:1;transform:translateY(-50%)}}
+  @keyframes em-i-sub{from{opacity:0;transform:translateX(calc(-50% + .25 * var(--u))) translate3d(0,var(--rise-lg),0)}to{opacity:1;transform:translateX(calc(-50% + .25 * var(--u)))}}
+  @keyframes em-i-line{from{transform:translate3d(0,115%,0)}to{transform:none}}
+
+  .em-orbit.em-play .em-brand{animation:em-i-rise-cy .62s var(--e-nav) 0s both}
+  .em-orbit.em-play .em-links a:nth-child(1){animation:em-i-rise .55s var(--e-nav) .070s both}
+  .em-orbit.em-play .em-links a:nth-child(2){animation:em-i-rise .55s var(--e-nav) .115s both}
+  .em-orbit.em-play .em-links a:nth-child(3){animation:em-i-rise .55s var(--e-nav) .160s both}
+  .em-orbit.em-play .em-links a:nth-child(4){animation:em-i-rise .55s var(--e-nav) .205s both}
+  .em-orbit.em-play .em-links a:nth-child(5){animation:em-i-rise .55s var(--e-nav) .250s both}
+  .em-orbit.em-play .em-actions > .em-btn,
+  .em-orbit.em-play .em-actions > .em-switch,
+  .em-orbit.em-play .em-actions > .em-menu{animation:em-i-rise .55s var(--e-nav) .215s both}
+  .em-orbit.em-play .em-actions > .em-btn.ghost{animation:em-i-rise .55s var(--e-nav) .160s both}
+  .em-orbit.em-play .em-ln:nth-child(1) .em-ln-i{animation:em-i-line .92s var(--e-reveal) .22s both}
+  .em-orbit.em-play .em-ln:nth-child(2) .em-ln-i{animation:em-i-line .92s var(--e-reveal) .36s both}
+  .em-orbit.em-play .em-hero p{animation:em-i-sub .70s var(--e-soft) .72s both}
+}
+@media (prefers-reduced-motion:reduce){
+  .em-orbit *{animation:none!important;transition:none!important}
+}
+</style>
+<section class="home-banner-container em-orbit" aria-label="Elecmark 的游戏开发空间">
+  <div class="em-cosmos" aria-hidden="true">
+    <canvas class="em-stars-cv"></canvas>
+    <div class="em-stage">
+      <!-- Layer 2: Animated jagged flames corona -->
+      <div class="em-layer em-flames-wrap" data-depth="0.32">
+        <div class="em-flames-anim">
+          <img class="em-img-light" src="/images/orbit-layers/flames-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/flames-dark.webp" alt="">
         </div>
-        
-            
-            <div class="absolute bottom-0.5 flex flex-row justify-between max-w-[1340px] items-center w-full px-8 sm:px-12">
-                <div class="flex p-3 bg-gray-300/50 dark:bg-gray-500/40 backdrop-blur-lg border border-white/20 dark:border-gray-500/30 group rounded-full cursor-pointer flex justify-center items-center aspect-square h-full shadow-redefine-flat hover:shadow-redefine-flat-hover transition-shadow" onclick="scrollToMain()" >
-                    <i class="fa-solid fa-arrow-down fa-fw fa-lg group-hover:translate-y-1 transition-transform"></i>
-                </div>
-                <div class="social-contacts px-6 py-3 bg-gray-300/50 dark:bg-gray-500/40 backdrop-blur-lg border border-white/20 dark:border-gray-500/30 shadow-redefine-flat rounded-full flex flex-row gap-3 items-center">
-                    
-                        
-                            
-                            
-                            
-                            
-                            
-                            
-                                <span class="social-contact-item">
-                                    <a target="_blank" href="https://github.com/Elecmark">
-                                        <i class="fa-brands fa-github fa-fw fa-lg"></i>
-                                    </a>
-                                </span>
-                            
-                        
-                    
-                        
-                            
-                            
-                            
-                            
-                            
-                            
-                                
-                                <span class="social-contact-item ">
-                                    <a href="mailto:944723112@qq.com">
-                                        <i class="fa-solid fa-at fa-fw fa-lg"></i>
-                                    </a>
-                                </span>
-                            
-                        
-                    
-                        
-                            
-                            
-                            
-                            
-                            
-                            
-                                <span class="social-contact-item">
-                                    <a target="_blank" href="https://blog.csdn.net/LanLinHui?type=blog">
-                                        <i class="fa-solid fa-c fa-fw fa-lg fa-fw fa-lg"></i>
-                                    </a>
-                                </span>
-                            
-                        
-                    
-                        
-                            
-                            
-                            
-                            
-                            
-                            
-                                <span class="social-contact-item">
-                                    <a target="_blank" href="https://steamcommunity.com/profiles/76561198167581914/">
-                                        <i class="fa-brands fa-steam fa-fw fa-lg"></i>
-                                    </a>
-                                </span>
-                            
-                        
-                    
-                    
-                </div>
-            </div>
-        
+      </div>
+
+      <!-- Layer 3: Back Orbiting Hand-Painted Satellites & Embossed-Logo Moons -->
+      <div class="em-orbit-back" data-depth="0.62"></div>
+
+      <!-- Layer 4: Back Half of Tilted Planetary Ring -->
+      <div class="em-ring-wrap em-ring-back-wrap" data-depth="0.68" data-tilt="0.45">
+        <div class="em-ring-anim">
+          <img class="em-img-light" src="/images/orbit-layers/ring-back-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/ring-back-dark.webp" alt="">
+        </div>
+      </div>
+
+      <!-- Layer 5: Central Gamepad (White in Light Mode, Black in Dark Mode, 3D sway parallax!) -->
+      <div class="em-gamepad-wrap" data-depth="0.86" data-tilt="1.0">
+        <div class="em-gamepad-anim">
+          <img class="em-img-light" src="/images/orbit-layers/gamepad-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/gamepad-dark.webp" alt="">
+        </div>
+      </div>
+
+      <!-- Layer 6: Front Half of Tilted Planetary Ring -->
+      <div class="em-ring-wrap em-ring-front-wrap" data-depth="0.96" data-tilt="0.45">
+        <div class="em-ring-anim">
+          <img class="em-img-light" src="/images/orbit-layers/ring-front-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/ring-front-dark.webp" alt="">
+        </div>
+      </div>
+
+      <!-- Layer 7: Front Orbiting Hand-Painted Satellites & Embossed-Logo Moons -->
+      <div class="em-orbit-front" data-depth="1.05"></div>
+
+      <!-- Layer 8: Independent Billowing Foreground Cumulus Clouds -->
+      <div class="em-layer em-cloud-l-wrap" data-depth="1.40">
+        <div class="em-cloud-l-anim">
+          <img class="em-img-light" src="/images/orbit-layers/cloud-left-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/cloud-left-dark.webp" alt="">
+        </div>
+      </div>
+      <div class="em-layer em-cloud-r-wrap" data-depth="1.40">
+        <div class="em-cloud-r-anim">
+          <img class="em-img-light" src="/images/orbit-layers/cloud-right-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/cloud-right-dark.webp" alt="">
+        </div>
+      </div>
+      <div class="em-layer em-cloud-b-wrap" data-depth="1.72">
+        <div class="em-cloud-b-anim">
+          <img class="em-img-light" src="/images/orbit-layers/cloud-bottom-light.webp" alt="">
+          <img class="em-img-dark" src="/images/orbit-layers/cloud-bottom-dark.webp" alt="">
+        </div>
+      </div>
     </div>
-    <style>
-        /* Mobile-specific QR code styles */
-        .qr-toggle-item.qr-active .qr-popup {
-            visibility: visible !important;
-            opacity: 1 !important;
-            transform: translateY(0) !important;
-        }
-        
-        /* Prevent button from staying in focus/hover state on mobile */
-        @media (hover: none) and (pointer: coarse) {
-            .qr-toggle-item:focus,
-            .qr-toggle-item:hover {
-                background-color: transparent;
-            }
-            
-            .qr-toggle-item .qr-trigger:focus,
-            .qr-toggle-item .qr-trigger:hover {
-                background-color: transparent;
-                color: inherit;
-            }
-            
-            /* Only show active state when explicitly toggled */
-            .qr-popup {
-                visibility: hidden !important;
-                opacity: 0 !important;
-            }
-        }
-    </style>
-</div>
+  </div>
 
-	
+  <div class="em-veil" aria-hidden="true"></div>
 
-	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+  
+
+  <div class="em-screen">
+    <main class="em-hero">
+      <h1>
+        <span class="em-ln"><span class="em-ln-i">Elecmark-Pu Dianheng</span></span>
+      </h1>
+      <p aria-live="polite"><span class="em-typed">“Life is a bug, and you are the programmer.”</span><span class="em-caret" aria-hidden="true"></span></p>
+    </main>
+  </div>
+
+  <nav class="em-foot" aria-label="文章和联系方式">
+    <a data-no-swup href="#posts">↓ 浏览文章</a>
+    <a href="https://github.com/Elecmark" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://blog.csdn.net/LanLinHui?type=blog" target="_blank" rel="noopener">CSDN</a>
+    <a href="mailto:944723112@qq.com">邮箱</a>
+  </nav>
+</section>
+<script data-swup-reload-script>
+(() => {
+  const hero = document.querySelector('.em-orbit');
+  if (!hero || hero.dataset.ready) return;
+  hero.dataset.ready = 'true';
+  const q = sel => hero.querySelector(sel);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 1. Theme toggle (standalone)
+  const sw = q('.em-switch');
+  if (sw) {
+    sw.addEventListener('click', () => {
+      const toggle = document.querySelector('.tool-dark-light-toggle');
+      if (toggle) toggle.click();
+      else document.documentElement.classList.toggle('dark');
+    });
+  }
+
+  // 2. Mobile menu script
+  const bar = q('.em-bar');
+  const menuBtn = q('#em-menu-btn');
+  if (bar && menuBtn) {
+    const setOpen = open => {
+      bar.dataset.open = open ? 'true' : 'false';
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    setOpen(false);
+    menuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      setOpen(bar.dataset.open !== 'true');
+    });
+    document.addEventListener('click', e => {
+      if (!bar.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && bar.dataset.open === 'true') {
+        setOpen(false);
+        menuBtn.focus();
+      }
+    });
+  }
+
+  // 3. Smooth scroll to blog posts
+  const postLink = q('.em-foot a');
+  if (postLink) {
+    postLink.addEventListener('click', e => {
+      const posts = document.getElementById('posts');
+      if (!posts) return;
+      e.preventDefault();
+      posts.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
+    });
+  }
+
+  // 4. Rolling Typewriter Quotes (matching _config.redefine.yml subtitle list!)
+  const typedEl = q('.em-typed');
+  const quotes = [
+    '“Life is a bug, and you are the programmer.”',
+    '“Nothing is true, everything is permitted.” ——「刺客信条」',
+    '“Life endures, birth continue.” ——「艾尔登法环」',
+    '“直面天命。” —— 「黑神话：悟空」'
+  ];
+  if (typedEl && !reduced.matches) {
+    let qi = 0, ci = quotes[0].length, deleting = false;
+    const stepQuote = () => {
+      if (!hero.isConnected) return;
+      const cur = quotes[qi];
+      if (!deleting) {
+        ci++;
+        typedEl.textContent = cur.slice(0, ci);
+        if (ci >= cur.length) {
+          deleting = true;
+          setTimeout(stepQuote, 4600);
+        } else {
+          setTimeout(stepQuote, 50);
+        }
+      } else {
+        ci--;
+        typedEl.textContent = cur.slice(0, ci);
+        if (ci <= 0) {
+          deleting = false;
+          qi = (qi + 1) % quotes.length;
+          setTimeout(stepQuote, 360);
+        } else {
+          setTimeout(stepQuote, 28);
+        }
+      }
+    };
+    // Start holding the initial quote after entrance, then roll seamlessly
+    setTimeout(() => { deleting = true; stepQuote(); }, 4600);
+  }
+
+  // 5. Twinkling Upper Sky Starfield + 4-Point Diamond Sparkles
+  const cv = q('.em-stars-cv');
+  const ctx = cv ? cv.getContext('2d') : null;
+  const stars = [];
+  for (let i = 0; i < 68; i++) {
+    const isDiamond = i < 16;
+    let sx = Math.random(), sy = Math.random() * 0.54;
+    for (let k = 0; k < 8 && sx > 0.28 && sx < 0.72 && sy > 0.10 && sy < 0.36; k++) {
+      sx = Math.random();
+      sy = Math.random() * 0.54;
+    }
+    stars.push({
+      x: sx, y: sy,
+      r: isDiamond ? (2.2 + Math.random() * 2.8) : (0.7 + Math.random() * 1.25),
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.7 + Math.random() * 1.4,
+      diamond: isDiamond,
+      tint: i % 3
+    });
+  }
+  const resizeStars = () => {
+    if (!cv) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.max(1, Math.round(cv.clientWidth * dpr));
+    cv.height = Math.max(1, Math.round(cv.clientHeight * dpr));
+  };
+  resizeStars();
+  window.addEventListener('resize', resizeStars, {passive: true});
+
+  const drawStars = (tSec) => {
+    if (!ctx || !cv) return;
+    const w = cv.width, h = cv.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isDark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark-mode');
+    ctx.clearRect(0, 0, w, h);
+
+    for (const s of stars) {
+      const tw = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(tSec * s.speed + s.phase));
+      const px = s.x * w;
+      const py = s.y * h;
+      const rr = s.r * dpr;
+
+      let col;
+      if (isDark) {
+        col = s.tint === 0 ? `rgba(255,255,255,${(tw * 0.92).toFixed(3)})`
+            : s.tint === 1 ? `rgba(255,182,232,${(tw * 0.85).toFixed(3)})`
+            : `rgba(156,204,255,${(tw * 0.88).toFixed(3)})`;
+      } else {
+        col = s.tint === 0 ? `rgba(42,118,242,${(tw * 0.45).toFixed(3)})`
+            : s.tint === 1 ? `rgba(245,176,18,${(tw * 0.55).toFixed(3)})`
+            : `rgba(88,154,252,${(tw * 0.40).toFixed(3)})`;
+      }
+
+      ctx.fillStyle = col;
+      if (s.diamond) {
+        const len = rr * (1.8 + 0.5 * tw);
+        const mid = rr * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(px, py - len);
+        ctx.quadraticCurveTo(px + mid, py - mid, px + len, py);
+        ctx.quadraticCurveTo(px + mid, py + mid, px, py + len);
+        ctx.quadraticCurveTo(px - mid, py + mid, px - len, py);
+        ctx.quadraticCurveTo(px - mid, py - mid, px, py - len);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(px, py, rr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  };
+
+  // 6. True 3D Layered Orbital Mechanics: Hand-Painted Spacecraft Satellites & Embossed-Logo Moons!
+  const backOrbit = q('.em-orbit-back');
+  const frontOrbit = q('.em-orbit-front');
+  const stage = q('.em-stage');
+
+  const assetPrefix = (() => {
+    const img = q('.em-gamepad-anim img');
+    const src = img ? img.getAttribute('src') : '/images/orbit-layers/gamepad-light.webp';
+    return src.startsWith('/') ? '/' : '/';
+  })();
+
+  const bodies = [
+    // Twin realistic metallic Orbit spacecraft: Anodized Crimson NetEase & Anodized Cobalt C++
+    {
+      kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-netease.webp',
+      cx: 50, cy: 69.2, rx: 29.2, ry: 9.2, tilt: -8, speed: 0.19, phase: 2.68, size: 12.6, bank: -6
+    },
+    {
+      kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-cpp.webp',
+      cx: 50, cy: 70.4, rx: 31.4, ry: 8.4, tilt: -9, speed: -0.16, phase: 0.36, size: 12.2, bank: 8
+    },
+    // Equal-sized sculpted celestial stones: UE Moon, Unity Moon, Gemini Star Meteorite & ChatGPT Blossom Meteorite
+    {
+      kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-ue.webp',
+      cx: 50, cy: 69.5, rx: 24.5, ry: 10.2, tilt: -7, speed: 0.15, phase: 1.05, size: 7.0, spin: 0
+    },
+    {
+      kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-unity.webp',
+      cx: 50, cy: 68.4, rx: 26.8, ry: 11.0, tilt: -6, speed: 0.13, phase: 5.42, size: 6.8, spin: 0
+    },
+    {
+      kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-stone-gemini.webp',
+      cx: 50, cy: 71.2, rx: 27.6, ry: 8.8, tilt: -8, speed: -0.14, phase: 2.08, size: 7.0, spin: 0
+    },
+    {
+      kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-stone-gpt.webp',
+      cx: 50, cy: 68.8, rx: 23.2, ry: 11.4, tilt: -7, speed: 0.12, phase: 3.92, size: 6.8, spin: 8
+    }
+  ];
+
+  if (backOrbit && frontOrbit) {
+    bodies.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'em-body ' + (b.kind === 'probe' ? 'em-sprite-probe' : 'em-sprite-moon');
+      el.innerHTML = `<img src="${b.img}" alt="">`;
+      b.el = el;
+      b.layer = null;
+    });
+  }
+
+  // Smooth interactive 3D sway & depth parallax (gamepad gently tilts & drifts like a celestial planet!)
+  let targetMx = 0, targetMy = 0, curMx = 0, curMy = 0;
+  const parallaxEls = Array.from(hero.querySelectorAll('[data-depth]'));
+  if (!reduced.matches) {
+    window.addEventListener('pointermove', e => {
+      targetMx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      targetMy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    }, {passive: true});
+    window.addEventListener('pointerleave', () => {
+      targetMx = 0;
+      targetMy = 0;
+    }, {passive: true});
+  }
+
+  const updateOrbits = (tSec) => {
+    if (!backOrbit || !frontOrbit || !stage) return;
+    const swPx = stage.clientWidth || 1536;
+    for (const b of bodies) {
+      const ang = b.phase + tSec * b.speed;
+      const rad = b.tilt * Math.PI / 180;
+      const lx = Math.cos(ang) * b.rx;
+      const ly = Math.sin(ang) * b.ry;
+      const xPct = b.cx + lx * Math.cos(rad) - ly * Math.sin(rad);
+      const yPct = b.cy + lx * Math.sin(rad) + ly * Math.cos(rad);
+      const depth = Math.sin(ang);
+
+      const isFront = depth >= -0.05;
+      if (b.layer !== isFront) {
+        b.layer = isFront;
+        (isFront ? frontOrbit : backOrbit).appendChild(b.el);
+      }
+
+      const scale = 0.76 + (depth + 1) * 0.20;
+      const opacity = isFront ? 1 : (0.68 + (depth + 1) * 0.25);
+      const szPx = (b.size / 100) * swPx;
+      // Keep logo moons gently upright with subtle celestial rock sway so embossed logos remain crisp & legible!
+      const tiltDeg = b.kind === 'probe'
+        ? (b.bank + Math.cos(ang) * 7.5)
+        : (b.spin ? tSec * b.spin : Math.sin(tSec * 0.65 + b.phase) * 5.5);
+
+      b.el.style.setProperty('--sz', szPx.toFixed(1) + 'px');
+      b.el.style.left = xPct.toFixed(3) + '%';
+      b.el.style.top = yPct.toFixed(3) + '%';
+      b.el.style.opacity = opacity.toFixed(3);
+      b.el.style.transform = `translate(-50%,-50%) scale(${scale.toFixed(3)}) rotate(${tiltDeg.toFixed(1)}deg)`;
+    }
+  };
+
+  drawStars(0);
+  updateOrbits(0);
+
+  if (!reduced.matches) {
+    let startTime = performance.now();
+    const tick = (now) => {
+      if (!hero.isConnected) return;
+      const tSec = (now - startTime) * 0.001;
+      drawStars(tSec);
+      updateOrbits(tSec);
+
+      // Combine gentle ambient celestial sway with silky damped cursor parallax
+      const idleX = Math.sin(tSec * 0.42) * 0.18;
+      const idleY = Math.cos(tSec * 0.34) * 0.14;
+      curMx += ((targetMx + idleX) - curMx) * 0.05;
+      curMy += ((targetMy + idleY) - curMy) * 0.05;
+
+      for (const el of parallaxEls) {
+        const d = parseFloat(el.dataset.depth || '0');
+        const tilt = parseFloat(el.dataset.tilt || '0');
+        const px = (-curMx * d * 18).toFixed(2);
+        const py = (-curMy * d * 11).toFixed(2);
+        if (el.classList.contains('em-ring-wrap') || el.classList.contains('em-gamepad-wrap')) {
+          const ry = (curMx * tilt * 6.2).toFixed(2);
+          const rx = (-curMy * tilt * 4.2).toFixed(2);
+          el.style.transform = `translate(calc(-50% + ${px}px),calc(-50% + ${py}px)) rotateY(${ry}deg) rotateX(${rx}deg)`;
+        } else {
+          el.style.transform = `translate3d(${px}px,${py}px,0)`;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // 7. Orbit Entrance Animation
+  if (reduced.matches) return;
+  hero.classList.add('em-intro');
+  const finish = () => hero.classList.remove('em-intro', 'em-play');
+  const failsafe = setTimeout(finish, 4500);
+  let started = false;
+  const start = () => {
+    if (started || !hero.isConnected || !hero.classList.contains('em-intro')) return;
+    started = true;
+    clearTimeout(failsafe);
+    const sub = q('.em-hero p');
+    if (sub) {
+      sub.addEventListener('animationend', e => {
+        if (e.target === sub) finish();
+      });
+    }
+    hero.classList.add('em-play');
+    setTimeout(finish, 2600);
+  };
+  if (!document.fonts) {
+    requestAnimationFrame(() => requestAnimationFrame(start));
+    return;
+  }
+  const fontReady = document.fonts.load('620 56px InterVar').then(() => document.fonts.ready);
+  Promise.race([fontReady, new Promise(r => setTimeout(r, 700))])
+    .then(() => requestAnimationFrame(() => requestAnimationFrame(start)), finish);
+})();
+</script>
+<div id="posts" class="main-content-container flex flex-col justify-between min-h-dvh">
 		<div class="main-content-header">
 			<header class="navbar-container px-6 md:px-12">
     <div class="navbar-content transition-navbar has-home-banner">

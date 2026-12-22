@@ -1,4 +1,6 @@
 
+html.dark .sidebar-content :is(.name, .number, .label),body.dark-mode .sidebar-content :is(.name, .number, .label) { color: #fff !important; }
+
 /* Shared surfaces use a thin bright rim and a quiet, cool lower reflection. */
 :root {
 --glide: cubic-bezier(.22,.8,.22,1);
