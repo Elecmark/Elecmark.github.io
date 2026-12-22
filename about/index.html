@@ -90,7 +90,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://elecmark.github.io/images/pdh-logo.webp">
 <meta property="article:published_time" content="2023-09-25T12:14:35.000Z">
-<meta property="article:modified_time" content="2026-12-22T04:23:26.551Z">
+<meta property="article:modified_time" content="2026-12-22T09:47:16.707Z">
 <meta property="article:author" content="Elecmark">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://elecmark.github.io/images/pdh-logo.webp">
@@ -494,7 +494,7 @@
           <i class="fa-solid fa-compass"></i>
           <span class="btn-label-hide-sm">重置视角</span>
         </button>
-        <button type="button" class="realm-btn" id="btn-toggle-digest" title="展开或收起全文速览">
+        <button type="button" class="realm-btn" id="btn-toggle-digest" title="下滑查看简历全文速览">
           <i class="fa-solid fa-layer-group"></i>
           <span class="btn-label-hide-sm" id="digest-btn-text">全文速览</span>
         </button>
@@ -535,8 +535,8 @@
     <div class="realm-toast" id="realm-toast"></div>
   </div>
 
-  <!-- Optional Full Flat Digest View -->
-  <section class="realm-digest" id="realm-digest" aria-label="简历全文速览"></section>
+  <!-- Full Flat Digest View (expanded by default) -->
+  <section class="realm-digest is-visible" id="realm-digest" aria-label="简历全文速览"></section>
 </div>
 
 <script src="/about/about-islands.js" data-swup-reload-script></script>
@@ -856,6 +856,43 @@
 
 
 	
+<script>
+(function(){
+  function tickRuntime() {
+    if (document.hidden) return;
+    var daysEl = document.getElementById('runtime_days');
+    var hoursEl = document.getElementById('runtime_hours');
+    var minsEl = document.getElementById('runtime_minutes');
+    var secsEl = document.getElementById('runtime_seconds');
+    if (!daysEl && !hoursEl && !minsEl && !secsEl) return;
+    var raw = (window.theme && (window.theme.footerStart || (window.theme.footer && window.theme.footer.start))) || '2023/9/24 19:02:20';
+    var start = new Date(raw.replace(/-/g, '/')).getTime();
+    if (!start || isNaN(start)) return;
+    var diff = Math.max(0, Date.now() - start);
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    if (daysEl) daysEl.innerHTML = days;
+    if (hoursEl) hoursEl.innerHTML = hours;
+    if (minsEl) minsEl.innerHTML = mins;
+    if (secsEl) secsEl.innerHTML = secs;
+  }
+  function bootRuntime() {
+    tickRuntime();
+    if (window.__ELECMARK_RUNTIME_TIMER__) clearInterval(window.__ELECMARK_RUNTIME_TIMER__);
+    window.__ELECMARK_RUNTIME_TIMER__ = setInterval(tickRuntime, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootRuntime);
+  else bootRuntime();
+  window.addEventListener('redefine:swup:ready', function(ev) {
+    if (ev.detail && ev.detail.swup) ev.detail.swup.hooks.on('page:view', bootRuntime);
+  });
+  if (window.swup && window.swup.hooks) window.swup.hooks.on('page:view', bootRuntime);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
+})();
+</script>
 </body>
 
 </html>

@@ -1252,8 +1252,14 @@ body.dark-mode .game-item-cat {
     bottom: 10px;
     width: auto;
     max-width: none;
-    height: 70%;
+    height: 58%;
+    max-height: calc(100% - 210px);
+    min-height: 240px;
     transform: translateY(calc(100% + 24px));
+  }
+
+  .realm-drawer .drawer-body {
+    padding-bottom: 64px;
   }
 
   .realm-drawer.is-open {
@@ -1269,6 +1275,45 @@ body.dark-mode .game-item-cat {
 @media (max-width: 720px) {
   .realm-stage {
     height: calc(100dvh - 56px);
+  }
+
+  .realm-hud-top {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .realm-identity-pill {
+    padding: 4px 10px 4px 5px;
+    gap: 7px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .realm-avatar {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .realm-id-name {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .realm-hud-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .realm-btn {
+    padding: 6px 10px;
+    min-width: 34px;
+    min-height: 34px;
+    justify-content: center;
   }
 
   .realm-id-role,
@@ -1291,6 +1336,13 @@ body.dark-mode .game-item-cat {
 }
 
 /* Compact viewport height (e.g. 150%-175% browser zoom on laptops!) */
+@media (max-height: 620px) and (min-width: 901px) {
+  .realm-drawer {
+    top: 54px;
+    bottom: 54px;
+  }
+}
+
 @media (max-height: 620px) {
   .realm-hud-top {
     top: 8px;
@@ -1303,11 +1355,6 @@ body.dark-mode .game-item-cat {
 
   .realm-hint {
     display: none;
-  }
-
-  .realm-drawer {
-    top: 54px;
-    bottom: 54px;
   }
 
   .island-pin {

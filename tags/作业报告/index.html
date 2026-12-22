@@ -909,6 +909,43 @@
 
 
 	
+<script>
+(function(){
+  function tickRuntime() {
+    if (document.hidden) return;
+    var daysEl = document.getElementById('runtime_days');
+    var hoursEl = document.getElementById('runtime_hours');
+    var minsEl = document.getElementById('runtime_minutes');
+    var secsEl = document.getElementById('runtime_seconds');
+    if (!daysEl && !hoursEl && !minsEl && !secsEl) return;
+    var raw = (window.theme && (window.theme.footerStart || (window.theme.footer && window.theme.footer.start))) || '2023/9/24 19:02:20';
+    var start = new Date(raw.replace(/-/g, '/')).getTime();
+    if (!start || isNaN(start)) return;
+    var diff = Math.max(0, Date.now() - start);
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    if (daysEl) daysEl.innerHTML = days;
+    if (hoursEl) hoursEl.innerHTML = hours;
+    if (minsEl) minsEl.innerHTML = mins;
+    if (secsEl) secsEl.innerHTML = secs;
+  }
+  function bootRuntime() {
+    tickRuntime();
+    if (window.__ELECMARK_RUNTIME_TIMER__) clearInterval(window.__ELECMARK_RUNTIME_TIMER__);
+    window.__ELECMARK_RUNTIME_TIMER__ = setInterval(tickRuntime, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootRuntime);
+  else bootRuntime();
+  window.addEventListener('redefine:swup:ready', function(ev) {
+    if (ev.detail && ev.detail.swup) ev.detail.swup.hooks.on('page:view', bootRuntime);
+  });
+  if (window.swup && window.swup.hooks) window.swup.hooks.on('page:view', bootRuntime);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
+})();
+</script>
 </body>
 
 </html>

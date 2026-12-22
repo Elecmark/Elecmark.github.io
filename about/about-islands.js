@@ -2778,7 +2778,7 @@
     mode: "main",
     selectedId: null,
     hoveredId: null,
-    digestOpen: false,
+    digestOpen: true,
     width: 0,
     height: 0,
     activeGameCat: "全部",
@@ -2850,11 +2850,30 @@
       state.targetCam.shiftX = halfVisW * 0.54;
     } else {
       state.targetCam.shiftX = 0;
-      if (item.projectData) {
-        // Position the model in the strip above the mobile bottom sheet.
-        state.targetCam.dist = Math.max(21, state.targetCam.dist);
-        state.targetCam.ty = item.pos[1] - state.targetCam.dist * 0.26;
-      }
+      // Portrait / narrow mobile: drawer sits at the bottom (~58% height, leaving >=210px top strip).
+      // Frame the focused 3D model squarely in the open showcase window ABOVE the bottom drawer!
+      const drawerH = Math.min(state.height * 0.58, Math.max(240, state.height - 210));
+      const drawerTop = Math.max(150, state.height - drawerH - 10);
+      const hudBottom = state.width <= 720 ? 54 : 62;
+      const stripH = Math.max(120, drawerTop - hudBottom);
+      const stripCenterY = hudBottom + stripH * 0.5;
+      const targetNdcY = 1 - (2 * stripCenterY) / Math.max(1, state.height);
+
+      const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const visualRV = item.projectData
+        ? 2.15
+        : Math.min(2.25, Math.max(1.65, (item.radius || 2.0) * 0.92));
+      const visualRH = item.projectData
+        ? 2.45
+        : Math.max(2.15, (item.radius || 2.0) * 1.24);
+      const fracH = Math.max(0.18, (stripH * 0.78) / Math.max(1, state.height));
+      const distV = visualRV / (tanHalfFov * fracH);
+      const distH = visualRH / (tanHalfFov * Math.max(0.38, aspect) * 0.84);
+      state.targetCam.dist = THREE.MathUtils.clamp(Math.max(distV, distH), 12.5, 24.5);
+
+      const halfVisH = tanHalfFov * state.targetCam.dist;
+      const cosPitch = Math.max(0.5, Math.cos(state.targetCam.pitch));
+      state.targetCam.ty = item.pos[1] - (targetNdcY * halfVisH) / cosPitch;
     }
   }
 
@@ -3670,6 +3689,8 @@
       entry.inner.scale.setScalar(nextScale);
 
       if (item.projectData) continue;
+      // On narrow mobile focus, spotlight only the selected planet above the bottom drawer.
+      entry.wrapper.visible = !(state.width < 900 && state.selectedId && !isSelected);
       const pinEl = pinNodes.get(item.id);
       if (pinEl) {
         const yAnchor = item.pinBelow && !isSelected ? item.pinY : Math.abs(item.pinY);
@@ -3689,7 +3710,7 @@
           pinEl.style.zIndex = String(Math.round(500 - distToCam * 10));
           pinEl.classList.toggle("is-hovered", isHovered);
           pinEl.classList.toggle("is-active", isSelected);
-          const hideDuringFocus = state.selectedId && state.selectedId !== item.id;
+          const hideDuringFocus = state.selectedId && (state.selectedId !== item.id || state.width < 900);
           pinEl.classList.toggle("is-hidden", !!hideDuringFocus);
         } else {
           pinEl.classList.add("is-hidden");
@@ -3794,16 +3815,9 @@
   btnBackMain.addEventListener("click", () => returnToMainGalaxy());
   btnResetCam.addEventListener("click", () => resetCamera(false));
   btnToggleDigest.addEventListener("click", () => {
-    state.digestOpen = !state.digestOpen;
-    digestEl.classList.toggle("is-visible", state.digestOpen);
-    btnToggleDigest.setAttribute("aria-expanded", state.digestOpen);
-    digestBtnText.textContent = state.digestOpen ? "收起速览" : "全文速览";
-    if (state.digestOpen) {
-      renderDigest();
-      requestAnimationFrame(() => {
-        if (!disposed && state.digestOpen) digestEl.scrollIntoView({ behavior: reduceMotion.matches ? "instant" : "smooth", block: "start" });
-      });
-    }
+    if (!digestEl.children.length) renderDigest();
+    digestEl.classList.add("is-visible");
+    digestEl.scrollIntoView({ behavior: reduceMotion.matches ? "instant" : "smooth", block: "start" });
   });
 
   function cleanupIfDetached() {
@@ -3858,5 +3872,7 @@
   rebuildPins();
   resetCamera(true);
   updateHudChrome();
+  renderDigest();
+  digestEl.classList.add("is-visible");
   rafId = requestAnimationFrame(tick);
 })();
