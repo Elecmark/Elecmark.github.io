@@ -43,25 +43,30 @@
   display: none !important;
 }
 
-/* Theme tokens (Light Mode — Crisp Observatory UI over Deep Space Canvas) */
+/* Theme tokens (Light Mode — Luminous Twilight Sapphire Cosmos with Crisp Light Glass UI) */
 #about-3d-realm {
-  --realm-bg-top: #070d1f;
-  --realm-bg-mid: #0e1a3a;
-  --realm-bg-bot: #162852;
-  --realm-border: rgba(128, 181, 255, 0.22);
+  --realm-bg-top: #122142;
+  --realm-bg-mid: #1c3464;
+  --realm-bg-bot: #2a4c8c;
+  --realm-vignette-edge: rgba(8, 18, 44, 0.36);
+  --realm-border: rgba(147, 197, 253, 0.28);
   --realm-glass: rgba(255, 255, 255, 0.88);
   --realm-glass-strong: rgba(255, 255, 255, 0.95);
   --realm-glass-hover: rgba(255, 255, 255, 0.99);
-  --realm-card: rgba(242, 247, 255, 0.84);
-  --realm-card-border: rgba(56, 108, 200, 0.16);
-  --realm-text: #10203a;
-  --realm-text-muted: #4b6182;
-  --realm-text-soft: #6c80a0;
+  --realm-card: rgba(244, 248, 255, 0.88);
+  --realm-card-border: rgba(37, 99, 235, 0.14);
+  --realm-text: #0f172a;
+  --realm-text-muted: #475569;
+  --realm-text-soft: #64748b;
   --realm-accent: #2563eb;
   --realm-accent-soft: rgba(37, 99, 235, 0.12);
-  --realm-pin-bg: rgba(10, 18, 40, 0.78);
-  --realm-pin-border: rgba(147, 197, 253, 0.36);
-  --realm-pin-shadow: 0 10px 26px rgba(4, 10, 28, 0.44);
+  --realm-pin-bg: rgba(14, 28, 60, 0.8);
+  --realm-pin-hover-bg: rgba(20, 38, 78, 0.94);
+  --realm-pin-text: #f8fafc;
+  --realm-pin-sub: rgba(219, 234, 254, 0.86);
+  --realm-pin-badge-text: #f8fafc;
+  --realm-pin-border: rgba(147, 197, 253, 0.38);
+  --realm-pin-shadow: 0 10px 26px rgba(6, 14, 38, 0.42);
   --realm-scrollbar: rgba(37, 99, 235, 0.25);
 
   position: relative;
@@ -73,27 +78,32 @@
   overflow-x: clip;
 }
 
-/* Dark Mode tokens */
+/* Dark Mode tokens — Deep Neutral Obsidian Cosmos (matches dark cards cleanly) */
 html.dark #about-3d-realm,
 body.dark-mode #about-3d-realm {
-  --realm-bg-top: #040814;
-  --realm-bg-mid: #091228;
-  --realm-bg-bot: #0f1b38;
-  --realm-border: rgba(128, 181, 255, 0.24);
-  --realm-glass: rgba(11, 18, 36, 0.82);
-  --realm-glass-strong: rgba(11, 18, 36, 0.92);
-  --realm-glass-hover: rgba(19, 31, 59, 0.96);
-  --realm-card: rgba(22, 34, 64, 0.68);
-  --realm-card-border: rgba(128, 181, 255, 0.2);
-  --realm-text: #ffffff;
-  --realm-text-muted: #d8e4f8;
-  --realm-text-soft: #b4c6e4;
+  --realm-bg-top: #050507;
+  --realm-bg-mid: #0a0b0e;
+  --realm-bg-bot: #13141a;
+  --realm-vignette-edge: rgba(0, 0, 0, 0.44);
+  --realm-border: rgba(255, 255, 255, 0.12);
+  --realm-glass: rgba(17, 18, 22, 0.84);
+  --realm-glass-strong: rgba(17, 18, 22, 0.93);
+  --realm-glass-hover: rgba(28, 30, 38, 0.96);
+  --realm-card: rgba(24, 25, 32, 0.72);
+  --realm-card-border: rgba(255, 255, 255, 0.1);
+  --realm-text: #f8fafc;
+  --realm-text-muted: #cbd5e1;
+  --realm-text-soft: #94a3b8;
   --realm-accent: #80b5ff;
-  --realm-accent-soft: rgba(128, 181, 255, 0.16);
-  --realm-pin-bg: rgba(9, 15, 34, 0.84);
-  --realm-pin-border: rgba(128, 181, 255, 0.38);
+  --realm-accent-soft: rgba(128, 181, 255, 0.15);
+  --realm-pin-bg: rgba(16, 17, 22, 0.84);
+  --realm-pin-hover-bg: rgba(24, 26, 34, 0.96);
+  --realm-pin-text: #f1f5ff;
+  --realm-pin-sub: rgba(203, 213, 225, 0.84);
+  --realm-pin-badge-text: #f8fafc;
+  --realm-pin-border: rgba(255, 255, 255, 0.18);
   --realm-pin-shadow: 0 12px 30px rgba(0, 0, 0, 0.56);
-  --realm-scrollbar: rgba(128, 181, 255, 0.3);
+  --realm-scrollbar: rgba(148, 163, 184, 0.3);
 }
 
 /* Reset markdown-body interference inside our realm */
@@ -161,7 +171,7 @@ body.dark-mode #about-3d-realm {
   inset: 0;
   pointer-events: none;
   z-index: 2;
-  background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(2, 6, 18, 0.45) 100%);
+  background: radial-gradient(circle at 50% 45%, transparent 50%, var(--realm-vignette-edge, rgba(0, 0, 0, 0.42)) 100%);
 }
 
 /* 3D-Projected Floating Labels Layer */
@@ -190,7 +200,7 @@ body.dark-mode #about-3d-realm {
   box-shadow: var(--realm-pin-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: #f1f5ff;
+  color: var(--realm-pin-text, #f1f5ff);
   transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, opacity 0.25s ease;
   white-space: nowrap;
   will-change: transform, opacity;
@@ -200,9 +210,9 @@ body.dark-mode #about-3d-realm {
 .island-pin.is-hovered,
 .island-pin.is-active {
   border-color: var(--pin-color, var(--realm-accent));
-  background: rgba(15, 25, 54, 0.95);
+  background: var(--realm-pin-hover-bg, rgba(24, 26, 34, 0.96));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--pin-color, #80b5ff) 34%, transparent),
-              0 12px 30px color-mix(in srgb, var(--pin-color, #80b5ff) 36%, transparent);
+              0 12px 30px color-mix(in srgb, var(--pin-color, #80b5ff) 30%, transparent);
 }
 
 .island-pin.is-hidden {
@@ -248,7 +258,7 @@ body.dark-mode #about-3d-realm {
 
 .island-pin-sub {
   font-size: 10px;
-  color: rgba(203, 218, 245, 0.84);
+  color: var(--realm-pin-sub, rgba(203, 218, 245, 0.84));
   margin-top: 1px;
 }
 
@@ -258,9 +268,9 @@ body.dark-mode #about-3d-realm {
   border-radius: 999px;
   font-size: 9.5px;
   font-weight: 700;
-  background: color-mix(in srgb, var(--pin-color, #80b5ff) 22%, transparent);
-  color: #f8fafc;
-  border: 1px solid color-mix(in srgb, var(--pin-color, #80b5ff) 42%, transparent);
+  background: color-mix(in srgb, var(--pin-color, #80b5ff) 18%, transparent);
+  color: var(--realm-pin-badge-text, #f8fafc);
+  border: 1px solid color-mix(in srgb, var(--pin-color, #80b5ff) 38%, transparent);
 }
 
 /* Top Floating HUD — aligned on the exact same row as the centered Dynamic Island navbar */
@@ -1446,6 +1456,10 @@ body.dark-mode .game-item-cat {
 #about-3d-realm :is(.realm-btn, .dock-chip, .drawer-close, .proj-action-btn, .game-filter-btn) {
   touch-action: manipulation;
   transition: var(--control-motion), transform 280ms var(--glide);
+}
+#about-3d-realm .realm-btn:not(.realm-btn-primary),
+#about-3d-realm .dock-chip:not(.is-active) {
+  color: var(--realm-text);
 }
 #about-3d-realm .island-pin {
   background-image: linear-gradient(155deg, rgb(196 222 255 / 12%), transparent 55%);

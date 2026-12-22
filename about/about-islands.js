@@ -349,57 +349,77 @@
   });
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 0.98;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 220);
 
-  // High-contrast Studio Light-Strip Reflection Dome (makes Liquid Glass & Chrome GLEAM!)
+  // Smooth Feathered Studio Softbox Dome (eliminates hard diagonal reflection seams & overexposure!)
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x060b1a);
-  const addLightStrip = (color, pos, scale, rot) => {
+  envScene.background = new THREE.Color(0x090d18);
+  const softboxTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(128, 128, 8, 128, 128, 124);
+    grad.addColorStop(0.0, "rgba(255,255,255,0.92)");
+    grad.addColorStop(0.35, "rgba(255,255,255,0.58)");
+    grad.addColorStop(0.7, "rgba(255,255,255,0.16)");
+    grad.addColorStop(1.0, "rgba(255,255,255,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  })();
+  const addSoftbox = (color, pos, scale, opacity = 0.72) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(scale[0], scale[1]),
-      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({
+        color,
+        map: softboxTex,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      })
     );
     m.position.set(pos[0], pos[1], pos[2]);
-    if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
-    else m.lookAt(0, 0, 0);
+    m.lookAt(0, 0, 0);
     envScene.add(m);
   };
-  // Crisp high-intensity specular light ribbons (Apple product studio style!)
-  addLightStrip(0xffffff, [0, 18, 12], [32, 4.5]);
-  addLightStrip(0xe0f2fe, [-18, 10, 8], [5, 24]);
-  addLightStrip(0xfef3c7, [18, 10, 6], [5, 24]);
-  addLightStrip(0x818cf8, [0, 8, -18], [28, 3.8]);
-  addLightStrip(0x38bdf8, [-14, -10, 10], [18, 3.0]);
-  addLightStrip(0xf472b6, [14, -10, -8], [18, 3.0]);
-  addLightStrip(0xffffff, [6, 16, -6], [10, 2.5]);
-  const envRT = pmrem.fromScene(envScene, 0.025);
+  addSoftbox(0xf8fafc, [0, 18, 14], [34, 18], 0.68);
+  addSoftbox(0xdbeafe, [-18, 10, 10], [22, 26], 0.52);
+  addSoftbox(0xfef3c7, [18, 10, 8], [22, 26], 0.48);
+  addSoftbox(0x818cf8, [0, 8, -18], [30, 16], 0.42);
+  addSoftbox(0x38bdf8, [-14, -10, 10], [22, 14], 0.34);
+  addSoftbox(0xf472b6, [14, -10, -8], [22, 14], 0.32);
+  const envRT = pmrem.fromScene(envScene, 0.085);
   scene.environment = envRT.texture;
+  softboxTex.dispose();
   pmrem.dispose();
 
-  // Luxury studio lighting rig
-  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x101a38, 0.9));
-  const keyLight = new THREE.DirectionalLight(0xfffcf5, 2.4);
+  // Balanced studio lighting rig (crisp sculpted highlights without clipping)
+  scene.add(new THREE.HemisphereLight(0xdbeafe, 0x101828, 0.72));
+  const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.65);
   keyLight.position.set(12, 18, 16);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.55);
+  const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.05);
   rimLight.position.set(-15, 7, -12);
   scene.add(rimLight);
 
-  const backRim = new THREE.DirectionalLight(0xc084fc, 1.0);
+  const backRim = new THREE.DirectionalLight(0xc084fc, 0.72);
   backRim.position.set(0, -10, -14);
   scene.add(backRim);
 
-  const warmAccentLight = new THREE.PointLight(0xff6b6b, 1.5, 36);
+  const warmAccentLight = new THREE.PointLight(0xff6b6b, 0.95, 36);
   warmAccentLight.position.set(-8, 4, -2);
   scene.add(warmAccentLight);
 
-  const coolAccentLight = new THREE.PointLight(0x818cf8, 1.5, 36);
+  const coolAccentLight = new THREE.PointLight(0x818cf8, 0.95, 36);
   coolAccentLight.position.set(8, 4, -2);
   scene.add(coolAccentLight);
 
@@ -430,14 +450,159 @@
     return tex;
   }
 
+  const glowSpriteMats = [];
+  const trailMats = [];
+  const orbitTrackMats = [];
+
+  function registerTrailMat(mat, baseOpacity) {
+    mat.userData.baseOpacity = baseOpacity;
+    trailMats.push(mat);
+    return mat;
+  }
+
+  // Tapering Volumetric Flowing Comet-Tail Ribbon (two crossed tapered ribbons + GLSL flowing shimmer!)
+  const _cometT = new THREE.Vector3();
+  const _cometN1 = new THREE.Vector3();
+  const _cometN2 = new THREE.Vector3();
+  const _cometUp = new THREE.Vector3(0, 1, 0);
+  const _cometAlt = new THREE.Vector3(1, 0, 0);
+
+  function fillCometRibbonPositions(posArr, pts, baseWidth) {
+    const N = pts.length;
+    for (let i = 0; i < N; i++) {
+      const p = pts[i];
+      if (i < N - 1) _cometT.subVectors(pts[i + 1], p);
+      else _cometT.subVectors(p, pts[i - 1]);
+      if (_cometT.lengthSq() < 1e-8) _cometT.set(1, 0, 0);
+      else _cometT.normalize();
+      const ref = Math.abs(_cometT.y) > 0.92 ? _cometAlt : _cometUp;
+      _cometN1.crossVectors(_cometT, ref).normalize();
+      _cometN2.crossVectors(_cometT, _cometN1).normalize();
+      const u = i / (N - 1);
+      // Taper cleanly: plump luminous head swelling just behind satellite, narrowing smoothly to razor tip
+      const hw = baseWidth * Math.pow(Math.max(0, 1 - u), 0.78) * (0.35 + 0.65 * Math.min(1, u * 6.0));
+      const b1 = i * 2 * 3;
+      posArr[b1]     = p.x - _cometN1.x * hw;
+      posArr[b1 + 1] = p.y - _cometN1.y * hw;
+      posArr[b1 + 2] = p.z - _cometN1.z * hw;
+      posArr[b1 + 3] = p.x + _cometN1.x * hw;
+      posArr[b1 + 4] = p.y + _cometN1.y * hw;
+      posArr[b1 + 5] = p.z + _cometN1.z * hw;
+      const b2 = (N * 2 + i * 2) * 3;
+      posArr[b2]     = p.x - _cometN2.x * hw;
+      posArr[b2 + 1] = p.y - _cometN2.y * hw;
+      posArr[b2 + 2] = p.z - _cometN2.z * hw;
+      posArr[b2 + 3] = p.x + _cometN2.x * hw;
+      posArr[b2 + 4] = p.y + _cometN2.y * hw;
+      posArr[b2 + 5] = p.z + _cometN2.z * hw;
+    }
+  }
+
+  function createCometRibbon(pointCount, headHex, tailHex, baseWidth = 0.085, opacity = 0.92, initialPts = null) {
+    const N = pointCount;
+    const vertCount = N * 4;
+    const pos = new Float32Array(vertCount * 3);
+    const uv = new Float32Array(vertCount * 2);
+    const indices = [];
+    for (let s = 0; s < 2; s++) {
+      const base = s * N * 2;
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1);
+        uv[(base + i * 2) * 2] = u;
+        uv[(base + i * 2) * 2 + 1] = 0;
+        uv[(base + i * 2 + 1) * 2] = u;
+        uv[(base + i * 2 + 1) * 2 + 1] = 1;
+        if (i < N - 1) {
+          const a = base + i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+    }
+    if (initialPts) fillCometRibbonPositions(pos, initialPts, baseWidth);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(indices);
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uHeadColor: { value: new THREE.Color(headHex) },
+      uTailColor: { value: new THREE.Color(tailHex ?? headHex) },
+      uOpacity: { value: opacity },
+      uPhase: { value: Math.random() * Math.PI * 2 },
+    };
+    shaderUniforms.push(uniforms);
+
+    const mat = registerTrailMat(
+      new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uHeadColor;
+          uniform vec3 uTailColor;
+          uniform float uOpacity;
+          uniform float uPhase;
+          varying vec2 vUv;
+          void main() {
+            float u = vUv.x;
+            float d = abs(vUv.y * 2.0 - 1.0);
+            float core = pow(max(0.0, 1.0 - d), 3.4);
+            float aura = pow(max(0.0, 1.0 - d), 1.35);
+            float flow = 0.78 + 0.22 * sin(u * 15.0 - uTime * 5.0 + uPhase);
+            float glint = smoothstep(0.82, 1.0, sin(u * 38.0 - uTime * 8.2 + uPhase * 2.1) * sin(vUv.y * 17.0 + u * 23.0));
+            float along = pow(max(0.0, 1.0 - u), 1.6) * smoothstep(0.0, 0.045, u);
+            vec3 tint = mix(uHeadColor, uTailColor, clamp(u * 1.25, 0.0, 1.0));
+            vec3 hot = mix(tint, vec3(1.0), 0.72 * (1.0 - u * 0.72));
+            vec3 col = mix(tint, hot, core) * flow + vec3(1.0) * glint * 0.42 * (1.0 - u);
+            float alpha = (aura * 0.48 + core * 0.88 + glint * 0.25) * along * uOpacity;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+      opacity
+    );
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.userData.baseWidth = baseWidth;
+    mesh.userData.pts = Array.from({ length: N }, () => new THREE.Vector3());
+    return mesh;
+  }
+
+  function makeCircularCometRibbon(radius, dir, headHex, tailHex, arcLen = 1.65, width = 0.085, opacity = 0.92) {
+    const steps = 32;
+    const pts = [];
+    for (let j = 0; j < steps; j++) {
+      const dAng = -dir * (j / (steps - 1)) * arcLen;
+      pts.push(new THREE.Vector3(radius * Math.cos(dAng), 0, -radius * Math.sin(dAng)));
+    }
+    return createCometRibbon(steps, headHex, tailHex, width, opacity, pts);
+  }
+
   function createGlowSprite(hexColor, scale, opacity) {
+    const baseOp = opacity ?? 0.68;
     const mat = new THREE.SpriteMaterial({
       map: getGlowTexture(hexColor),
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      opacity: opacity ?? 0.68,
+      opacity: baseOp,
     });
+    mat.userData.baseOpacity = baseOp;
+    glowSpriteMats.push(mat);
     const sp = new THREE.Sprite(mat);
     sp.scale.set(scale, scale, 1);
     return sp;
@@ -919,22 +1084,10 @@
         pivot.add(mesh);
         frame.add(pivot);
         if (!isMini) {
-          pivot.add(createGlowSprite(colors[i], 1.34, 0.34));
-          const trail = new THREE.BufferGeometry();
-          trail.setAttribute("position", new THREE.BufferAttribute(new Float32Array(20 * 3), 3));
-          const tint = new THREE.Color(colors[i]);
-          const fade = [];
-          for (let j = 0; j < 20; j++) {
-            const k = (1 - j / 19) ** 2;
-            fade.push(tint.r * k, tint.g * k, tint.b * k);
-          }
-          trail.setAttribute("color", new THREE.Float32BufferAttribute(fade, 3));
-          const line = new THREE.Line(trail, new THREE.LineBasicMaterial({
-            vertexColors: true, transparent: true, opacity: 0.82, depthWrite: false, blending: THREE.AdditiveBlending,
-          }));
-          line.frustumCulled = false;
-          frame.add(line);
-          pivot.userData.trail = trail.attributes.position;
+          pivot.add(createGlowSprite(colors[i], 1.26, 0.32));
+          const comet = createCometRibbon(24, colors[i], colors[i], 0.072, 0.88);
+          frame.add(comet);
+          pivot.userData.comet = comet;
         }
         return pivot;
       });
@@ -952,13 +1105,16 @@
             if (i === 1) pivot.rotation.z += 0.28;
             if (i === 2) pivot.rotation.z += Math.sin(t * 3) * 0.22;
           }
-          const trail = pivot.userData.trail;
-          if (!trail) return;
-          for (let j = 0; j < trail.count; j++) {
+          const comet = pivot.userData.comet;
+          if (!comet) return;
+          const pts = comet.userData.pts;
+          for (let j = 0; j < pts.length; j++) {
             const b = a - Math.sign(rotation) * j * 0.056;
-            trail.setXYZ(j, radiusX * Math.cos(b), radiusY * Math.sin(b), -Math.sin(b) * 0.92);
+            pts[j].set(radiusX * Math.cos(b), radiusY * Math.sin(b), -Math.sin(b) * 0.92);
           }
-          trail.needsUpdate = true;
+          const posAttr = comet.geometry.attributes.position;
+          fillCometRibbonPositions(posAttr.array, pts, comet.userData.baseWidth);
+          posAttr.needsUpdate = true;
         });
       });
     });
@@ -1122,8 +1278,7 @@
     for (const side of [-1, 1]) {
       // Seam groove between black console body and grey handles
       part(boss, new THREE.BoxGeometry(0.022, 1.56, 0.03), dark, side * 0.99, 0.22, -0.205);
-      // Ergonomic rear handle palm contour + top ZL/ZR shoulder trigger bump in grey
-      part(boss, new THREE.SphereGeometry(1, 16, 12), handleGrey, side * 1.22, 0.08, -0.17).scale.set(0.19, 0.46, 0.085);
+      // Top ZL/ZR shoulder trigger accent in darker grey
       part(boss, new THREE.BoxGeometry(0.32, 0.11, 0.075), handleGreyDark, side * 1.21, 0.87, -0.17);
     }
     panel(2.83, 1.57, 0.32, 0, chrome);
@@ -1406,24 +1561,13 @@
 
       const skills = [flamePivot, icePivot, lightningPivot];
       const skillColors = [0xff6b2b, 0x5eeeff, 0xd884ff];
+      const skillTails = [0xf59e0b, 0x2563eb, 0x7c3aed];
       if (!isMini) {
         skills.forEach((pivot, i) => {
-          pivot.add(createGlowSprite(skillColors[i], 1.28, 0.36));
-          const trail = new THREE.BufferGeometry();
-          trail.setAttribute("position", new THREE.BufferAttribute(new Float32Array(20 * 3), 3));
-          const tint = new THREE.Color(skillColors[i]);
-          const fade = [];
-          for (let j = 0; j < 20; j++) {
-            const k = (1 - j / 19) ** 2;
-            fade.push(tint.r * k, tint.g * k, tint.b * k);
-          }
-          trail.setAttribute("color", new THREE.Float32BufferAttribute(fade, 3));
-          const line = new THREE.Line(trail, new THREE.LineBasicMaterial({
-            vertexColors: true, transparent: true, opacity: 0.84, depthWrite: false, blending: THREE.AdditiveBlending,
-          }));
-          line.frustumCulled = false;
-          group.add(line);
-          pivot.userData.trail = trail.attributes.position;
+          pivot.add(createGlowSprite(skillColors[i], 1.24, 0.34));
+          const comet = createCometRibbon(24, skillColors[i], skillTails[i], 0.078, 0.9);
+          group.add(comet);
+          pivot.userData.comet = comet;
         });
       }
 
@@ -1436,13 +1580,16 @@
           const a = i * Math.PI * 2 / 3 + t * 0.58;
           pivot.position.set(1.7 * Math.cos(a), 1.59 * Math.sin(a), -0.94 * Math.sin(a));
           pivot.rotation.y = 0.38 * Math.cos(a);
-          const trail = pivot.userData.trail;
-          if (!trail) return;
-          for (let j = 0; j < trail.count; j++) {
+          const comet = pivot.userData.comet;
+          if (!comet) return;
+          const pts = comet.userData.pts;
+          for (let j = 0; j < pts.length; j++) {
             const b = a - j * 0.058;
-            trail.setXYZ(j, 1.7 * Math.cos(b), 1.59 * Math.sin(b), -0.94 * Math.sin(b));
+            pts[j].set(1.7 * Math.cos(b), 1.59 * Math.sin(b), -0.94 * Math.sin(b));
           }
-          trail.needsUpdate = true;
+          const posAttr = comet.geometry.attributes.position;
+          fillCometRibbonPositions(posAttr.array, pts, comet.userData.baseWidth);
+          posAttr.needsUpdate = true;
         });
         ice.rotation.z = t * 0.8;
         flame.scale.y = 1 + 0.13 * Math.sin(t * 7);
@@ -1755,37 +1902,9 @@
       const planeGroup = new THREE.Group();
       planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
 
-      // Orbiting arm & liquid-chrome framed school emblem medallion with fading comet trail
+      // Orbiting arm & liquid-chrome framed school emblem medallion with luminous flowing comet tail
       const armGroup = new THREE.Group();
-      const trailSteps = 26;
-      const trailPos = new Float32Array(trailSteps * 3);
-      const trailCol = new Float32Array(trailSteps * 3);
-      const tint = new THREE.Color(cfg.ringColor);
-      const dir = Math.sign(cfg.speed) || 1;
-      for (let j = 0; j < trailSteps; j++) {
-        const dAng = -dir * j * 0.056;
-        trailPos[j * 3] = cfg.radius * Math.cos(dAng);
-        trailPos[j * 3 + 1] = 0;
-        trailPos[j * 3 + 2] = -cfg.radius * Math.sin(dAng);
-        const k = (1 - j / (trailSteps - 1)) ** 2;
-        trailCol[j * 3] = tint.r * k;
-        trailCol[j * 3 + 1] = tint.g * k;
-        trailCol[j * 3 + 2] = tint.b * k;
-      }
-      const trailGeo = new THREE.BufferGeometry();
-      trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
-      trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
-      const trailLine = new THREE.Line(
-        trailGeo,
-        new THREE.LineBasicMaterial({
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.88,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-        })
-      );
-      armGroup.add(trailLine);
+      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.ringColor, cfg.emissive, 1.55, 0.088, 0.92));
 
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -1842,8 +1961,8 @@
       iridescenceIOR: 1.48,
       iridescenceThicknessRange: [120, 380],
       emissive: 0x8f0b12,
-      emissiveIntensity: 0.52,
-      envMapIntensity: 2.0,
+      emissiveIntensity: 0.28,
+      envMapIntensity: 1.25,
     });
 
     if (neteasePaths.length > 0) {
@@ -1997,40 +2116,7 @@
       planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
 
       const armGroup = new THREE.Group();
-      const trailSteps = 28;
-      const trailPos = new Float32Array(trailSteps * 3);
-      const trailCol = new Float32Array(trailSteps * 3);
-      const cHead = new THREE.Color(cfg.headColor);
-      const cTail = new THREE.Color(cfg.tailColor);
-      const cMix = new THREE.Color();
-      const dir = Math.sign(cfg.speed) || 1;
-      for (let j = 0; j < trailSteps; j++) {
-        const u = j / (trailSteps - 1);
-        const dAng = -dir * j * 0.056;
-        trailPos[j * 3] = cfg.radius * Math.cos(dAng);
-        trailPos[j * 3 + 1] = 0;
-        trailPos[j * 3 + 2] = -cfg.radius * Math.sin(dAng);
-        cMix.copy(cHead).lerp(cTail, Math.min(1, u * 1.35));
-        const k = (1 - u) ** 2;
-        trailCol[j * 3] = cMix.r * k;
-        trailCol[j * 3 + 1] = cMix.g * k;
-        trailCol[j * 3 + 2] = cMix.b * k;
-      }
-      const trailGeo = new THREE.BufferGeometry();
-      trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
-      trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
-      armGroup.add(
-        new THREE.Line(
-          trailGeo,
-          new THREE.LineBasicMaterial({
-            vertexColors: true,
-            transparent: true,
-            opacity: 0.9,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-          })
-        )
-      );
+      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.headColor, cfg.tailColor, 1.62, 0.095, 0.94));
 
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -2709,11 +2795,11 @@
     cpuPivot.add(pinInst);
 
     // 9) Dedicated Local Studio Rim & Key Lights for True Metallic Sheen on Brushed Nickel + Gold
-    const cpuKeyLight = new THREE.PointLight(0xffffff, 7.5, 5.2, 1.6);
+    const cpuKeyLight = new THREE.PointLight(0xffffff, 3.8, 5.2, 1.6);
     cpuKeyLight.position.set(1.35, 1.45, 2.35);
-    const cpuFillLight = new THREE.PointLight(0xdbeafe, 4.2, 4.8, 1.6);
+    const cpuFillLight = new THREE.PointLight(0xdbeafe, 2.2, 4.8, 1.6);
     cpuFillLight.position.set(-1.55, -0.75, 2.05);
-    const cpuWarmBack = new THREE.PointLight(0xffe7b3, 3.2, 4.5, 1.6);
+    const cpuWarmBack = new THREE.PointLight(0xffe7b3, 1.8, 4.5, 1.6);
     cpuWarmBack.position.set(0.5, 0.4, -2.1);
     group.add(cpuKeyLight, cpuFillLight, cpuWarmBack);
 
@@ -2770,40 +2856,7 @@
       planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
 
       const armGroup = new THREE.Group();
-      const trailSteps = 26;
-      const trailPos = new Float32Array(trailSteps * 3);
-      const trailCol = new Float32Array(trailSteps * 3);
-      const cHead = new THREE.Color(cfg.head);
-      const cTail = new THREE.Color(cfg.tail);
-      const cMix = new THREE.Color();
-      const dir = Math.sign(cfg.speed) || 1;
-      for (let j = 0; j < trailSteps; j++) {
-        const u = j / (trailSteps - 1);
-        const dAng = -dir * j * 0.052;
-        trailPos[j * 3] = cfg.radius * Math.cos(dAng);
-        trailPos[j * 3 + 1] = 0;
-        trailPos[j * 3 + 2] = -cfg.radius * Math.sin(dAng);
-        cMix.copy(cHead).lerp(cTail, Math.min(1, u * 1.35));
-        const k = (1 - u) ** 2;
-        trailCol[j * 3] = cMix.r * k;
-        trailCol[j * 3 + 1] = cMix.g * k;
-        trailCol[j * 3 + 2] = cMix.b * k;
-      }
-      const trailGeo = new THREE.BufferGeometry();
-      trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
-      trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
-      armGroup.add(
-        new THREE.Line(
-          trailGeo,
-          new THREE.LineBasicMaterial({
-            vertexColors: true,
-            transparent: true,
-            opacity: 0.88,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending,
-          })
-        )
-      );
+      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.head, cfg.tail, 1.48, 0.082, 0.9));
 
       const tex = skillTexLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -3037,13 +3090,21 @@
 
   const starCount = 2400;
   const starPos = new Float32Array(starCount * 3);
-  const starCols = new Float32Array(starCount * 3);
-  const starPalette = [
+  const starColsDark = new Float32Array(starCount * 3);
+  const starColsLight = new Float32Array(starCount * 3);
+  const starPaletteDark = [
     new THREE.Color(0xffffff),
-    new THREE.Color(0xbfdbfe),
-    new THREE.Color(0xfde68a),
-    new THREE.Color(0xd8b4fe),
-    new THREE.Color(0x99f6e4),
+    new THREE.Color(0xdbeafe),
+    new THREE.Color(0xfef3c7),
+    new THREE.Color(0xe9d5ff),
+    new THREE.Color(0xccfbf1),
+  ];
+  const starPaletteLight = [
+    new THREE.Color(0x475569),
+    new THREE.Color(0x3b82f6),
+    new THREE.Color(0x6366f1),
+    new THREE.Color(0x64748b),
+    new THREE.Color(0x0ea5e9),
   ];
   for (let i = 0; i < starCount; i++) {
     const r = 26 + Math.random() * 92;
@@ -3052,26 +3113,28 @@
     starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
     starPos[i * 3 + 1] = r * Math.cos(phi) * 0.72;
     starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-    const col = starPalette[i % starPalette.length];
-    starCols[i * 3] = col.r;
-    starCols[i * 3 + 1] = col.g;
-    starCols[i * 3 + 2] = col.b;
+    const cd = starPaletteDark[i % starPaletteDark.length];
+    starColsDark[i * 3] = cd.r;
+    starColsDark[i * 3 + 1] = cd.g;
+    starColsDark[i * 3 + 2] = cd.b;
+    const cl = starPaletteLight[i % starPaletteLight.length];
+    starColsLight[i * 3] = cl.r;
+    starColsLight[i * 3 + 1] = cl.g;
+    starColsLight[i * 3 + 2] = cl.b;
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  starGeo.setAttribute("color", new THREE.BufferAttribute(starCols, 3));
-  const starPoints = new THREE.Points(
-    starGeo,
-    new THREE.PointsMaterial({
-      size: 0.34,
-      map: getGlowTexture("#ffffff"),
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    })
-  );
+  starGeo.setAttribute("color", new THREE.BufferAttribute(starColsDark.slice(), 3));
+  const starMat = new THREE.PointsMaterial({
+    size: 0.34,
+    map: getGlowTexture("#ffffff"),
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.88,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const starPoints = new THREE.Points(starGeo, starMat);
   scene.add(starPoints);
 
   function createOrbitTrack(radius, color, opacity) {
@@ -3080,11 +3143,48 @@
       const a = (i / 128) * Math.PI * 2;
       pts.push(new THREE.Vector3(Math.cos(a) * radius, -0.45, Math.sin(a) * radius));
     }
-    return new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color, transparent: true, opacity })
-    );
+    const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    mat.userData.darkColor = color;
+    mat.userData.darkOpacity = opacity;
+    orbitTrackMats.push(mat);
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
   }
+
+  function isDarkMode() {
+    return document.documentElement.classList.contains("dark") || document.body.classList.contains("dark-mode");
+  }
+
+  function applySceneTheme() {
+    const dark = isDarkMode();
+    const colAttr = starGeo.attributes.color;
+    colAttr.array.set(starColsDark);
+    colAttr.needsUpdate = true;
+    starMat.blending = THREE.AdditiveBlending;
+    starMat.opacity = dark ? 0.86 : 0.92;
+    starMat.size = dark ? 0.32 : 0.35;
+    starMat.needsUpdate = true;
+
+    for (const mat of orbitTrackMats) {
+      mat.color.setHex(dark ? mat.userData.darkColor : 0x93c5fd);
+      mat.opacity = dark ? mat.userData.darkOpacity : Math.min(0.28, mat.userData.darkOpacity + 0.08);
+      mat.needsUpdate = true;
+    }
+    for (const mat of trailMats) {
+      mat.blending = THREE.AdditiveBlending;
+      if (mat.uniforms && mat.uniforms.uOpacity) mat.uniforms.uOpacity.value = mat.userData.baseOpacity;
+      else mat.opacity = mat.userData.baseOpacity;
+      mat.needsUpdate = true;
+    }
+    for (const mat of glowSpriteMats) {
+      mat.blending = THREE.AdditiveBlending;
+      mat.opacity = dark ? mat.userData.baseOpacity * 0.82 : mat.userData.baseOpacity * 0.92;
+      mat.needsUpdate = true;
+    }
+  }
+
+  const themeObserver = new MutationObserver(() => applySceneTheme());
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   const mainCluster = new THREE.Group();
   mainCluster.add(createOrbitTrack(6.15, 0x60a5fa, 0.16));
@@ -4323,6 +4423,7 @@
     canvasObserver.disconnect();
     stageObserver.disconnect();
     pinObserver.disconnect();
+    themeObserver.disconnect();
     document.removeEventListener("swup:content:replace", cleanupIfDetached);
     clearTimeout(showToast._t);
     cancelAnimationFrame(rafId);
@@ -4359,6 +4460,7 @@
   window.__ELECMARK_ABOUT_CLEANUP__ = cleanup;
 
   // Boot!
+  applySceneTheme();
   document.addEventListener("swup:content:replace", cleanupIfDetached);
   drawer.inert = true;
   canvasObserver.observe(canvas);
