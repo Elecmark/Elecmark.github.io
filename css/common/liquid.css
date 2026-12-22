@@ -219,7 +219,7 @@ body :is(.right-bottom-tools, .paginator a, .article-tools-list li, .home-banner
 transition: var(--control-motion);
 touch-action: manipulation;
 }
-body .post-toc .nav-link { display: inline-block; }
+body .post-toc .nav-link { display: block; }
 body .tagcloud-content .tag-list li a {
 filter: none !important;
 background-color: var(--glass-panel);
@@ -247,10 +247,16 @@ visibility: visible;
 translate: 0;
 transition-delay: 0s;
 }
-body .right-side-tools-container { transition: opacity 200ms ease, visibility 0s; }
-body .page-container .right-side-tools-container.hide {
-visibility: hidden;
-transition: opacity 180ms ease, visibility 0s 180ms;
+/* Keep the bottom-right gear tool stack permanently visible across all pages. */
+body .page-container .right-side-tools-container,body .page-container .right-side-tools-container.hide {
+opacity: 1 !important;
+visibility: visible !important;
+pointer-events: auto !important;
+z-index: 1002 !important;
+transition: opacity 200ms ease;
+}
+@media (min-width: 641px) and (max-width: 1520px) {
+body .home-banner-container .social-contacts { margin-right: 54px; }
 }
 body .highlight-container:is(:hover,:focus-within) :is(.copy-button, .fold-button) { opacity: 1; }
 body :is(.copy-button, .fold-button):hover { background-color: var(--glass-hover); }

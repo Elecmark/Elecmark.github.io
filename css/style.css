@@ -2623,19 +2623,22 @@ html.is-animating .scroll-progress-bar {
 }
 .post-toc-wrap .post-toc .page-title {
   white-space: normal;
-  font-size: 1.1rem;
+  word-break: break-word;
+  line-height: 1.4;
+  font-size: 1.08rem;
   color: var(--second-text-color);
   font-weight: bold;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.65rem;
 }
 .post-toc-wrap .post-toc ol {
   list-style: none;
   margin: 0;
-  padding: 0 2px 12px 10px;
+  padding: 0 6px 10px 14px;
   text-align: left;
 }
 .post-toc-wrap .post-toc ol ol {
   border-left: 2px dotted var(--shadow-color-1);
+  padding-left: 12px;
 }
 .post-toc-wrap .post-toc ol:last-child {
   padding-bottom: 0;
@@ -2647,18 +2650,30 @@ html.is-animating .scroll-progress-bar {
   transition-property: all;
 }
 .post-toc-wrap .post-toc .nav-item {
-  line-height: 2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.55;
+  margin: 0.24rem 0;
+  overflow: visible;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
+}
+.post-toc-wrap .post-toc .nav-item a.nav-link {
+  display: block;
+  position: relative;
+  padding: 2px 4px 2px 0;
+  line-height: 1.55;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 .post-toc-wrap .post-toc .nav-item a > span:first-child::before {
   content: ' ';
   width: 10px;
-  height: 1.7rem;
-  margin: auto 0;
+  height: 1.25rem;
+  top: 0.2rem;
+  left: 0;
   transform: translate(-12px, 0);
   border-left: 2px solid var(--primary-color);
   position: absolute;
@@ -2699,8 +2714,9 @@ html.is-animating .scroll-progress-bar {
 .post-toc-wrap .post-toc .nav .active-current > span:first-child::before {
   content: ' ';
   width: 10px;
-  height: 1.7rem;
-  margin: auto 0;
+  height: 1.25rem;
+  top: 0.2rem;
+  left: 0;
   transform: translate(-12px, 0);
   border-left: 2px solid var(--primary-color);
   position: absolute;
@@ -5266,7 +5282,18 @@ div.tabs .tab-content .tab-pane .note:last-child {
   }
 }
 .page-container .main-content-container .main-content-body .main-content.has-toc {
-  max-width: 1200px !important;
+  width: 84%;
+  max-width: 1280px !important;
+}
+@media (max-width: 768px) {
+  .page-container .main-content-container .main-content-body .main-content.has-toc {
+    width: 86%;
+  }
+}
+@media (max-width: 640px) {
+  .page-container .main-content-container .main-content-body .main-content.has-toc {
+    width: 90%;
+  }
 }
 .page-container .main-content-container .main-content-body .main-content-footer {
   width: 100%;
@@ -5674,7 +5701,8 @@ html.is-animating .transition-fade-down {
   display: block;
   opacity: 1;
   transition: opacity 0.2s ease-in 0.2s;
-  width: 210px;
+  width: 280px;
+  flex: 0 0 280px;
 }
 .post-page-container.show-toc .toc-content-container:hover::-webkit-scrollbar-thumb {
   border: 3px solid rgba(183,183,183,0.3);
@@ -5695,7 +5723,21 @@ html.is-animating .transition-fade-down {
   transition: all 0.2s ease;
 }
 .post-page-container.show-toc .article-content-container {
-  width: calc(100% - 210px) !important;
+  width: calc(100% - 310px) !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@media (max-width: 1120px) {
+  .post-page-container.show-toc {
+    gap: 22px;
+  }
+  .post-page-container.show-toc .toc-content-container {
+    width: 230px;
+    flex: 0 0 230px;
+  }
+  .post-page-container.show-toc .article-content-container {
+    width: calc(100% - 252px) !important;
+  }
 }
 @media (max-width: 768px) {
   .post-page-container .toc-content-container {
@@ -5925,18 +5967,18 @@ html.is-animating .transition-fade-down {
   overflow: hidden;
 }
 .post-page-container .toc-content-container {
-  white-space: nowrap;
+  white-space: normal;
   opacity: 0;
   position: sticky;
   top: 108px;
   border-radius: 0px;
   width: 0;
   height: auto;
-  max-height: calc(100vh - 210px);
+  max-height: calc(100vh - 150px);
   overflow-y: auto;
   overflow-x: hidden;
   float: right;
-  padding: 10px;
+  padding: 10px 12px 14px 12px;
   box-sizing: border-box;
   box-shadow: none !important;
   transition: opacity 0.3s ease-out 0.3s;
@@ -6410,7 +6452,7 @@ body :is(.right-bottom-tools, .paginator a, .article-tools-list li, .home-banner
 transition: var(--control-motion);
 touch-action: manipulation;
 }
-body .post-toc .nav-link { display: inline-block; }
+body .post-toc .nav-link { display: block; }
 body .tagcloud-content .tag-list li a {
 filter: none !important;
 background-color: var(--glass-panel);
@@ -6438,10 +6480,16 @@ visibility: visible;
 translate: 0;
 transition-delay: 0s;
 }
-body .right-side-tools-container { transition: opacity 200ms ease, visibility 0s; }
-body .page-container .right-side-tools-container.hide {
-visibility: hidden;
-transition: opacity 180ms ease, visibility 0s 180ms;
+/* Keep the bottom-right gear tool stack permanently visible across all pages. */
+body .page-container .right-side-tools-container,body .page-container .right-side-tools-container.hide {
+opacity: 1 !important;
+visibility: visible !important;
+pointer-events: auto !important;
+z-index: 1002 !important;
+transition: opacity 200ms ease;
+}
+@media (min-width: 641px) and (max-width: 1520px) {
+body .home-banner-container .social-contacts { margin-right: 54px; }
 }
 body .highlight-container:is(:hover,:focus-within) :is(.copy-button, .fold-button) { opacity: 1; }
 body :is(.copy-button, .fold-button):hover { background-color: var(--glass-hover); }

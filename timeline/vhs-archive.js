@@ -536,7 +536,7 @@
         if (t < 1) done = false;
         const k = Math.max(0, Math.min(1, t));
         const eased = 1 - Math.pow(1 - k, 3);
-        inkCircles[i].setAttribute("r", (eased * 720).toFixed(1));
+        inkCircles[i].setAttribute("r", (eased * 880).toFixed(1));
       }
       if (!done) requestAnimationFrame(animateInk);
     }

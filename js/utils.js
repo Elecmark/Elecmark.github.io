@@ -103,8 +103,11 @@ export default function initUtils(signal) {
       const hidden = (y <= 100 && location.pathname === config.root) || y + windowHeight >= height - 20;
       if (hidden === this.toolsHidden) return;
       this.toolsHidden = hidden;
-      document.querySelectorAll(".right-side-tools-container, #aplayer").forEach(el => {
+      document.querySelectorAll("#aplayer").forEach(el => {
         el.classList.toggle("hide", hidden);
+      });
+      document.querySelectorAll(".right-side-tools-container").forEach(el => {
+        el.classList.remove("hide");
       });
     },
 

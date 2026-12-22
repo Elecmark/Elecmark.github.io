@@ -261,7 +261,18 @@
   }
 }
 .page-container .main-content-container .main-content-body .main-content.has-toc {
-  max-width: 1200px !important;
+  width: 84%;
+  max-width: 1280px !important;
+}
+@media (max-width: 768px) {
+  .page-container .main-content-container .main-content-body .main-content.has-toc {
+    width: 86%;
+  }
+}
+@media (max-width: 640px) {
+  .page-container .main-content-container .main-content-body .main-content.has-toc {
+    width: 90%;
+  }
 }
 .page-container .main-content-container .main-content-body .main-content-footer {
   width: 100%;
