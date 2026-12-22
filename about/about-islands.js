@@ -3888,27 +3888,69 @@
   }
 
   /* =========================================================================
-     POINTER, WHEEL & KEYBOARD HANDLERS
+     POINTER, PINCH-ZOOM, WHEEL & KEYBOARD HANDLERS
      ========================================================================= */
 
+  const activePointers = new Map();
+  const pinchState = { active: false, lastDist: 0, didPinch: false };
+
+  function getPinchDistance() {
+    const it = activePointers.values();
+    const p1 = it.next().value;
+    const p2 = it.next().value;
+    if (!p1 || !p2) return 0;
+    return Math.hypot(p1.x - p2.x, p1.y - p2.y);
+  }
+
+  function preventSafariGesture(e) {
+    e.preventDefault();
+  }
+
   function onPointerDown(e) {
-    if (e.button !== undefined && e.button !== 0) return;
-    if (!e.isPrimary || state.pointer.down) return;
+    if (e.pointerType !== "touch" && e.button !== undefined && e.button !== 0) return;
+    if (e.pointerType !== "touch" && !e.isPrimary) return;
     pendingHover = null;
-    state.pointer.id = e.pointerId;
-    canvas.setPointerCapture(e.pointerId);
-    state.pointer.down = true;
-    state.pointer.moved = false;
-    state.pointer.startX = e.clientX;
-    state.pointer.startY = e.clientY;
-    state.pointer.lastX = e.clientX;
-    state.pointer.lastY = e.clientY;
-    canvas.classList.add("is-dragging");
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      pinchState.active = false;
+      pinchState.didPinch = false;
+      pinchState.lastDist = 0;
+      state.pointer.id = e.pointerId;
+      state.pointer.down = true;
+      state.pointer.moved = false;
+      state.pointer.startX = e.clientX;
+      state.pointer.startY = e.clientY;
+      state.pointer.lastX = e.clientX;
+      state.pointer.lastY = e.clientY;
+      canvas.classList.add("is-dragging");
+    } else if (activePointers.size === 2) {
+      pinchState.active = true;
+      pinchState.didPinch = true;
+      pinchState.lastDist = getPinchDistance();
+      state.pointer.moved = true;
+      state.pointer.down = true;
+      canvas.classList.add("is-dragging");
+    }
   }
 
   function onPointerMove(e) {
-    if (!e.isPrimary) return;
-    if (state.pointer.down) {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size >= 2) {
+        const dist = getPinchDistance();
+        if (pinchState.lastDist > 4 && dist > 4) {
+          const limit = Math.max(30, calcAdaptiveOverviewDist(state.mode === "main" ? 19.4 : 22.4));
+          const ratio = pinchState.lastDist / dist;
+          state.targetCam.dist = THREE.MathUtils.clamp(state.targetCam.dist * ratio, 5.8, limit);
+        }
+        pinchState.lastDist = dist;
+        return;
+      }
+    }
+
+    if (state.pointer.down && !pinchState.active) {
       if (e.pointerId !== state.pointer.id) return;
       const dx = e.clientX - state.pointer.lastX;
       const dy = e.clientY - state.pointer.lastY;
@@ -3926,8 +3968,8 @@
         state.targetCam.yaw -= dx * 0.0068;
         state.targetCam.pitch = Math.max(-0.08, Math.min(1.08, state.targetCam.pitch + dy * 0.0052));
       }
-    } else {
-      if (e.pointerType !== "touch") pendingHover = e;
+    } else if (e.pointerType !== "touch" && e.isPrimary) {
+      pendingHover = e;
     }
   }
 
@@ -3938,28 +3980,56 @@
     canvas.classList.remove("is-hovering");
   }
 
-  function cancelDrag(e) {
-    if (!state.pointer.down || e.pointerId !== state.pointer.id) return;
+  function releasePointer(e, allowClick) {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+
+    if (activePointers.size >= 2) {
+      pinchState.lastDist = getPinchDistance();
+      return;
+    }
+
+    if (activePointers.size === 1) {
+      // One finger remains after pinch: smoothly hand off to 1-finger drag with zero jump
+      const [remId, remPos] = activePointers.entries().next().value;
+      pinchState.active = false;
+      pinchState.lastDist = 0;
+      state.pointer.id = remId;
+      state.pointer.lastX = remPos.x;
+      state.pointer.lastY = remPos.y;
+      state.pointer.moved = true;
+      return;
+    }
+
+    const wasClick = allowClick && !pinchState.didPinch && !state.pointer.moved;
+    pinchState.active = false;
+    pinchState.didPinch = false;
+    pinchState.lastDist = 0;
     state.pointer.down = false;
     canvas.classList.remove("is-dragging");
     clearHover();
-  }
 
-  function onPointerUp(e) {
-    if (!state.pointer.down || e.pointerId !== state.pointer.id) return;
-    cancelDrag(e);
-    if (!state.pointer.moved) {
+    if (wasClick) {
       const hit = pickAt(e.clientX, e.clientY);
       if (hit) handleItemClick(hit);
       else if (state.selectedId) closeDrawer(true);
     }
   }
 
+  function cancelDrag(e) {
+    releasePointer(e, false);
+  }
+
+  function onPointerUp(e) {
+    releasePointer(e, true);
+  }
+
   function onWheel(e) {
-    if (e.ctrlKey || e.metaKey || !e.deltaY) return;
+    if (e.metaKey || !e.deltaY) return;
     const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? state.height : 1);
     const limit = Math.max(30, calcAdaptiveOverviewDist(state.mode === "main" ? 19.4 : 22.4));
-    const next = THREE.MathUtils.clamp(state.targetCam.dist + delta * 0.01, 5.8, limit);
+    const speed = e.ctrlKey ? 0.032 : 0.01;
+    const next = THREE.MathUtils.clamp(state.targetCam.dist + delta * speed, 5.8, limit);
     if (next === state.targetCam.dist) return;
     e.preventDefault();
     state.targetCam.dist = next;
@@ -3978,6 +4048,8 @@
   canvas.addEventListener("lostpointercapture", cancelDrag);
   canvas.addEventListener("pointercancel", cancelDrag);
   canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("gesturestart", preventSafariGesture, { passive: false });
+  canvas.addEventListener("gesturechange", preventSafariGesture, { passive: false });
   canvas.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("resize", resize);
@@ -4010,6 +4082,8 @@
     canvas.removeEventListener("lostpointercapture", cancelDrag);
     canvas.removeEventListener("pointercancel", cancelDrag);
     canvas.removeEventListener("pointerup", onPointerUp);
+    canvas.removeEventListener("gesturestart", preventSafariGesture);
+    canvas.removeEventListener("gesturechange", preventSafariGesture);
     canvas.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("resize", resize);
