@@ -610,7 +610,7 @@
 
   function getRevealTarget(id) {
     if (state.selectedId === id) return 1.0;
-    if (!state.selectedId && state.hoveredId === id) return 0.30;
+    if (!state.selectedId && state.hoveredId === id) return 1.0;
     return 0.0;
   }
 
@@ -1970,35 +1970,35 @@
 
     group.add(createGlowSprite("#3b82f6", 5.8, 0.52));
 
-    // 4 School Emblem Medallions — Mode 1: Chronological Rising Honor Arch (non-rotating)
-    // Overview: neat 4-badge miniature row cleanly beneath PDH; Focus: staggered spring-out rising growth arc + luminous timeline ribbon!
+    // 4 School Emblem Medallions — Mode 1: Chronological Lower Horizontal Timeline Bar (Left -> Right Flow)
+    // Overview: neat compact 4-badge row beneath PDH; Hover/Focus: expands left-to-right below PDH with vivid L->R flowing light stream!
     const texLoader = new THREE.TextureLoader();
     const schoolMilestones = [
       {
         img: "/about/assets/school-szsy.jpg",
         restPos: [-0.84, -1.36, 0.04],
-        focusPos: [-1.64, -0.54, -0.14],
+        focusPos: [-1.65, -1.28, 0.04],
         emissive: 0x1d4ed8,
         phase: 0.2,
       },
       {
         img: "/about/assets/school-hongling.jpg",
-        restPos: [-0.28, -1.42, 0.08],
-        focusPos: [-1.26, 0.56, 0.04],
+        restPos: [-0.28, -1.41, 0.08],
+        focusPos: [-0.55, -1.38, 0.14],
         emissive: 0x991b1b,
         phase: 1.4,
       },
       {
         img: "/about/assets/school-ouc.jpg",
-        restPos: [0.28, -1.42, 0.08],
-        focusPos: [-0.14, 1.42, 0.16],
+        restPos: [0.28, -1.41, 0.08],
+        focusPos: [0.55, -1.38, 0.14],
         emissive: 0x0369a1,
         phase: 2.6,
       },
       {
         img: "/about/assets/school-polyu.jpg",
         restPos: [0.84, -1.36, 0.04],
-        focusPos: [1.18, 1.48, 0.26],
+        focusPos: [1.65, -1.28, 0.04],
         emissive: 0x9f1239,
         phase: 3.8,
       },
@@ -2007,21 +2007,41 @@
     const archGroup = new THREE.Group();
     group.add(archGroup);
 
-    // Sweeping golden-sapphire luminous growth arc linking all 4 schools chronologically
+    // Horizontal left->right glowing timeline conduit threading all 4 school medallions
     const timelineCurve = new THREE.CatmullRomCurve3(
-      schoolMilestones.map((s) => new THREE.Vector3(s.focusPos[0], s.focusPos[1], s.focusPos[2] - 0.08))
+      schoolMilestones.map((s) => new THREE.Vector3(s.focusPos[0], s.focusPos[1], s.focusPos[2] - 0.06))
     );
-    const timelineRibbon = createFlowBeam(timelineCurve, 64, 0.024, 0x60a5fa, 0xfbbf24, 0.88, 3.6);
+    const timelineRibbon = createFlowBeam(timelineCurve, 64, 0.032, 0x38bdf8, 0xfbbf24, 0.95, 6.8);
     archGroup.add(timelineRibbon);
+
+    // Subtle secondary halo ribbon + 2 travelling light-comet packets racing strictly Left -> Right!
+    const timelineAura = createFlowBeam(timelineCurve, 64, 0.072, 0x60a5fa, 0xf59e0b, 0.34, 4.6);
+    archGroup.add(timelineAura);
+
+    const flowPacketGeo = new THREE.SphereGeometry(0.052, 12, 10);
+    const flowPackets = [0.0, 0.5].map((offset) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xfef08a,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const bead = new THREE.Mesh(flowPacketGeo, mat);
+      const comet = createCometRibbon(16, 0xfef08a, 0x38bdf8, 0.072, 0.95);
+      archGroup.add(bead, comet);
+      return { bead, mat, comet, offset };
+    });
 
     const schoolItems = schoolMilestones.map((cfg, idx) => {
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
 
       const medalGroup = new THREE.Group();
+      const bezelMat = makeLiquidMetalMat(0xf8fafc, cfg.emissive, 0.28, 0.78);
       const bezel = new THREE.Mesh(
         new THREE.TorusGeometry(0.31, 0.036, 20, 48),
-        makeLiquidMetalMat(0xf8fafc, cfg.emissive, 0.28, 0.78)
+        bezelMat
       );
       const disc = new THREE.Mesh(
         new THREE.CircleGeometry(0.295, 40),
@@ -2038,39 +2058,83 @@
       archGroup.add(medalGroup);
       return {
         medalGroup,
+        bezelMat,
         rest: new THREE.Vector3(...cfg.restPos),
         focus: new THREE.Vector3(...cfg.focusPos),
         phase: cfg.phase,
+        uNode: idx / (schoolMilestones.length - 1),
         idx,
       };
     });
 
+    const _flowPt = new THREE.Vector3();
     let basicReveal = 0;
     animators.push((t, _, rawDt) => {
       const targetRev = getRevealTarget("basic");
-      const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > basicReveal ? 6.5 : 8.0) * (rawDt || 0.016));
+      const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > basicReveal ? 6.8 : 8.0) * (rawDt || 0.016));
       basicReveal += (targetRev - basicReveal) * k;
+      const revSmooth = smoothstep01(basicReveal);
 
-      const swayAmp = 1 - basicReveal * 0.45;
+      const swayAmp = 1 - revSmooth * 0.45;
+      logoPivot.position.y = 0.34 * revSmooth;
       logoPivot.rotation.y = Math.sin(t * 0.55) * 0.34 * swayAmp;
       logoPivot.rotation.x = -0.06 + Math.cos(t * 0.42) * 0.09 * swayAmp;
       logoPivot.rotation.z = Math.sin(t * 0.36) * 0.035 * swayAmp;
 
-      const ribbonRev = smoothstep01((basicReveal - 0.12) / 0.88);
+      const ribbonRev = smoothstep01((basicReveal - 0.08) / 0.92);
       timelineRibbon.userData.uniforms.uReveal.value = ribbonRev;
       timelineRibbon.visible = ribbonRev > 0.01;
+      timelineAura.userData.uniforms.uReveal.value = ribbonRev;
+      timelineAura.visible = ribbonRev > 0.01;
+
+      // Update Left -> Right racing light packets along the 4-school timeline curve
+      const packetUList = [];
+      for (const pkt of flowPackets) {
+        if (ribbonRev < 0.18) {
+          pkt.bead.visible = false;
+          pkt.comet.visible = false;
+          continue;
+        }
+        const uHead = (t * 0.54 + pkt.offset) % 1;
+        packetUList.push(uHead);
+        const vis = uHead <= ribbonRev;
+        pkt.bead.visible = vis;
+        pkt.comet.visible = vis;
+        if (!vis) continue;
+        timelineCurve.getPoint(uHead, _flowPt);
+        pkt.bead.position.copy(_flowPt);
+        const edgeFade = Math.sin(Math.min(1, uHead) * Math.PI);
+        pkt.mat.opacity = 0.92 * ribbonRev * (0.35 + 0.65 * edgeFade);
+        const pts = pkt.comet.userData.pts;
+        const tailSpan = 0.18;
+        for (let j = 0; j < pts.length; j++) {
+          const uj = Math.max(0, uHead - (j / (pts.length - 1)) * tailSpan);
+          timelineCurve.getPoint(uj, pts[j]);
+        }
+        const posAttr = pkt.comet.geometry.attributes.position;
+        fillCometRibbonPositions(posAttr.array, pts, pkt.comet.userData.baseWidth * ribbonRev);
+        posAttr.needsUpdate = true;
+      }
 
       for (let i = 0; i < schoolItems.length; i++) {
         const item = schoolItems[i];
-        const stagger = i * 0.075;
+        const stagger = i * 0.07;
         const localP = THREE.MathUtils.clamp((basicReveal - stagger) / (1 - stagger), 0, 1);
         const eased = basicReveal > 0.45 ? easeOutBack(localP) : smoothstep01(localP);
-        const bob = Math.sin(t * 1.55 + item.phase) * (0.025 + 0.045 * localP);
+        const bob = Math.sin(t * 1.55 + item.phase) * (0.02 + 0.035 * localP);
 
         item.medalGroup.position.lerpVectors(item.rest, item.focus, eased);
         item.medalGroup.position.y += bob;
-        const sc = 0.38 + (1.02 - 0.38) * Math.max(0, eased);
+
+        // Subtle pulse boost on each school badge as the Left -> Right light packet passes through it!
+        let passBoost = 0;
+        for (const uHead of packetUList) {
+          const d = Math.abs(uHead - item.uNode);
+          if (d < 0.16) passBoost = Math.max(passBoost, 1 - d / 0.16);
+        }
+        const sc = (0.36 + (0.94 - 0.36) * Math.max(0, eased)) * (1 + passBoost * 0.12 * ribbonRev);
         item.medalGroup.scale.setScalar(sc);
+        item.bezelMat.emissiveIntensity = 0.26 + passBoost * 0.65 * ribbonRev;
         item.medalGroup.lookAt(camera.position);
       }
     });
@@ -2184,70 +2248,70 @@
     uvAttr.needsUpdate = true;
 
     const texLoader = new THREE.TextureLoader();
-    // 5 NetEase Game App Tiles — Mode 2: Flame-Wing Fanned Card Showcase (non-rotating)
-    // Overview: cleanly tucked inside flame (pure crisp crimson logo); Hover: peeks wing contour; Focus: fans open like AAA poster cards!
+    // 5 NetEase Game App Tiles — Mode 2B: Single Tilted-Plane Ferris Wheel (Orderly Steady Rotation + Front Spotlight!)
+    // Overview: pure crisp crimson flame (wheel tucked cleanly inside); Hover/Focus: blooms into an elegant tilted Ferris Wheel!
     const gameCards = [
       {
         img: "/about/assets/game-marvel-rivals.webp",
-        restPos: [-0.42, 0.26, -0.35],
-        focusPos: [-1.42, 1.18, -0.22],
         headColor: 0xfacc15,
-        tailColor: 0xef4444,
+        tailColor: 0x3b5bdb,
         bezelEmissive: 0x854d0e,
-        cardRoll: 0.20,
-        cardYaw: 0.16,
-        phase: 0.2,
       },
       {
         img: "/about/assets/game-onmyoji.webp",
-        restPos: [-0.12, 0.38, -0.35],
-        focusPos: [-0.40, 1.58, -0.06],
         headColor: 0xff6b95,
         tailColor: 0xdc2626,
         bezelEmissive: 0x9f1239,
-        cardRoll: 0.08,
-        cardYaw: 0.06,
-        phase: 1.35,
       },
       {
         img: "/about/assets/game-sea-of-remnants.webp",
-        restPos: [0.24, 0.38, -0.35],
-        focusPos: [0.76, 1.48, 0.10],
         headColor: 0xf43f8e,
         tailColor: 0x9333ea,
         bezelEmissive: 0x701a75,
-        cardRoll: -0.08,
-        cardYaw: -0.08,
-        phase: 2.5,
       },
       {
         img: "/about/assets/game-eggy-party.webp",
-        restPos: [0.46, 0.14, -0.35],
-        focusPos: [1.62, 0.62, 0.20],
         headColor: 0xfde047,
-        tailColor: 0xf97316,
+        tailColor: 0x38bdf8,
         bezelEmissive: 0x0369a1,
-        cardRoll: -0.17,
-        cardYaw: -0.16,
-        phase: 3.65,
       },
       {
         img: "/about/assets/game-where-winds-meet.webp",
-        restPos: [0.38, -0.22, -0.35],
-        focusPos: [1.44, -0.68, 0.08],
         headColor: 0xeab354,
         tailColor: 0xdc2626,
         bezelEmissive: 0x78350f,
-        cardRoll: -0.22,
-        cardYaw: -0.18,
-        phase: 4.8,
       },
     ];
 
-    const fanGroup = new THREE.Group();
-    group.add(fanGroup);
+    // Steeply tilted single Ferris-Wheel plane angled along the crimson flame wing sweep
+    const ferrisTilt = new THREE.Group();
+    ferrisTilt.rotation.set(1.04, 0.32, -0.34);
+    const ferrisSpin = new THREE.Group();
+    ferrisTilt.add(ferrisSpin);
+    group.add(ferrisTilt);
 
-    const gameFanItems = gameCards.map((cfg, idx) => {
+    const baseFerrisR = 1.88;
+    const ferrisRimMat = new THREE.MeshBasicMaterial({
+      color: 0xf87171,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const ferrisRim = new THREE.Mesh(new THREE.RingGeometry(0.988, 1.012, 80), ferrisRimMat);
+    ferrisRim.rotation.x = Math.PI / 2;
+    ferrisTilt.add(ferrisRim);
+
+    const ferrisItems = gameCards.map((cfg, idx) => {
+      const slotAngle = (idx / gameCards.length) * Math.PI * 2;
+      const slotGroup = new THREE.Group();
+      slotGroup.rotation.y = slotAngle;
+
+      // Flowing color-matched comet ribbon streaming smoothly behind each wheel gondola
+      const comet = makeCircularCometRibbon(baseFerrisR, 1, cfg.headColor, cfg.tailColor, 1.02, 0.088, 0.90);
+      slotGroup.add(comet);
+
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
       const tileGroup = new THREE.Group();
@@ -2268,76 +2332,56 @@
       backFace.position.z = -0.054;
       tileTilt.add(frameMesh, frontFace, backFace);
       tileGroup.add(tileTilt);
-      tileGroup.position.set(cfg.restPos[0], cfg.restPos[1], cfg.restPos[2]);
-      fanGroup.add(tileGroup);
+      tileGroup.position.set(baseFerrisR, 0, 0);
 
-      // Luminous crimson-gold wing arc connecting flame center to fanned card
-      const startPt = new THREE.Vector3(cfg.focusPos[0] * 0.26, cfg.focusPos[1] * 0.24, -0.18);
-      const midPt = new THREE.Vector3(
-        cfg.focusPos[0] * 0.64,
-        cfg.focusPos[1] * 0.68 + 0.16,
-        (startPt.z + cfg.focusPos[2]) * 0.5 - 0.14
-      );
-      const endPt = new THREE.Vector3(cfg.focusPos[0], cfg.focusPos[1], cfg.focusPos[2] - 0.08);
-      const wingBeam = createFlowBeam(
-        new THREE.QuadraticBezierCurve3(startPt, midPt, endPt),
-        28,
-        0.018,
-        cfg.tailColor,
-        cfg.headColor,
-        0.78,
-        4.0
-      );
-      fanGroup.add(wingBeam);
-
-      return {
-        tileGroup,
-        tileTilt,
-        wingBeam,
-        rest: new THREE.Vector3(...cfg.restPos),
-        focus: new THREE.Vector3(...cfg.focusPos),
-        cardRoll: cfg.cardRoll,
-        cardYaw: cfg.cardYaw,
-        phase: cfg.phase,
-        idx,
-      };
+      slotGroup.add(tileGroup);
+      ferrisSpin.add(slotGroup);
+      return { slotGroup, comet, tileGroup, tileTilt, bezelMat, slotAngle, idx };
     });
 
     group.add(createGlowSprite("#ef4444", 6.6, 0.68));
 
+    const _ferrisLocal = new THREE.Vector3();
     let neteaseReveal = 0;
-    animators.push((t, _, rawDt) => {
+    let ferrisAngle = 0.4;
+    animators.push((t, motionDt, rawDt) => {
       const targetRev = getRevealTarget("netease");
       const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > neteaseReveal ? 6.5 : 8.2) * (rawDt || 0.016));
       neteaseReveal += (targetRev - neteaseReveal) * k;
+      const revSmooth = smoothstep01(neteaseReveal);
 
-      const swayAmp = 1 - neteaseReveal * 0.42;
+      const swayAmp = 1 - revSmooth * 0.42;
       logoPivot.rotation.y = Math.sin(t * 0.65) * 0.40 * swayAmp;
       logoPivot.rotation.x = Math.sin(t * 0.45) * 0.07 * swayAmp;
 
-      for (let i = 0; i < gameFanItems.length; i++) {
-        const item = gameFanItems[i];
-        const stagger = i * 0.055;
-        const localP = THREE.MathUtils.clamp((neteaseReveal - stagger) / (1 - stagger), 0, 1);
-        const beamRev = smoothstep01((localP - 0.06) / 0.94);
-        item.wingBeam.userData.uniforms.uReveal.value = beamRev;
-        item.wingBeam.visible = beamRev > 0.01;
+      if (neteaseReveal <= 0.02) {
+        ferrisTilt.visible = false;
+        return;
+      }
+      ferrisTilt.visible = true;
+      ferrisAngle += motionDt * 0.48;
+      ferrisSpin.rotation.y = ferrisAngle;
 
-        if (localP <= 0.02) {
-          item.tileGroup.visible = false;
-        } else {
-          item.tileGroup.visible = true;
-          const eased = neteaseReveal > 0.45 ? easeOutBack(localP) : smoothstep01(localP);
-          const breath = Math.sin(t * 1.45 + item.phase) * (0.025 + 0.04 * localP);
+      const curR = THREE.MathUtils.lerp(0.65, baseFerrisR, easeOutBack(revSmooth));
+      const rScale = Math.max(0.01, curR / baseFerrisR);
+      ferrisRim.scale.setScalar(curR);
+      ferrisRimMat.opacity = 0.24 * revSmooth;
 
-          item.tileGroup.position.lerpVectors(item.rest, item.focus, eased);
-          item.tileGroup.position.y += breath;
-          const sc = Math.max(0.001, eased * 1.04);
-          item.tileGroup.scale.setScalar(sc);
-          item.tileGroup.lookAt(camera.position);
-          item.tileTilt.rotation.y = item.cardYaw * localP;
-          item.tileTilt.rotation.z = item.cardRoll * (0.35 + 0.65 * localP) + Math.sin(t * 1.3 + item.phase) * 0.035;
-        }
+      for (const item of ferrisItems) {
+        item.comet.scale.setScalar(rScale);
+        item.tileGroup.position.set(curR, 0, 0);
+
+        // Compute true frontness in group space (after ferrisSpin + ferrisTilt) so front-most tile gently enlarges & glows!
+        const a = ferrisAngle + item.slotAngle;
+        _ferrisLocal.set(curR * Math.cos(a), 0, -curR * Math.sin(a)).applyEuler(ferrisTilt.rotation);
+        const frontNorm = THREE.MathUtils.clamp((_ferrisLocal.z + curR * 0.5) / (curR * 1.45), 0, 1);
+        const frontHighlight = Math.pow(frontNorm, 2.4);
+
+        const baseSc = Math.max(0.001, revSmooth * 0.88);
+        item.tileGroup.scale.setScalar(baseSc * (0.86 + frontHighlight * 0.36));
+        item.bezelMat.emissiveIntensity = 0.20 + frontHighlight * 0.56;
+        item.tileGroup.lookAt(camera.position);
+        item.tileTilt.rotation.z = Math.sin(t * 1.2 + item.idx) * 0.04;
       }
     });
     return group;
@@ -3412,31 +3456,31 @@
       // Gently sway facing the user so the front sticks, chrome D-pad & ABXY stay showcased!
       padPivot.rotation.y = Math.sin(t * 0.65) * (0.24 - 0.06 * revSmooth);
       padPivot.rotation.x = Math.cos(t * 0.48) * 0.055;
-      padPivot.position.y = 0.22 * (1 - revSmooth) + 0.14 * revSmooth;
+      padPivot.position.y = 0.12 + 0.04 * revSmooth;
 
-      // Overview: low pedestal beneath controller (y = -1.16, r = 1.46); Focus: waist-level console radial wheel (y = -0.34, r = 2.02)
-      const curR = THREE.MathUtils.lerp(1.46, baseCarouselR, revSmooth);
-      const curY = THREE.MathUtils.lerp(-1.16, -0.34, revSmooth);
-      const curTiltX = THREE.MathUtils.lerp(0.14, 0.24, revSmooth);
+      // Overview: slightly raised lower-waist ring around grips (y = -0.68, r = 1.66); Focus: waist-level radial wheel (y = -0.30, r = 2.02)
+      const curR = THREE.MathUtils.lerp(1.66, baseCarouselR, revSmooth);
+      const curY = THREE.MathUtils.lerp(-0.68, -0.30, revSmooth);
+      const curTiltX = THREE.MathUtils.lerp(0.20, 0.24, revSmooth);
       carouselTilt.position.y = curY;
       carouselTilt.rotation.x = curTiltX;
       holoRing.scale.setScalar(curR);
-      holoRingMat.opacity = THREE.MathUtils.lerp(0.14, 0.30, revSmooth);
+      holoRingMat.opacity = THREE.MathUtils.lerp(0.16, 0.30, revSmooth);
 
-      // Smooth spin in overview -> crisp stepped console 60° detent wheel when focused (starts spotlighting Steam)!
+      // Smooth spin in overview -> snappier stepped console 60° detent wheel when hovered/focused (1.35s per slot)!
       const slotStep = (Math.PI * 2) / platformCarouselItems.length;
       if (gamesReveal > 0.55) {
         detentClock += motionDt;
-        const period = 2.4;
+        const period = 1.35;
         const cyc = Math.floor(detentClock / period);
         const frac = (detentClock % period) / period;
-        // Hold comfortably on each platform for 62% of period, then glide smoothly to next slot
-        const glide = frac < 0.62 ? 0 : smoothstep01((frac - 0.62) / 0.38);
+        // Hold crisply on each platform for 50% of period, then snap-glide smoothly to next slot
+        const glide = frac < 0.50 ? 0 : smoothstep01((frac - 0.50) / 0.50);
         const targetSpin = -Math.PI / 2 - (cyc + glide) * slotStep;
-        wheelAngle += (targetSpin - wheelAngle) * (reduceMotion.matches ? 1 : 1 - Math.exp(-9 * (rawDt || 0.016)));
+        wheelAngle += (targetSpin - wheelAngle) * (reduceMotion.matches ? 1 : 1 - Math.exp(-13 * (rawDt || 0.016)));
       } else {
-        wheelAngle -= motionDt * 0.44;
-        detentClock = Math.max(0, Math.round((-wheelAngle - Math.PI / 2) / slotStep)) * 2.4;
+        wheelAngle -= motionDt * 0.48;
+        detentClock = Math.max(0, Math.round((-wheelAngle - Math.PI / 2) / slotStep)) * 1.35;
       }
       carouselSpin.rotation.y = wheelAngle;
 
