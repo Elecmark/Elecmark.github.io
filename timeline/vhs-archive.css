@@ -120,19 +120,27 @@ body.dark-mode .vhs-grain {
 }
 
 /* Giant Halftone Vertical Kanji / Chinese Watermark
-   Anchored directly to shelf center (--cy) and book height (--H) so top char peeks above books
-   and bottom char peeks cleanly beneath the book bottoms across all desktop/tablet viewports */
+   Fills the full left & right height cleanly across desktop, iPad, and mobile viewports */
 .vhs-kanji {
   position: absolute;
+  top: 1.5vh;
+  top: 1.5dvh;
+  bottom: 1.5vh;
+  bottom: 1.5dvh;
   z-index: 1;
   pointer-events: none;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-weight: 900;
-  font-size: min(calc(var(--H) * 0.72), 20vw);
-  line-height: 1;
-  letter-spacing: 0.04em;
+  font-size: min(46vh, 36vw);
+  font-size: min(46dvh, 36vw);
+  line-height: 0.92;
+}
+.vhs-kanji span {
+  display: block;
   color: transparent;
   background-image:
     radial-gradient(circle at 50% 50%, rgba(34, 38, 43, 0.24) 0 36%, transparent 40%),
@@ -140,20 +148,18 @@ body.dark-mode .vhs-grain {
   background-size: 3px 3px, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  top: var(--cy);
-  transform: translateY(-50%);
 }
-html.dark .vhs-kanji,
-body.dark-mode .vhs-kanji {
+html.dark .vhs-kanji span,
+body.dark-mode .vhs-kanji span {
   background-image:
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22) 0 36%, transparent 40%),
     linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
 }
 .vhs-kanji-l {
-  left: 2.0vw;
+  left: 1.2vw;
 }
 .vhs-kanji-r {
-  right: 2.0vw;
+  right: 1.2vw;
 }
 
 /* Top Editorial Strip */
@@ -1010,10 +1016,13 @@ body.dark-mode .vhs-tl-post-dot {
   .vhs-brand-line { width: 20px; }
   .vhs-top-count { display: none; }
   .vhs-kanji {
-    font-size: min(calc(var(--H) * 0.66), 34vw);
-    letter-spacing: 0.08em;
-    opacity: 0.78;
+    top: 2dvh;
+    bottom: 2dvh;
+    font-size: min(44dvh, 46vw);
+    opacity: 0.82;
   }
+  .vhs-kanji-l { left: 1vw; }
+  .vhs-kanji-r { right: 1vw; }
   .vhs-title-mask {
     font-size: 24px;
   }

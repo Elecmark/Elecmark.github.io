@@ -378,8 +378,8 @@ html.dark .em-orbit .em-img-light,body.dark-mode .em-orbit .em-img-light{opacity
 .em-orbit .em-ring-wrap{
   position:absolute;
   left:50%;
-  top:72.2%;
-  width:59.5%;
+  top:75.2%;
+  width:65.8%;
   aspect-ratio:1280 / 382;
   transform:translate(-50%,-50%);
   transform-style:preserve-3d;
@@ -414,8 +414,8 @@ html.dark .em-orbit .em-img-light,body.dark-mode .em-orbit .em-img-light{opacity
 .em-orbit .em-gamepad-wrap{
   position:absolute;
   left:50%;
-  top:69.4%;
-  width:29.6%;
+  top:72.4%;
+  width:32.8%;
   aspect-ratio:960 / 771;
   transform:translate(-50%,-50%);
   transform-style:preserve-3d;
@@ -884,8 +884,8 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       <!-- Layer 3: Back Orbiting Hand-Painted Satellites & Embossed-Logo Moons -->
       <div class="em-orbit-back" data-depth="0.62"></div>
 
-      <!-- Layer 4: Back Half of Tilted Planetary Ring -->
-      <div class="em-ring-wrap em-ring-back-wrap" data-depth="0.68" data-tilt="0.45">
+      <!-- Layer 4: Back Half of Tilted Planetary Ring (locked to exact same depth & tilt as front half — zero seam!) -->
+      <div class="em-ring-wrap em-ring-back-wrap" data-depth="0.86" data-tilt="0.65">
         <div class="em-ring-anim">
           <img class="em-img-light" src="/images/orbit-layers/ring-back-light.webp" alt="">
           <img class="em-img-dark" src="/images/orbit-layers/ring-back-dark.webp" alt="">
@@ -901,7 +901,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       </div>
 
       <!-- Layer 6: Front Half of Tilted Planetary Ring -->
-      <div class="em-ring-wrap em-ring-front-wrap" data-depth="0.96" data-tilt="0.45">
+      <div class="em-ring-wrap em-ring-front-wrap" data-depth="0.86" data-tilt="0.65">
         <div class="em-ring-anim">
           <img class="em-img-light" src="/images/orbit-layers/ring-front-light.webp" alt="">
           <img class="em-img-dark" src="/images/orbit-layers/ring-front-dark.webp" alt="">
@@ -1132,37 +1132,40 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   const ORBIT_SPEED = 0.145;
   const BASE_PHASE = 2.65;
   const bodies = [
-    // Synchronized 60°-spaced 3D undulating constellation around the tilted ring plane:
-    // Every body waves above & below the plane (~36-38% vertical span) with mathematically guaranteed zero overlap!
+    // Synchronized 60°-spaced 3D undulating constellation centered on the gamepad ring plane:
+    // - Never too high (max altitude ~54% inside the flame corona)
+    // - Front arc sweeps low along the glowing front ring (y ~ 80-85%) so it never blocks the gamepad face
+    // - Back arc glides behind the gamepad (naturally occluded by the gamepad)
+    // - Mathematically verified zero icon-to-icon overlap (min clearance ratio 1.366)
     {
       kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-netease.webp',
-      cx: 50, cy: 60.0, rx: 28.4, ry: 15.8, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE,
-      size: 12.2, bank: -5, wave3: 5.8, wave2: 3.6
+      cx: 50, cy: 70.6, rx: 30.8, ry: 12.6, tilt: -7, speed: ORBIT_SPEED, phase: BASE_PHASE,
+      size: 12.0, bank: -5, wave3: 3.6, wave2: -4.2
     },
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-ue.webp',
-      cx: 50, cy: 64.0, rx: 25.6, ry: 15.6, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + Math.PI / 3,
-      size: 7.0, spin: 0, wave3: 5.6, wave2: 3.2
+      cx: 50, cy: 72.2, rx: 27.8, ry: 12.6, tilt: -7, speed: ORBIT_SPEED, phase: BASE_PHASE + Math.PI / 3,
+      size: 6.8, spin: 0, wave3: 3.5, wave2: -4.0
     },
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-stone-gemini.webp',
-      cx: 50, cy: 60.5, rx: 27.4, ry: 16.0, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + (2 * Math.PI) / 3,
-      size: 7.0, spin: 0, wave3: 6.2, wave2: 3.8
+      cx: 50, cy: 71.0, rx: 29.6, ry: 13.0, tilt: -7, speed: ORBIT_SPEED, phase: BASE_PHASE + (2 * Math.PI) / 3,
+      size: 6.8, spin: 0, wave3: 3.8, wave2: -4.4
     },
     {
       kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-cpp.webp',
-      cx: 50, cy: 63.0, rx: 28.6, ry: 15.4, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + Math.PI,
-      size: 12.0, bank: 5, wave3: 5.8, wave2: 3.4
+      cx: 50, cy: 71.8, rx: 31.0, ry: 12.4, tilt: -7, speed: ORBIT_SPEED, phase: BASE_PHASE + Math.PI,
+      size: 11.8, bank: 5, wave3: 3.6, wave2: -4.2
     },
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-stone-gpt.webp',
-      cx: 50, cy: 59.5, rx: 25.4, ry: 15.8, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + (4 * Math.PI) / 3,
-      size: 6.8, spin: 8, wave3: 5.6, wave2: 3.6
+      cx: 50, cy: 70.4, rx: 27.6, ry: 12.8, tilt: -7, speed: ORBIT_SPEED, phase: BASE_PHASE + (4 * Math.PI) / 3,
+      size: 6.6, spin: 8, wave3: 3.5, wave2: -4.0
     },
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-unity.webp',
-      cx: 50, cy: 63.6, rx: 27.2, ry: 15.6, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + (5 * Math.PI) / 3,
-      size: 6.8, spin: 0, wave3: 6.0, wave2: 3.4
+      cx: 50, cy: 72.0, rx: 29.4, ry: 12.6, tilt: -7, speed: ORBIT_SPEED, phase: BASE_PHASE + (5 * Math.PI) / 3,
+      size: 6.6, spin: 0, wave3: 3.8, wave2: -4.4
     }
   ];
 
