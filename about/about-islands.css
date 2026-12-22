@@ -1251,7 +1251,9 @@ body.dark-mode .game-item-cat {
   .realm-stage {
     height: 100dvh;
   }
+}
 
+@media (max-width: 820px) {
   .realm-btn span.btn-label-hide-sm {
     display: none;
   }

@@ -397,7 +397,7 @@ min-width: 0;
 body .navbar-container .navbar-content .left .logo-image {
 width: 36px !important;
 height: 36px !important;
-margin-right: 9px !important;
+margin-right: 0 !important;
 padding: 2px;
 border-radius: 9999px !important;
 background: linear-gradient(90deg, #89AACC 0%, #4E85BF 100%);
@@ -420,14 +420,8 @@ background: #14161c;
 padding: 3px;
 box-sizing: border-box;
 }
-body .navbar-container .navbar-content .left .logo-title,body .navbar-container .navbar-content .left .logo-title h1 {
-font-size: 0.94rem !important;
-font-weight: 600 !important;
-letter-spacing: -0.015em;
-line-height: 1 !important;
-color: var(--first-text-color);
-white-space: nowrap;
-transform: none !important;
+body .navbar-container .navbar-content .left .logo-title {
+display: none !important;
 }
 body .navbar-container .navbar-content .left::after {
 content: "";
@@ -435,7 +429,7 @@ display: block;
 width: 1px;
 height: 20px;
 background: var(--island-stroke);
-margin: 0 4px 0 12px;
+margin: 0 4px 0 8px;
 flex-shrink: 0;
 }
 
@@ -581,14 +575,11 @@ body .navbar-container .navbar-content .right .desktop {
 body .navbar-container .navbar-content .left .logo-image {
   width: 32px !important;
   height: 32px !important;
-  margin-right: 8px !important;
-}
-body .navbar-container .navbar-content .left .logo-title,body .navbar-container .navbar-content .left .logo-title h1 {
-  font-size: 0.86rem !important;
+  margin-right: 0 !important;
 }
 body .navbar-container .navbar-content .left::after {
   height: 16px;
-  margin: 0 2px 0 8px;
+  margin: 0 2px 0 6px;
 }
 body .navbar-container .navbar-content .right .mobile {
   gap: 4px;
