@@ -793,9 +793,9 @@ body.dark-mode #about-3d-realm {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: #fff;
-  padding: 7px;
-  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.22);
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  padding: 9px;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
   object-fit: contain;
   flex-shrink: 0;
   margin: 0 !important;

@@ -268,7 +268,7 @@
       sub: "网易游戏 · 技术策划",
       badge: "网易游戏",
       color: "#e62429",
-      iconImg: "/about/assets/netease-logo.png",
+      iconImg: "/about/assets/netease-logo-white.png",
       icon: "fa-solid fa-briefcase",
       pos: [-6.0, 1.4, -1.35],
       pinY: 2.15,
@@ -785,13 +785,16 @@
     }
 
     function stroke(parent, material, radius, z, shape) {
-      const pts = shape.getPoints(12).map(p => new THREE.Vector3(p.x, p.y, z));
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const geo = new THREE.TubeGeometry(curve, Math.max(5, Math.ceil(curve.getLength() / 3)), radius, 8);
+      const pts2d = shape.getPoints(12);
       if (!strokes.has(parent)) strokes.set(parent, new Map());
       const batches = strokes.get(parent);
       if (!batches.has(material)) batches.set(material, []);
-      batches.get(material).push(geo);
+      for (const side of [1, -1]) {
+        const pts = pts2d.map(p => new THREE.Vector3(p.x, p.y, z * side));
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, Math.max(5, Math.ceil(curve.getLength() / 3)), radius, 8);
+        batches.get(material).push(geo);
+      }
     }
 
     // The little V-shaped mouth and the dorsal fin belong to the silhouette.
@@ -963,7 +966,15 @@
 
   // Fried egg: a scalloped albumen shell, raised yolk and enamel facial features.
   function buildFriedEgg(group, isMini) {
-    const white = solid(0xfffee5, 0.23);
+    const white = new THREE.MeshPhysicalMaterial({
+      color: 0xfffef0,
+      emissive: 0xfff8dc,
+      emissiveIntensity: 0.16,
+      metalness: 0.02,
+      roughness: 0.34,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.38,
+    });
     const ink = solid(0x101e42);
     const yolk = solid(0xffb511, 0.25);
     const gloss = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -985,13 +996,34 @@
     const rim = edge.getSpacedPoints(isMini ? 56 : 112);
     const shell = new THREE.Shape(rim.map(p => new THREE.Vector2(p.x, p.y)));
     const geo = new THREE.ExtrudeGeometry(shell, {
-      depth: 0.09, bevelThickness: 0.16, bevelSize: 0.075, bevelSegments: 6,
+      depth: 0.12, bevelThickness: 0.16, bevelSize: 0.075, bevelSegments: 6,
     });
-    geo.translate(0, 0, -0.14);
-    part(egg, geo, ink, 0, 0, -0.085).scale.set(1.045, 1.045, 1);
+    geo.translate(0, 0, -0.17);
+    // Keep the dark cartoon outline centered thinly on the rim so the white fried-egg albumen shows on BOTH front & back!
+    part(egg, geo, ink, 0, 0, -0.06).scale.set(1.045, 1.045, 0.45);
     part(egg, geo, white);
-    oval(egg, ink, 0, 0.04, 0.17, 0.965, 0.935, 0.47);
-    oval(egg, yolk, 0, 0.065, 0.23, 0.91, 0.885, 0.59);
+    // Subtle organic cooked egg-white cushion on the back (-Z) for a smooth fried-egg texture
+    if (!isMini) {
+      const backWhite = new THREE.MeshPhysicalMaterial({
+        color: 0xfffcf2,
+        emissive: 0xfff5d6,
+        emissiveIntensity: 0.14,
+        metalness: 0.01,
+        roughness: 0.42,
+        clearcoat: 0.34,
+        clearcoatRoughness: 0.38,
+      });
+      // Soft slightly-domed creamy albumen back + gentle organic wave fullness
+      oval(egg, backWhite, 0, 0.02, -0.28, 1.12, 1.04, 0.11);
+      oval(egg, backWhite, -0.52, -0.22, -0.29, 0.56, 0.48, 0.07);
+      oval(egg, backWhite, 0.54, 0.24, -0.29, 0.52, 0.46, 0.07);
+      oval(egg, backWhite, 0.14, -0.48, -0.29, 0.58, 0.42, 0.065);
+    }
+    // Use front-only hemisphere domes for the yolk so it stays at its exact front Z without poking out the white back!
+    const yolkDome = new THREE.SphereGeometry(1, isMini ? 16 : 32, isMini ? 10 : 18, 0, Math.PI * 2, 0, Math.PI * 0.56);
+    yolkDome.rotateX(Math.PI / 2);
+    part(egg, yolkDome, ink, 0, 0.04, 0.17).scale.set(0.965, 0.935, 0.47);
+    part(egg, yolkDome, yolk, 0, 0.065, 0.23).scale.set(0.91, 0.885, 0.59);
 
     const eyes = new THREE.Group();
     egg.add(eyes);
@@ -1067,7 +1099,33 @@
         depth: 0.12, bevelSize: 0.035, bevelThickness: 0.04, bevelSegments: 3,
       }), mat, 0, 0.22, z);
     }
-    panel(2.9, 1.65, 0.32, -0.15, graphite);
+    const matteBlack = new THREE.MeshStandardMaterial({
+      color: 0x11131a, metalness: 0.1, roughness: 0.72, envMapIntensity: 0.42,
+    });
+    const handleGrey = new THREE.MeshStandardMaterial({
+      color: 0x8e96a6, metalness: 0.22, roughness: 0.46, envMapIntensity: 0.85,
+    });
+    const handleGreyDark = new THREE.MeshStandardMaterial({
+      color: 0x5c6373, metalness: 0.2, roughness: 0.55, envMapIntensity: 0.7,
+    });
+    // Back outer silhouette in tactile grey (forms left & right Joy-Con handles on the back)
+    panel(2.88, 1.62, 0.32, -0.14, handleGrey);
+    // Back center console chassis in deep matte black (matches the 1.98 front screen chassis)
+    panel(1.98, 1.63, 0.06, -0.18, matteBlack);
+    // Subtle rear console details: top exhaust vent slots, recessed kickstand plate & handle seam lines
+    for (let v = 0; v < 4; v++) {
+      part(boss, new THREE.BoxGeometry(0.11, 0.026, 0.02), handleGreyDark, -0.24 + v * 0.16, 0.82, -0.225);
+    }
+    part(boss, new THREE.BoxGeometry(0.92, 0.56, 0.014), new THREE.MeshStandardMaterial({
+      color: 0x181b24, metalness: 0.12, roughness: 0.68, envMapIntensity: 0.45,
+    }), 0, -0.12, -0.222);
+    for (const side of [-1, 1]) {
+      // Seam groove between black console body and grey handles
+      part(boss, new THREE.BoxGeometry(0.022, 1.56, 0.03), dark, side * 0.99, 0.22, -0.205);
+      // Ergonomic rear handle palm contour + top ZL/ZR shoulder trigger bump in grey
+      part(boss, new THREE.SphereGeometry(1, 16, 12), handleGrey, side * 1.22, 0.08, -0.17).scale.set(0.19, 0.46, 0.085);
+      part(boss, new THREE.BoxGeometry(0.32, 0.11, 0.075), handleGreyDark, side * 1.21, 0.87, -0.17);
+    }
     panel(2.83, 1.57, 0.32, 0, chrome);
     panel(1.98, 1.59, 0.06, 0.12, dark);
     const screen = new THREE.BoxGeometry(0.89, 1.19, 0.05);
@@ -1372,8 +1430,8 @@
       group.add(createGlowSprite("#8b5cf6", 5.4, 0.58));
       animators.push(t => {
         group.lookAt(camera.position);
-        // Gentle three-quarter sway instead of continuous 360° spinning in place
-        runner.rotation.y = -Math.PI - 0.36 + Math.sin(t * 0.95) * 0.26;
+        // Face toward the viewer with a gentle small-range sway
+        runner.rotation.y = -0.24 + Math.sin(t * 0.95) * 0.24;
         skills.forEach((pivot, i) => {
           const a = i * Math.PI * 2 / 3 + t * 0.58;
           pivot.position.set(1.7 * Math.cos(a), 1.59 * Math.sin(a), -0.94 * Math.sin(a));
@@ -1877,18 +1935,12 @@
       )
     );
 
-    const outerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.08, 0.02, 20, 128),
-      makeLiquidMetalMat(0xd8b4fe, 0x7c3aed, 0.4, 0.9)
-    );
-    outerRing.rotation.set(1.22, 0.25, 0);
-    group.add(clusterPivot, outerRing);
+    group.add(clusterPivot);
     group.add(createGlowSprite("#8b5cf6", 6.2, 0.52));
 
     animators.push((t) => {
       clusterPivot.rotation.y = t * 0.32;
       clusterPivot.rotation.x = Math.sin(t * 0.4) * 0.12;
-      outerRing.rotation.z = -t * 0.25;
     });
     return group;
   }
@@ -2671,17 +2723,28 @@
     });
 
     const xRingsGroup = new THREE.Group();
-    const ringWhite = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.044, 28, 128), whiteRingMat);
-    ringWhite.rotation.set(1.16, 0.64, 0);
-    const ringBlack = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.048, 28, 128), blackRingMat);
-    ringBlack.rotation.set(1.16, -0.64, 0);
+    const whiteTilt = new THREE.Group();
+    whiteTilt.rotation.set(0, 0, 0.56);
+    const whitePlane = new THREE.Group();
+    whitePlane.rotation.x = 0.78;
+    const ringWhite = new THREE.Mesh(new THREE.TorusGeometry(2.46, 0.044, 28, 128), whiteRingMat);
+    whitePlane.add(ringWhite);
+    whiteTilt.add(whitePlane);
+
+    const blackTilt = new THREE.Group();
+    blackTilt.rotation.set(0, 0, -0.56);
+    const blackPlane = new THREE.Group();
+    blackPlane.rotation.x = 0.78;
+    const ringBlack = new THREE.Mesh(new THREE.TorusGeometry(2.46, 0.048, 28, 128), blackRingMat);
     const blackRingRim = new THREE.Mesh(
-      new THREE.TorusGeometry(2.3, 0.009, 16, 128),
+      new THREE.TorusGeometry(2.52, 0.009, 16, 128),
       makeLiquidMetalMat(0x94a3b8, 0x475569, 0.4, 0.5)
     );
     ringBlack.add(blackRingRim);
+    blackPlane.add(ringBlack);
+    blackTilt.add(blackPlane);
 
-    xRingsGroup.add(ringWhite, ringBlack);
+    xRingsGroup.add(whiteTilt, blackTilt);
     group.add(xRingsGroup);
     group.add(createGlowSprite("#e2e8f0", 5.8, 0.36));
 
@@ -2766,12 +2829,6 @@
   const hitMeshesMain = [];
   const hitMeshesProj = [];
 
-  const IDENTITY_QUAT = new THREE.Quaternion();
-  const _inspectUp = new THREE.Vector3();
-  const _inspectRight = new THREE.Vector3();
-  const _inspectQYaw = new THREE.Quaternion();
-  const _inspectQPitch = new THREE.Quaternion();
-
   function registerItem(parentCluster, hitList, item, builtGroup) {
     const wrapper = new THREE.Group();
     wrapper.position.set(item.pos[0], item.pos[1], item.pos[2]);
@@ -2791,8 +2848,8 @@
     meshRegistry.set(item.id, {
       wrapper,
       inspectPivot,
-      inspectQuat: new THREE.Quaternion(),
-      inspectTargetQuat: new THREE.Quaternion(),
+      inspectYaw: 0,
+      inspectTargetYaw: 0,
       inner: builtGroup,
       hitMesh,
       item,
@@ -2801,9 +2858,10 @@
     });
   }
 
-  function resetAllInspectQuats() {
+  function resetAllInspectYaws() {
     for (const entry of meshRegistry.values()) {
-      entry.inspectTargetQuat.identity();
+      entry.inspectYaw = Math.atan2(Math.sin(entry.inspectYaw), Math.cos(entry.inspectYaw));
+      entry.inspectTargetYaw = 0;
     }
   }
 
@@ -2863,7 +2921,7 @@
 
   function resetCamera(keepSelection) {
     if (!keepSelection) closeDrawer(false);
-    resetAllInspectQuats();
+    resetAllInspectYaws();
     const yaw = state.mode === "main" ? 0 : 0.08;
     // A reset after several full rotations should take the shortest route.
     state.targetCam.yaw = yaw + Math.round((state.cam.yaw - yaw) / (2 * Math.PI)) * 2 * Math.PI;
@@ -2958,7 +3016,7 @@
       btn.style.setProperty("--pin-color", item.color);
       btn.dataset.id = item.id;
       const dotInner = item.iconImg
-        ? `<img src="${item.iconImg}" alt="${item.name}" style="background:#fff;border-radius:50%;padding:2px;width:20px;height:20px;">`
+        ? `<img src="${item.iconImg}" alt="${item.name}" style="width:15px;height:15px;object-fit:contain;display:block;">`
         : `<i class="${item.icon}"></i>`;
       btn.innerHTML = `
         <span class="island-pin-dot">${dotInner}</span>
@@ -3138,7 +3196,7 @@
   function renderNetEaseContent() {
     return `
       <div class="netease-hero">
-        <img class="netease-hero-logo" src="/about/assets/netease-logo.png" alt="网易游戏 Logo">
+        <img class="netease-hero-logo" src="/about/assets/netease-logo-white.png" alt="网易游戏 Logo">
         <div>
           <div class="netease-company">网易游戏 · 网易互娱（广州）</div>
           <div class="netease-role">技术策划 · Technical Designer</div>
@@ -3381,14 +3439,13 @@
   }
 
   function openDrawerForItem(item) {
-    resetAllInspectQuats();
+    resetAllInspectYaws();
     state.selectedId = item.id;
     drawer.style.setProperty("--drawer-color", item.color);
+    drawerIcon.style.background = "";
     if (item.iconImg) {
-      drawerIcon.style.background = "#ffffff";
       drawerIcon.innerHTML = `<img src="${item.iconImg}" alt="${item.name}">`;
     } else {
-      drawerIcon.style.background = "";
       drawerIcon.innerHTML = `<i class="${item.icon}"></i>`;
     }
     drawerKicker.textContent = item.en || "DETAIL";
@@ -3415,7 +3472,7 @@
 
   function closeDrawer(recenter) {
     state.selectedId = null;
-    resetAllInspectQuats();
+    resetAllInspectYaws();
     drawer.classList.remove("is-open");
     drawer.inert = true;
     drawer.setAttribute("aria-hidden", "true");
@@ -3734,20 +3791,23 @@
     }
     // Reset inspect pivots to neutral before animators so lookAt() computes cleanly in camera space
     for (const entry of meshRegistry.values()) {
-      if (entry.inspectPivot.quaternion.w !== 1) {
-        entry.inspectPivot.quaternion.identity();
+      if (entry.inspectPivot.rotation.y !== 0) {
+        entry.inspectPivot.rotation.y = 0;
         entry.inspectPivot.updateMatrixWorld(true);
       }
     }
 
     for (let i = 0; i < animators.length; i++) animators[i](elapsed, motionDt);
 
-    // Apply smooth 360° free-inspection quaternion ONLY to the focused artifact (outer view stays untouched)
+    // Apply smooth vertical-axis turntable spin ONLY to the focused artifact (outer view stays untouched)
     const inspectEase = reduceMotion.matches ? 1 : 1 - Math.exp(-(state.pointer.down ? 24 : 11) * dt);
     for (const entry of meshRegistry.values()) {
-      const targetQ = state.selectedId === entry.item.id ? entry.inspectTargetQuat : IDENTITY_QUAT;
-      entry.inspectQuat.slerp(targetQ, inspectEase);
-      entry.inspectPivot.quaternion.copy(entry.inspectQuat);
+      const targetYaw = state.selectedId === entry.item.id ? entry.inspectTargetYaw : 0;
+      if (state.selectedId !== entry.item.id && Math.abs(entry.inspectYaw) > Math.PI) {
+        entry.inspectYaw = Math.atan2(Math.sin(entry.inspectYaw), Math.cos(entry.inspectYaw));
+      }
+      entry.inspectYaw += (targetYaw - entry.inspectYaw) * inspectEase;
+      entry.inspectPivot.rotation.y = entry.inspectYaw;
     }
 
     const activeItems = getActiveItems();
@@ -3833,11 +3893,7 @@
       if (state.selectedId) {
         const selEntry = meshRegistry.get(state.selectedId);
         if (selEntry) {
-          _inspectUp.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
-          _inspectRight.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
-          _inspectQYaw.setFromAxisAngle(_inspectUp, dx * 0.0095);
-          _inspectQPitch.setFromAxisAngle(_inspectRight, dy * 0.0095);
-          selEntry.inspectTargetQuat.premultiply(_inspectQYaw).premultiply(_inspectQPitch).normalize();
+          selEntry.inspectTargetYaw += dx * 0.0105;
         }
       } else {
         state.targetCam.yaw -= dx * 0.0068;
