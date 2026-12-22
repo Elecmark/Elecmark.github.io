@@ -15,19 +15,26 @@
     audioList.push(audioObj);
   }
 
+  const hasLrc = audioList.some((a) => Boolean(a.lrc));
+
   if (isMini) {
     new APlayer({
       container: document.getElementById("aplayer"),
       mini: true,
+      preload: "none",
       audio: audioList,
     });
   } else if (isFixed) {
-    const player = new APlayer({
+    new APlayer({
       container: document.getElementById("aplayer"),
       fixed: true,
-      lrcType: 3,
+      preload: "none",
+      lrcType: hasLrc ? 3 : 0,
       audio: audioList,
     });
-    document.querySelector(".aplayer-icon-lrc").click();
+    if (hasLrc) {
+      const lrcBtn = document.querySelector(".aplayer-icon-lrc");
+      if (lrcBtn) lrcBtn.click();
+    }
   }
 })();

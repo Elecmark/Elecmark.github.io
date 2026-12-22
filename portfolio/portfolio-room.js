@@ -149,7 +149,7 @@
       baseTilt: BASE_TILTS[i % BASE_TILTS.length],
       tilt: BASE_TILTS[i % BASE_TILTS.length],
       seed: Math.sin(i * 91.7) * 0.5 + 0.5,
-      imgUrl: it.image ? encodeURI(it.image) : "/images/wall.jpg",
+      imgUrl: it.image ? encodeURI(it.image) : "/images/wall.webp",
       postUrl: encodeURI(it.url),
     };
   });

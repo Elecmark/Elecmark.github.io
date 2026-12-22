@@ -135,7 +135,7 @@
       period: "2026.02 - 2026.03",
       color: "#8b5cf6",
       grad: "linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #0284c7 100%)",
-      cover: "/images/《GAS_Nexus》技术报告/thumbnail.png",
+      cover: "/images/《GAS_Nexus》技术报告/thumbnail.webp",
       icon: "fa-solid fa-bolt",
       videoUrl: "https://youtu.be/ZX_Yvtn5fIQ",
       videoLabel: "YouTube 演示视频",
@@ -162,7 +162,7 @@
       period: "2024.03 - 2024.05",
       color: "#ec4899",
       grad: "linear-gradient(135deg, #1e1b4b 0%, #831843 58%, #0891b2 100%)",
-      cover: "/images/《Lost-or-Lose》项目报告/thumbnail.png",
+      cover: "/images/《Lost-or-Lose》项目报告/thumbnail.webp",
       icon: "fa-solid fa-khanda",
       videoUrl: "https://b23.tv/0ooGg2S",
       videoLabel: "Bilibili 演示视频",
@@ -188,7 +188,7 @@
       period: "2023.11 - 2023.12",
       color: "#f59e0b",
       grad: "linear-gradient(135deg, #0284c7 0%, #f59e0b 62%, #fbbf24 100%)",
-      cover: "/images/《让蛋仔飞》项目报告/thumbnail.png",
+      cover: "/images/《让蛋仔飞》项目报告/thumbnail.webp",
       icon: "fa-solid fa-feather-pointed",
       videoUrl: null,
       miniProgram: "#小程序://让皮蛋飞/m3ATZQVsSqintay",
@@ -213,7 +213,7 @@
       period: "2025.01 - 2025.05",
       color: "#06b6d4",
       grad: "linear-gradient(135deg, #0c4a6e 0%, #0891b2 55%, #3b82f6 100%)",
-      cover: "/images/《基于MR的海洋塑料污染物扩散模拟与交互可视化》毕业设计/thumbnail.png",
+      cover: "/images/《基于MR的海洋塑料污染物扩散模拟与交互可视化》毕业设计/thumbnail.webp",
       icon: "fa-solid fa-water",
       videoUrl: null,
       blogUrl: "/2025/05/14/《基于MR的海洋塑料污染物扩散模拟与交互可视化》毕业设计/",
@@ -851,17 +851,34 @@
     return badge;
   }
 
-  // Load once per scene. The overview and detailed models share the same meshes.
+  // Load once per scene & cache raw GLB ArrayBuffers across Swup navigations.
   const projectLoader = new GLTFLoader();
+  const glbBufCache = (window.__ELECMARK_GLB_BUF__ = window.__ELECMARK_GLB_BUF__ || new Map());
+  function fetchGlbCached(url) {
+    if (!glbBufCache.has(url)) {
+      glbBufCache.set(
+        url,
+        fetch(url).then((r) => {
+          if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
+          return r.arrayBuffer();
+        })
+      );
+    }
+    return glbBufCache.get(url).then((buf) => projectLoader.parseAsync(buf.slice(0), ""));
+  }
   const models = new Map();
   let disposed = false;
 
   function loadProjectModel(name, attach) {
     if (!models.has(name)) {
-      models.set(name, projectLoader.loadAsync("/about/assets/" + name + ".glb")
-        .catch(error => console.error("[About 3D]", name, error)));
+      models.set(
+        name,
+        fetchGlbCached("/about/assets/" + name + ".glb").catch((error) =>
+          console.error("[About 3D]", name, error)
+        )
+      );
     }
-    models.get(name).then(model => {
+    models.get(name).then((model) => {
       if (model && !disposed && document.body.contains(root)) attach(model.scene, model.animations);
     });
   }
@@ -2526,10 +2543,8 @@
       metalness: 0.45,
     });
 
-    const loader = new GLTFLoader();
-    loader.load(
-      "/about/assets/xbox-elite-2.glb",
-      (gltf) => {
+    fetchGlbCached("/about/assets/xbox-elite-2.glb")
+      .then((gltf) => {
         if (!document.body.contains(root)) return;
         const model = gltf.scene;
 
@@ -2592,12 +2607,10 @@
           orientGroup.rotation.x = -0.14;
         }
         padPivot.add(orientGroup);
-      },
-      undefined,
-      (err) => {
+      })
+      .catch((err) => {
         console.error("[About 3D] Failed to load xbox-elite-2.glb:", err);
-      }
-    );
+      });
 
     // TWO CROSSED "X"-SHAPED ORBITAL RINGS — ONE PEARL WHITE, ONE OBSIDIAN BLACK!
     const whiteRingMat = new THREE.MeshPhysicalMaterial({

@@ -258,6 +258,11 @@ transition: opacity 200ms ease;
 @media (min-width: 641px) and (max-width: 1520px) {
 body .home-banner-container .social-contacts { margin-right: 54px; }
 }
+/* Skip off-screen layout/paint for below-the-fold homepage cards without visual change. */
+body .home-article-item {
+content-visibility: auto;
+contain-intrinsic-size: auto 280px;
+}
 body .highlight-container:is(:hover,:focus-within) :is(.copy-button, .fold-button) { opacity: 1; }
 body :is(.copy-button, .fold-button):hover { background-color: var(--glass-hover); }
 @media (hover: hover) and (pointer: fine) {
