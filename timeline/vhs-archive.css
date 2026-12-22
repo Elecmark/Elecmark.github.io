@@ -119,16 +119,19 @@ body.dark-mode .vhs-grain {
   color: var(--ink-inv);
 }
 
-/* Giant Halftone Vertical Kanji / Chinese Watermark */
+/* Giant Halftone Vertical Kanji / Chinese Watermark
+   Anchored directly to shelf center (--cy) and book height (--H) so top char peeks above books
+   and bottom char peeks cleanly beneath the book bottoms across all desktop/tablet viewports */
 .vhs-kanji {
   position: absolute;
   z-index: 1;
   pointer-events: none;
   writing-mode: vertical-rl;
+  white-space: nowrap;
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-weight: 900;
-  font-size: min(19vh, 12.2vw);
-  line-height: 1.02;
+  font-size: min(calc(var(--H) * 0.72), 20vw);
+  line-height: 1;
   letter-spacing: 0.04em;
   color: transparent;
   background-image:
@@ -137,6 +140,8 @@ body.dark-mode .vhs-grain {
   background-size: 3px 3px, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
+  top: var(--cy);
+  transform: translateY(-50%);
 }
 html.dark .vhs-kanji,
 body.dark-mode .vhs-kanji {
@@ -145,12 +150,10 @@ body.dark-mode .vhs-kanji {
     linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
 }
 .vhs-kanji-l {
-  left: 2.2vw;
-  top: 12vh;
+  left: 2.0vw;
 }
 .vhs-kanji-r {
-  right: 2.2vw;
-  top: 12vh;
+  right: 2.0vw;
 }
 
 /* Top Editorial Strip */
@@ -1007,7 +1010,8 @@ body.dark-mode .vhs-tl-post-dot {
   .vhs-brand-line { width: 20px; }
   .vhs-top-count { display: none; }
   .vhs-kanji {
-    font-size: 20vw;
+    font-size: min(calc(var(--H) * 0.66), 34vw);
+    letter-spacing: 0.08em;
     opacity: 0.78;
   }
   .vhs-title-mask {

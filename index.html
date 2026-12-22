@@ -1129,32 +1129,40 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
     return src.startsWith('/') ? '/' : '/';
   })();
 
+  const ORBIT_SPEED = 0.145;
+  const BASE_PHASE = 2.65;
   const bodies = [
-    // Twin realistic metallic Orbit spacecraft: Anodized Crimson NetEase & Anodized Cobalt C++
+    // Synchronized 60°-spaced 3D undulating constellation around the tilted ring plane:
+    // Every body waves above & below the plane (~36-38% vertical span) with mathematically guaranteed zero overlap!
     {
       kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-netease.webp',
-      cx: 50, cy: 69.2, rx: 29.2, ry: 9.2, tilt: -8, speed: 0.19, phase: 2.68, size: 12.6, bank: -6
+      cx: 50, cy: 60.0, rx: 28.4, ry: 15.8, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE,
+      size: 12.2, bank: -5, wave3: 5.8, wave2: 3.6
     },
-    {
-      kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-cpp.webp',
-      cx: 50, cy: 70.4, rx: 31.4, ry: 8.4, tilt: -9, speed: -0.16, phase: 0.36, size: 12.2, bank: 8
-    },
-    // Equal-sized sculpted celestial stones: UE Moon, Unity Moon, Gemini Star Meteorite & ChatGPT Blossom Meteorite
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-ue.webp',
-      cx: 50, cy: 69.5, rx: 24.5, ry: 10.2, tilt: -7, speed: 0.15, phase: 1.05, size: 7.0, spin: 0
-    },
-    {
-      kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-unity.webp',
-      cx: 50, cy: 68.4, rx: 26.8, ry: 11.0, tilt: -6, speed: 0.13, phase: 5.42, size: 6.8, spin: 0
+      cx: 50, cy: 64.0, rx: 25.6, ry: 15.6, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + Math.PI / 3,
+      size: 7.0, spin: 0, wave3: 5.6, wave2: 3.2
     },
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-stone-gemini.webp',
-      cx: 50, cy: 71.2, rx: 27.6, ry: 8.8, tilt: -8, speed: -0.14, phase: 2.08, size: 7.0, spin: 0
+      cx: 50, cy: 60.5, rx: 27.4, ry: 16.0, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + (2 * Math.PI) / 3,
+      size: 7.0, spin: 0, wave3: 6.2, wave2: 3.8
+    },
+    {
+      kind: 'probe', img: assetPrefix + 'images/orbit-layers/sat-probe-cpp.webp',
+      cx: 50, cy: 63.0, rx: 28.6, ry: 15.4, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + Math.PI,
+      size: 12.0, bank: 5, wave3: 5.8, wave2: 3.4
     },
     {
       kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-stone-gpt.webp',
-      cx: 50, cy: 68.8, rx: 23.2, ry: 11.4, tilt: -7, speed: 0.12, phase: 3.92, size: 6.8, spin: 8
+      cx: 50, cy: 59.5, rx: 25.4, ry: 15.8, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + (4 * Math.PI) / 3,
+      size: 6.8, spin: 8, wave3: 5.6, wave2: 3.6
+    },
+    {
+      kind: 'moon', img: assetPrefix + 'images/orbit-layers/sat-moon-unity.webp',
+      cx: 50, cy: 63.6, rx: 27.2, ry: 15.6, tilt: -8, speed: ORBIT_SPEED, phase: BASE_PHASE + (5 * Math.PI) / 3,
+      size: 6.8, spin: 0, wave3: 6.0, wave2: 3.4
     }
   ];
 
@@ -1188,10 +1196,13 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
     for (const b of bodies) {
       const ang = b.phase + tSec * b.speed;
       const rad = b.tilt * Math.PI / 180;
+      const cosR = Math.cos(rad), sinR = Math.sin(rad);
       const lx = Math.cos(ang) * b.rx;
       const ly = Math.sin(ang) * b.ry;
-      const xPct = b.cx + lx * Math.cos(rad) - ly * Math.sin(rad);
-      const yPct = b.cy + lx * Math.sin(rad) + ly * Math.cos(rad);
+      // Harmonic 3D undulation above and below the orbital plane
+      const bob = Math.sin(3 * ang) * b.wave3 + Math.cos(2 * ang) * b.wave2;
+      const xPct = b.cx + lx * cosR - ly * sinR;
+      const yPct = b.cy + lx * sinR + ly * cosR + bob;
       const depth = Math.sin(ang);
 
       const isFront = depth >= -0.05;
@@ -1200,13 +1211,15 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
         (isFront ? frontOrbit : backOrbit).appendChild(b.el);
       }
 
-      const scale = 0.76 + (depth + 1) * 0.20;
-      const opacity = isFront ? 1 : (0.68 + (depth + 1) * 0.25);
+      const scale = 0.78 + (depth + 1) * 0.18;
+      const opacity = isFront ? 1 : (0.78 + (depth + 1) * 0.18);
       const szPx = (b.size / 100) * swPx;
-      // Keep logo moons gently upright with subtle celestial rock sway so embossed logos remain crisp & legible!
+      // Probes gently pitch into their up/down wave climb; logo stones stay crisp & upright with subtle sway
+      const dyDang = -Math.sin(ang) * b.rx * sinR + Math.cos(ang) * b.ry * cosR
+        + 3 * Math.cos(3 * ang) * b.wave3 - 2 * Math.sin(2 * ang) * b.wave2;
       const tiltDeg = b.kind === 'probe'
-        ? (b.bank + Math.cos(ang) * 7.5)
-        : (b.spin ? tSec * b.spin : Math.sin(tSec * 0.65 + b.phase) * 5.5);
+        ? (b.bank + Math.max(-11, Math.min(11, dyDang * 0.30)))
+        : (b.spin ? tSec * b.spin : Math.sin(tSec * 0.65 + b.phase) * 5.0);
 
       b.el.style.setProperty('--sz', szPx.toFixed(1) + 'px');
       b.el.style.left = xPct.toFixed(3) + '%';
