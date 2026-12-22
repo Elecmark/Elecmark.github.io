@@ -1755,16 +1755,38 @@
       const planeGroup = new THREE.Group();
       planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
 
-      // Sleek flowing liquid-metal orbital ring in the XZ plane of planeGroup
-      const ringMesh = new THREE.Mesh(
-        new THREE.TorusGeometry(cfg.radius, 0.015, 18, 128),
-        makeLiquidMetalMat(cfg.ringColor, cfg.emissive, 0.45, 0.85)
-      );
-      ringMesh.rotation.x = Math.PI / 2;
-      planeGroup.add(ringMesh);
-
-      // Orbiting arm & liquid-chrome framed school emblem medallion
+      // Orbiting arm & liquid-chrome framed school emblem medallion with fading comet trail
       const armGroup = new THREE.Group();
+      const trailSteps = 26;
+      const trailPos = new Float32Array(trailSteps * 3);
+      const trailCol = new Float32Array(trailSteps * 3);
+      const tint = new THREE.Color(cfg.ringColor);
+      const dir = Math.sign(cfg.speed) || 1;
+      for (let j = 0; j < trailSteps; j++) {
+        const dAng = -dir * j * 0.056;
+        trailPos[j * 3] = cfg.radius * Math.cos(dAng);
+        trailPos[j * 3 + 1] = 0;
+        trailPos[j * 3 + 2] = -cfg.radius * Math.sin(dAng);
+        const k = (1 - j / (trailSteps - 1)) ** 2;
+        trailCol[j * 3] = tint.r * k;
+        trailCol[j * 3 + 1] = tint.g * k;
+        trailCol[j * 3 + 2] = tint.b * k;
+      }
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
+      trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
+      const trailLine = new THREE.Line(
+        trailGeo,
+        new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.88,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        })
+      );
+      armGroup.add(trailLine);
+
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
 
