@@ -265,8 +265,8 @@
       id: "netease",
       name: "工作经历",
       en: "WORK EXPERIENCE",
-      sub: "网易游戏 · 技术策划",
-      badge: "网易游戏",
+      sub: "网易互娱 · 技术策划",
+      badge: "网易互娱",
       color: "#e62429",
       iconImg: "/about/assets/netease-logo-white.png",
       icon: "fa-solid fa-briefcase",
@@ -2990,11 +2990,11 @@
       state.targetCam.shiftX = 0;
       // Portrait / narrow mobile: drawer sits at the bottom (~58% height, leaving >=210px top strip).
       // Frame the focused 3D model squarely in the open showcase window ABOVE the bottom drawer!
-      const drawerH = Math.min(state.height * 0.56, Math.max(240, state.height - 240));
+      const drawerH = Math.min(state.height * 0.56, Math.max(240, state.height - 210));
       const drawerTop = Math.max(180, state.height - drawerH - 10);
-      const hudBottom = state.width <= 720 ? 104 : 114;
+      const hudBottom = state.width <= 768 ? 58 : 72;
       const stripH = Math.max(120, drawerTop - hudBottom);
-      const stripCenterY = hudBottom + stripH * 0.5;
+      const stripCenterY = hudBottom + stripH * 0.44;
       const targetNdcY = 1 - (2 * stripCenterY) / Math.max(1, state.height);
 
       const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
@@ -3092,22 +3092,27 @@
   }
 
   function updateHudChrome() {
+    root.classList.toggle("in-projects", state.mode === "projects");
     if (state.mode === "projects") {
       btnBackMain.classList.remove("is-hidden");
       subBannerEl.classList.toggle("is-visible", !state.selectedId);
       const curProj = PROJECT_ITEMS.find((p) => p.id === state.selectedId);
-      breadcrumbEl.textContent = curProj
-        ? `主星系 › 项目星系 › ${curProj.fullName}`
-        : "主星系 › 项目星系（6 项立体作品）";
+      if (breadcrumbEl) {
+        breadcrumbEl.textContent = curProj
+          ? `主星系 › 项目星系 › ${curProj.fullName}`
+          : "主星系 › 项目星系（6 项立体作品）";
+      }
       hintEl.innerHTML =
         '<i class="fa-solid fa-cubes"></i> 拖拽旋转项目星系 · 点击任意项目造物查看详情 · 按 ESC 返回';
     } else {
       btnBackMain.classList.add("is-hidden");
       subBannerEl.classList.remove("is-visible");
       const curMain = MAIN_ITEMS.find((m) => m.id === state.selectedId);
-      breadcrumbEl.textContent = curMain
-        ? `主星系 › ${curMain.name}`
-        : "主星系 · 网易游戏 技术策划";
+      if (breadcrumbEl) {
+        breadcrumbEl.textContent = curMain
+          ? `主星系 › ${curMain.name}`
+          : "主星系 · 网易互娱 技术策划";
+      }
       hintEl.innerHTML =
         '<i class="fa-solid fa-hand-pointer"></i> 拖拽 360° 旋转 · 滚轮缩放 · 点击 3D 模块展开详情';
     }
@@ -3124,7 +3129,7 @@
         <div class="r-section-label"><i class="fa-solid fa-user-astronaut"></i> 个人名片 · Profile</div>
         <div class="r-grid-2">
           <div class="r-kv"><div class="r-kv-label">姓名 / ID</div><div class="r-kv-val">普典衡 · Elecmark</div></div>
-          <div class="r-kv"><div class="r-kv-label">当前职业</div><div class="r-kv-val">网易游戏 · 技术策划</div></div>
+          <div class="r-kv"><div class="r-kv-label">当前职业</div><div class="r-kv-val">网易互娱 · 技术策划</div></div>
           <div class="r-kv"><div class="r-kv-label">出生 / 籍贯</div><div class="r-kv-val">2003.01 · 广东深圳</div></div>
           <div class="r-kv"><div class="r-kv-label">MBTI</div><div class="r-kv-val">INFP（偏E的I，偏T的F）</div></div>
           <div class="r-kv"><div class="r-kv-label">最高学历</div><div class="r-kv-val">硕士 · 香港理工大学</div></div>
@@ -3218,9 +3223,9 @@
   function renderNetEaseContent() {
     return `
       <div class="netease-hero">
-        <img class="netease-hero-logo" src="/about/assets/netease-logo-white.png" alt="网易游戏 Logo">
+        <img class="netease-hero-logo" src="/about/assets/netease-logo-white.png" alt="网易互娱 Logo">
         <div>
-          <div class="netease-company">网易游戏 · 网易互娱（广州）</div>
+          <div class="netease-company">网易互娱（广州）</div>
           <div class="netease-role">技术策划 · Technical Designer</div>
           <div style="font-size:12px;color:var(--realm-text-muted);margin-top:4px;">
             <i class="fa-regular fa-calendar"></i> 2026.06 - 至今
@@ -3550,7 +3555,7 @@
         ${renderBasicContent()}
       </div>
       <div class="digest-card">
-        <div class="digest-heading"><i class="fa-solid fa-briefcase" style="color:#ef4444;"></i> 工作经历 · 网易游戏</div>
+        <div class="digest-heading"><i class="fa-solid fa-briefcase" style="color:#ef4444;"></i> 工作经历 · 网易互娱</div>
         ${renderNetEaseContent()}
       </div>
       <div class="digest-card is-wide">

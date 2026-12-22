@@ -90,7 +90,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://elecmark.github.io/images/pdh-logo.webp">
 <meta property="article:published_time" content="2023-09-25T12:14:35.000Z">
-<meta property="article:modified_time" content="2026-12-22T09:47:16.707Z">
+<meta property="article:modified_time" content="2026-12-22T11:09:02.047Z">
 <meta property="article:author" content="Elecmark">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://elecmark.github.io/images/pdh-logo.webp">
@@ -467,33 +467,20 @@
     <div class="realm-vignette"></div>
     <div class="realm-pins-layer" id="realm-pins-layer"></div>
 
-    <!-- Top Floating HUD -->
+    <!-- Top Floating HUD (aligned on the same row as the Dynamic Island navbar) -->
     <div class="realm-hud-top">
-      <div class="realm-identity-pill">
-        <img  class="realm-avatar" 
-                     lazyload
-                     src="/images/loading.svg"
-                     data-src="/images/em-logo.png"
-                      alt="Elecmark Avatar"
-                >
-        <div class="realm-id-text">
-          <div class="realm-id-name">
-            <span>普典衡 · Elecmark</span>
-            <span class="realm-status-dot" title="网易游戏 · 技术策划"></span>
-          </div>
-          <div class="realm-id-role" id="realm-breadcrumb">主星系 · 网易游戏 技术策划</div>
-        </div>
-      </div>
-
-      <div class="realm-hud-actions">
-        <button type="button" class="realm-btn realm-btn-primary is-hidden" id="btn-back-main">
+      <div class="realm-hud-side realm-hud-left">
+        <button type="button" class="realm-btn realm-btn-primary is-hidden" id="btn-back-main" title="返回主星系">
           <i class="fa-solid fa-arrow-left"></i>
-          <span>返回主星系</span>
+          <span class="btn-label-hide-sm">返回主星系</span>
         </button>
         <button type="button" class="realm-btn" id="btn-reset-cam" title="重置3D视角">
           <i class="fa-solid fa-compass"></i>
           <span class="btn-label-hide-sm">重置视角</span>
         </button>
+      </div>
+
+      <div class="realm-hud-side realm-hud-right">
         <button type="button" class="realm-btn" id="btn-toggle-digest" title="下滑查看简历全文速览">
           <i class="fa-solid fa-layer-group"></i>
           <span class="btn-label-hide-sm" id="digest-btn-text">全文速览</span>

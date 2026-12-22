@@ -263,10 +263,10 @@ body.dark-mode #about-3d-realm {
   border: 1px solid color-mix(in srgb, var(--pin-color, #80b5ff) 42%, transparent);
 }
 
-/* Top Floating HUD */
+/* Top Floating HUD — aligned on the exact same row as the centered Dynamic Island navbar */
 .realm-hud-top {
   position: absolute;
-  top: 14px;
+  top: 17px;
   left: clamp(12px, 2vw, 24px);
   right: clamp(12px, 2vw, 24px);
   z-index: 12;
@@ -275,7 +275,16 @@ body.dark-mode #about-3d-realm {
   justify-content: space-between;
   gap: 10px;
   pointer-events: none;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.realm-hud-side {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .realm-identity-pill {
@@ -1238,18 +1247,22 @@ body.dark-mode .game-item-cat {
 }
 
 /* Responsive & Multi-Zoom Adaptations */
-@media (max-width: 1220px) {
-  .realm-hud-top {
-    top: 66px;
-  }
-  .realm-sub-banner {
-    top: 112px;
-  }
-}
-
 @media (max-width: 1120px) {
   .realm-stage {
     height: 100dvh;
+  }
+
+  .realm-btn span.btn-label-hide-sm {
+    display: none;
+  }
+
+  .realm-btn {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
   }
 }
 
@@ -1264,7 +1277,7 @@ body.dark-mode .game-item-cat {
     width: auto;
     max-width: none;
     height: 56%;
-    max-height: calc(100% - 240px);
+    max-height: calc(100% - 210px);
     min-height: 240px;
     transform: translateY(calc(100% + 24px));
   }
@@ -1281,7 +1294,7 @@ body.dark-mode .game-item-cat {
 /* Compact landscape (e.g. foldable / phone landscape 561px–900px): keep drawer on the RIGHT */
 @media (min-width: 561px) and (max-width: 900px) and (orientation: landscape) {
   .realm-drawer {
-    top: 108px;
+    top: 72px;
     bottom: 62px;
     right: 14px;
     width: 55%;
@@ -1297,56 +1310,42 @@ body.dark-mode .game-item-cat {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .realm-stage {
     height: 100dvh;
   }
 
   .realm-hud-top {
-    top: 58px;
+    top: 9px;
     left: 10px;
     right: 10px;
     flex-wrap: nowrap;
     gap: 6px;
   }
 
-  .realm-identity-pill {
-    padding: 4px 10px 4px 5px;
-    gap: 7px;
-    min-width: 0;
-    flex-shrink: 1;
+  .realm-sub-banner {
+    top: 60px;
   }
 
-  .realm-avatar {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-  }
-
-  .realm-id-name {
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
-  .realm-hud-actions {
-    gap: 6px;
-    flex-wrap: nowrap;
-    flex-shrink: 0;
-  }
-
-  .realm-btn {
-    padding: 6px 10px;
-    min-width: 34px;
-    min-height: 34px;
-    justify-content: center;
-  }
-
-  .realm-id-role,
-  .realm-hint {
+  /* On narrow mobile screens, keep strictly 1 button on top-left so it never overlaps the centered Dynamic Island */
+  #about-3d-realm.in-projects #btn-reset-cam {
     display: none;
   }
 
-  .realm-btn span.btn-label-hide-sm {
+  .realm-hud-side {
+    gap: 6px;
+  }
+
+  .realm-btn {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  .realm-hint {
     display: none;
   }
 
@@ -1363,7 +1362,7 @@ body.dark-mode .game-item-cat {
 /* Compact viewport height (e.g. 150%-175% browser zoom on laptops!) */
 @media (max-height: 620px) and (orientation: landscape) and (min-width: 561px) {
   .realm-drawer {
-    top: 102px;
+    top: 66px;
     bottom: 58px;
   }
 }
