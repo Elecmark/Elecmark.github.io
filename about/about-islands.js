@@ -310,7 +310,7 @@
       color: "#f59e0b",
       icon: "fa-solid fa-gamepad",
       pos: [5.1, -0.75, 2.75],
-      pinY: -1.95,
+      pinY: -2.18,
       pinBelow: true,
       hitRadius: 2.15,
     },
@@ -594,6 +594,112 @@
       pts.push(new THREE.Vector3(radius * Math.cos(dAng), 0, -radius * Math.sin(dAng)));
     }
     return createCometRibbon(steps, headHex, tailHex, width, opacity, pts);
+  }
+
+  function easeOutBack(x) {
+    const t = Math.max(0, Math.min(1, x));
+    const c1 = 1.42;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  function smoothstep01(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  }
+
+  function getRevealTarget(id) {
+    if (state.selectedId === id) return 1.0;
+    if (!state.selectedId && state.hoveredId === id) return 0.30;
+    return 0.0;
+  }
+
+  // Smoothly filleted 3D polyline curve (great for crisp 90°/45° PCB traces without tube miter artifacts)
+  function createFilletedPath(points, cornerRadius = 0.14) {
+    const path = new THREE.CurvePath();
+    if (points.length < 2) return path;
+    let prev = points[0].clone();
+    for (let i = 1; i < points.length - 1; i++) {
+      const curr = points[i];
+      const next = points[i + 1];
+      const vIn = new THREE.Vector3().subVectors(prev, curr);
+      const vOut = new THREE.Vector3().subVectors(next, curr);
+      const lenIn = vIn.length();
+      const lenOut = vOut.length();
+      const r = Math.min(cornerRadius, lenIn * 0.42, lenOut * 0.42);
+      const pBefore = curr.clone().addScaledVector(vIn.normalize(), r);
+      const pAfter = curr.clone().addScaledVector(vOut.normalize(), r);
+      if (prev.distanceToSquared(pBefore) > 1e-6) {
+        path.add(new THREE.LineCurve3(prev, pBefore));
+      }
+      path.add(new THREE.QuadraticBezierCurve3(pBefore, curr.clone(), pAfter));
+      prev = pAfter;
+    }
+    const last = points[points.length - 1];
+    if (prev.distanceToSquared(last) > 1e-6) {
+      path.add(new THREE.LineCurve3(prev, last.clone()));
+    }
+    return path;
+  }
+
+  // Animated 3D luminous conduit / circuit beam that shoots outward along uReveal with flowing energy pulses
+  function createFlowBeam(curve, segments, radius, colorAHex, colorBHex, opacity = 0.85, pulseSpeed = 4.2) {
+    const geo = new THREE.TubeGeometry(curve, segments, radius, 6, false);
+    const uniforms = {
+      uTime: { value: 0 },
+      uReveal: { value: 0 },
+      uColorA: { value: new THREE.Color(colorAHex) },
+      uColorB: { value: new THREE.Color(colorBHex ?? colorAHex) },
+      uOpacity: { value: opacity },
+      uPulseSpeed: { value: pulseSpeed },
+      uPhase: { value: Math.random() * Math.PI * 2 },
+    };
+    shaderUniforms.push(uniforms);
+    const mat = registerTrailMat(
+      new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uReveal;
+          uniform vec3 uColorA;
+          uniform vec3 uColorB;
+          uniform float uOpacity;
+          uniform float uPulseSpeed;
+          uniform float uPhase;
+          varying vec2 vUv;
+          void main() {
+            float u = vUv.x;
+            float rev = clamp(uReveal, 0.0, 1.0);
+            float mask = 1.0 - smoothstep(max(0.0, rev - 0.04), rev + 0.005, u);
+            float tip = smoothstep(max(0.0, rev - 0.16), rev, u) * mask * (1.0 - smoothstep(0.92, 1.0, rev));
+            float p1 = pow(0.5 + 0.5 * sin(u * 15.0 - uTime * uPulseSpeed + uPhase), 7.0);
+            float p2 = pow(0.5 + 0.5 * sin(u * 8.0 - uTime * (uPulseSpeed * 0.6) + uPhase * 1.9), 4.0);
+            float lum = 0.34 + 0.42 * p2 + 0.85 * p1 + 0.95 * tip;
+            vec3 baseCol = mix(uColorA, uColorB, u);
+            vec3 col = baseCol * lum + vec3(1.0) * (p1 * 0.52 + tip * 0.65);
+            float endFade = smoothstep(0.0, 0.04, u) * smoothstep(0.0, 0.07, rev);
+            float alpha = clamp(lum * 0.78, 0.0, 1.0) * endFade * uOpacity * mask;
+            if (alpha < 0.004) discard;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      opacity
+    );
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.userData.uniforms = uniforms;
+    return mesh;
   }
 
   function createGlowSprite(hexColor, scale, opacity) {
@@ -1864,64 +1970,58 @@
 
     group.add(createGlowSprite("#3b82f6", 5.8, 0.52));
 
-    // 4 School Emblem Satellites — each on its own distinct tilted 3D orbit ring!
+    // 4 School Emblem Medallions — Mode 1: Chronological Rising Honor Arch (non-rotating)
+    // Overview: neat 4-badge miniature row cleanly beneath PDH; Focus: staggered spring-out rising growth arc + luminous timeline ribbon!
     const texLoader = new THREE.TextureLoader();
-    const schoolOrbits = [
+    const schoolMilestones = [
       {
         img: "/about/assets/school-szsy.jpg",
-        radius: 1.88,
-        tilt: [0.36, 0.15, 0.32],
-        ringColor: 0x60a5fa,
+        restPos: [-0.84, -1.36, 0.04],
+        focusPos: [-1.64, -0.54, -0.14],
         emissive: 0x1d4ed8,
-        speed: 0.54,
-        phase: 0.4,
+        phase: 0.2,
       },
       {
         img: "/about/assets/school-hongling.jpg",
-        radius: 2.1,
-        tilt: [-0.42, 0.35, -0.44],
-        ringColor: 0xf87171,
+        restPos: [-0.28, -1.42, 0.08],
+        focusPos: [-1.26, 0.56, 0.04],
         emissive: 0x991b1b,
-        speed: -0.46,
-        phase: 2.0,
+        phase: 1.4,
       },
       {
         img: "/about/assets/school-ouc.jpg",
-        radius: 2.32,
-        tilt: [0.54, -0.3, -0.26],
-        ringColor: 0x38bdf8,
+        restPos: [0.28, -1.42, 0.08],
+        focusPos: [-0.14, 1.42, 0.16],
         emissive: 0x0369a1,
-        speed: 0.39,
-        phase: 3.7,
+        phase: 2.6,
       },
       {
         img: "/about/assets/school-polyu.jpg",
-        radius: 2.54,
-        tilt: [-0.32, -0.4, 0.52],
-        ringColor: 0xfb7185,
+        restPos: [0.84, -1.36, 0.04],
+        focusPos: [1.18, 1.48, 0.26],
         emissive: 0x9f1239,
-        speed: -0.34,
-        phase: 5.2,
+        phase: 3.8,
       },
     ];
 
-    const orbitAnimItems = [];
-    schoolOrbits.forEach((cfg) => {
-      // Tilted orbital plane group
-      const planeGroup = new THREE.Group();
-      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+    const archGroup = new THREE.Group();
+    group.add(archGroup);
 
-      // Orbiting arm & liquid-chrome framed school emblem medallion with luminous flowing comet tail
-      const armGroup = new THREE.Group();
-      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.ringColor, cfg.emissive, 1.55, 0.088, 0.92));
+    // Sweeping golden-sapphire luminous growth arc linking all 4 schools chronologically
+    const timelineCurve = new THREE.CatmullRomCurve3(
+      schoolMilestones.map((s) => new THREE.Vector3(s.focusPos[0], s.focusPos[1], s.focusPos[2] - 0.08))
+    );
+    const timelineRibbon = createFlowBeam(timelineCurve, 64, 0.024, 0x60a5fa, 0xfbbf24, 0.88, 3.6);
+    archGroup.add(timelineRibbon);
 
+    const schoolItems = schoolMilestones.map((cfg, idx) => {
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
 
       const medalGroup = new THREE.Group();
       const bezel = new THREE.Mesh(
         new THREE.TorusGeometry(0.31, 0.036, 20, 48),
-        makeLiquidMetalMat(0xf8fafc, cfg.emissive, 0.25, 0.75)
+        makeLiquidMetalMat(0xf8fafc, cfg.emissive, 0.28, 0.78)
       );
       const disc = new THREE.Mesh(
         new THREE.CircleGeometry(0.295, 40),
@@ -1934,20 +2034,43 @@
         })
       );
       medalGroup.add(bezel, disc);
-      medalGroup.position.set(cfg.radius, 0, 0);
-
-      armGroup.add(medalGroup);
-      planeGroup.add(armGroup);
-      group.add(planeGroup);
-      orbitAnimItems.push({ armGroup, medalGroup, speed: cfg.speed, phase: cfg.phase });
+      medalGroup.position.set(cfg.restPos[0], cfg.restPos[1], cfg.restPos[2]);
+      archGroup.add(medalGroup);
+      return {
+        medalGroup,
+        rest: new THREE.Vector3(...cfg.restPos),
+        focus: new THREE.Vector3(...cfg.focusPos),
+        phase: cfg.phase,
+        idx,
+      };
     });
 
-    animators.push((t) => {
-      logoPivot.rotation.y = Math.sin(t * 0.55) * 0.36;
-      logoPivot.rotation.x = -0.06 + Math.cos(t * 0.42) * 0.10;
-      logoPivot.rotation.z = Math.sin(t * 0.36) * 0.04;
-      for (const item of orbitAnimItems) {
-        item.armGroup.rotation.y = item.phase + t * item.speed;
+    let basicReveal = 0;
+    animators.push((t, _, rawDt) => {
+      const targetRev = getRevealTarget("basic");
+      const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > basicReveal ? 6.5 : 8.0) * (rawDt || 0.016));
+      basicReveal += (targetRev - basicReveal) * k;
+
+      const swayAmp = 1 - basicReveal * 0.45;
+      logoPivot.rotation.y = Math.sin(t * 0.55) * 0.34 * swayAmp;
+      logoPivot.rotation.x = -0.06 + Math.cos(t * 0.42) * 0.09 * swayAmp;
+      logoPivot.rotation.z = Math.sin(t * 0.36) * 0.035 * swayAmp;
+
+      const ribbonRev = smoothstep01((basicReveal - 0.12) / 0.88);
+      timelineRibbon.userData.uniforms.uReveal.value = ribbonRev;
+      timelineRibbon.visible = ribbonRev > 0.01;
+
+      for (let i = 0; i < schoolItems.length; i++) {
+        const item = schoolItems[i];
+        const stagger = i * 0.075;
+        const localP = THREE.MathUtils.clamp((basicReveal - stagger) / (1 - stagger), 0, 1);
+        const eased = basicReveal > 0.45 ? easeOutBack(localP) : smoothstep01(localP);
+        const bob = Math.sin(t * 1.55 + item.phase) * (0.025 + 0.045 * localP);
+
+        item.medalGroup.position.lerpVectors(item.rest, item.focus, eased);
+        item.medalGroup.position.y += bob;
+        const sc = 0.38 + (1.02 - 0.38) * Math.max(0, eased);
+        item.medalGroup.scale.setScalar(sc);
         item.medalGroup.lookAt(camera.position);
       }
     });
@@ -2061,77 +2184,75 @@
     uvAttr.needsUpdate = true;
 
     const texLoader = new THREE.TextureLoader();
-    const gameOrbits = [
+    // 5 NetEase Game App Tiles — Mode 2: Flame-Wing Fanned Card Showcase (non-rotating)
+    // Overview: cleanly tucked inside flame (pure crisp crimson logo); Hover: peeks wing contour; Focus: fans open like AAA poster cards!
+    const gameCards = [
       {
         img: "/about/assets/game-marvel-rivals.webp",
-        radius: 2.02,
-        tilt: [0.34, 0.18, 0.28],
+        restPos: [-0.42, 0.26, -0.35],
+        focusPos: [-1.42, 1.18, -0.22],
         headColor: 0xfacc15,
-        tailColor: 0x3b5bdb,
+        tailColor: 0xef4444,
         bezelEmissive: 0x854d0e,
-        speed: 0.48,
-        phase: 0.25,
-        cardRoll: -0.14,
+        cardRoll: 0.20,
+        cardYaw: 0.16,
+        phase: 0.2,
       },
       {
         img: "/about/assets/game-onmyoji.webp",
-        radius: 2.22,
-        tilt: [-0.4, 0.32, -0.36],
+        restPos: [-0.12, 0.38, -0.35],
+        focusPos: [-0.40, 1.58, -0.06],
         headColor: 0xff6b95,
         tailColor: 0xdc2626,
         bezelEmissive: 0x9f1239,
-        speed: -0.43,
-        phase: 1.55,
-        cardRoll: 0.12,
+        cardRoll: 0.08,
+        cardYaw: 0.06,
+        phase: 1.35,
       },
       {
         img: "/about/assets/game-sea-of-remnants.webp",
-        radius: 2.42,
-        tilt: [0.46, -0.28, -0.22],
+        restPos: [0.24, 0.38, -0.35],
+        focusPos: [0.76, 1.48, 0.10],
         headColor: 0xf43f8e,
         tailColor: 0x9333ea,
         bezelEmissive: 0x701a75,
-        speed: 0.39,
-        phase: 2.85,
-        cardRoll: -0.1,
+        cardRoll: -0.08,
+        cardYaw: -0.08,
+        phase: 2.5,
       },
       {
         img: "/about/assets/game-eggy-party.webp",
-        radius: 2.14,
-        tilt: [-0.28, -0.38, 0.44],
+        restPos: [0.46, 0.14, -0.35],
+        focusPos: [1.62, 0.62, 0.20],
         headColor: 0xfde047,
-        tailColor: 0x38bdf8,
+        tailColor: 0xf97316,
         bezelEmissive: 0x0369a1,
-        speed: -0.46,
-        phase: 4.1,
-        cardRoll: 0.15,
+        cardRoll: -0.17,
+        cardYaw: -0.16,
+        phase: 3.65,
       },
       {
         img: "/about/assets/game-where-winds-meet.webp",
-        radius: 2.52,
-        tilt: [0.22, 0.44, -0.48],
+        restPos: [0.38, -0.22, -0.35],
+        focusPos: [1.44, -0.68, 0.08],
         headColor: 0xeab354,
-        tailColor: 0x92581d,
+        tailColor: 0xdc2626,
         bezelEmissive: 0x78350f,
-        speed: 0.35,
-        phase: 5.35,
-        cardRoll: -0.12,
+        cardRoll: -0.22,
+        cardYaw: -0.18,
+        phase: 4.8,
       },
     ];
 
-    const gameOrbitItems = [];
-    gameOrbits.forEach((cfg) => {
-      const planeGroup = new THREE.Group();
-      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+    const fanGroup = new THREE.Group();
+    group.add(fanGroup);
 
-      const armGroup = new THREE.Group();
-      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.headColor, cfg.tailColor, 1.62, 0.095, 0.94));
-
+    const gameFanItems = gameCards.map((cfg, idx) => {
       const tex = texLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
       const tileGroup = new THREE.Group();
       const tileTilt = new THREE.Group();
-      const bezelMat = makeLiquidMetalMat(0xfdf2eb, cfg.bezelEmissive, 0.22, 0.72);
+      const bezelMat = makeLiquidMetalMat(0xfdf2eb, cfg.bezelEmissive, 0.24, 0.74);
       const faceMat = new THREE.MeshPhysicalMaterial({
         map: tex,
         roughness: 0.14,
@@ -2147,23 +2268,76 @@
       backFace.position.z = -0.054;
       tileTilt.add(frameMesh, frontFace, backFace);
       tileGroup.add(tileTilt);
-      tileGroup.position.set(cfg.radius, 0, 0);
+      tileGroup.position.set(cfg.restPos[0], cfg.restPos[1], cfg.restPos[2]);
+      fanGroup.add(tileGroup);
 
-      armGroup.add(tileGroup);
-      planeGroup.add(armGroup);
-      group.add(planeGroup);
-      gameOrbitItems.push({ armGroup, tileGroup, tileTilt, speed: cfg.speed, phase: cfg.phase, cardRoll: cfg.cardRoll });
+      // Luminous crimson-gold wing arc connecting flame center to fanned card
+      const startPt = new THREE.Vector3(cfg.focusPos[0] * 0.26, cfg.focusPos[1] * 0.24, -0.18);
+      const midPt = new THREE.Vector3(
+        cfg.focusPos[0] * 0.64,
+        cfg.focusPos[1] * 0.68 + 0.16,
+        (startPt.z + cfg.focusPos[2]) * 0.5 - 0.14
+      );
+      const endPt = new THREE.Vector3(cfg.focusPos[0], cfg.focusPos[1], cfg.focusPos[2] - 0.08);
+      const wingBeam = createFlowBeam(
+        new THREE.QuadraticBezierCurve3(startPt, midPt, endPt),
+        28,
+        0.018,
+        cfg.tailColor,
+        cfg.headColor,
+        0.78,
+        4.0
+      );
+      fanGroup.add(wingBeam);
+
+      return {
+        tileGroup,
+        tileTilt,
+        wingBeam,
+        rest: new THREE.Vector3(...cfg.restPos),
+        focus: new THREE.Vector3(...cfg.focusPos),
+        cardRoll: cfg.cardRoll,
+        cardYaw: cfg.cardYaw,
+        phase: cfg.phase,
+        idx,
+      };
     });
 
     group.add(createGlowSprite("#ef4444", 6.6, 0.68));
 
-    animators.push((t) => {
-      logoPivot.rotation.y = Math.sin(t * 0.65) * 0.45;
-      logoPivot.rotation.x = Math.sin(t * 0.45) * 0.08;
-      for (const item of gameOrbitItems) {
-        item.armGroup.rotation.y = item.phase + t * item.speed;
-        item.tileGroup.lookAt(camera.position);
-        item.tileTilt.rotation.z = item.cardRoll + Math.sin(t * 1.4 + item.phase) * 0.07;
+    let neteaseReveal = 0;
+    animators.push((t, _, rawDt) => {
+      const targetRev = getRevealTarget("netease");
+      const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > neteaseReveal ? 6.5 : 8.2) * (rawDt || 0.016));
+      neteaseReveal += (targetRev - neteaseReveal) * k;
+
+      const swayAmp = 1 - neteaseReveal * 0.42;
+      logoPivot.rotation.y = Math.sin(t * 0.65) * 0.40 * swayAmp;
+      logoPivot.rotation.x = Math.sin(t * 0.45) * 0.07 * swayAmp;
+
+      for (let i = 0; i < gameFanItems.length; i++) {
+        const item = gameFanItems[i];
+        const stagger = i * 0.055;
+        const localP = THREE.MathUtils.clamp((neteaseReveal - stagger) / (1 - stagger), 0, 1);
+        const beamRev = smoothstep01((localP - 0.06) / 0.94);
+        item.wingBeam.userData.uniforms.uReveal.value = beamRev;
+        item.wingBeam.visible = beamRev > 0.01;
+
+        if (localP <= 0.02) {
+          item.tileGroup.visible = false;
+        } else {
+          item.tileGroup.visible = true;
+          const eased = neteaseReveal > 0.45 ? easeOutBack(localP) : smoothstep01(localP);
+          const breath = Math.sin(t * 1.45 + item.phase) * (0.025 + 0.04 * localP);
+
+          item.tileGroup.position.lerpVectors(item.rest, item.focus, eased);
+          item.tileGroup.position.y += breath;
+          const sc = Math.max(0.001, eased * 1.04);
+          item.tileGroup.scale.setScalar(sc);
+          item.tileGroup.lookAt(camera.position);
+          item.tileTilt.rotation.y = item.cardYaw * localP;
+          item.tileTilt.rotation.z = item.cardRoll * (0.35 + 0.65 * localP) + Math.sin(t * 1.3 + item.phase) * 0.035;
+        }
       }
     });
     return group;
@@ -2848,30 +3022,76 @@
     sUv.needsUpdate = true;
 
     const skillTexLoader = new THREE.TextureLoader();
-    const skillOrbits = [
-      { img: "/about/assets/skill-ue.webp",        radius: 1.72, tilt: [0.34, 0.16, 0.24],   head: 0xe2e8f0, tail: 0x38bdf8, bezel: 0x334155, speed: 0.50,  phase: 0.2,  roll: -0.10 },
-      { img: "/about/assets/skill-unity.webp",     radius: 1.90, tilt: [-0.36, 0.28, -0.34], head: 0xf8fafc, tail: 0x94a3b8, bezel: 0x475569, speed: -0.46, phase: 1.0,  roll: 0.12  },
-      { img: "/about/assets/skill-cpp.webp",       radius: 2.08, tilt: [0.46, -0.26, -0.18], head: 0x60a5fa, tail: 0x1d4ed8, bezel: 0x1e3a8a, speed: 0.42,  phase: 1.85, roll: -0.08 },
-      { img: "/about/assets/skill-python.webp",    radius: 1.82, tilt: [-0.26, -0.36, 0.42], head: 0xffd43b, tail: 0x3776ab, bezel: 0x1e40af, speed: -0.44, phase: 2.7,  roll: 0.11  },
-      { img: "/about/assets/skill-blender.webp",   radius: 2.18, tilt: [0.22, 0.44, -0.44],  head: 0xfb923c, tail: 0x2563eb, bezel: 0x9a3412, speed: 0.38,  phase: 3.55, roll: -0.12 },
-      { img: "/about/assets/skill-photoshop.webp", radius: 1.98, tilt: [-0.48, -0.16, -0.26],head: 0x31a8ff, tail: 0x0284c7, bezel: 0x075985, speed: -0.40, phase: 4.35, roll: 0.09  },
-      { img: "/about/assets/skill-gpt.webp",       radius: 2.12, tilt: [0.16, -0.46, 0.38],  head: 0x34d399, tail: 0x059669, bezel: 0x065f46, speed: 0.44,  phase: 5.15, roll: -0.11 },
-      { img: "/about/assets/skill-gemini.webp",    radius: 1.78, tilt: [-0.18, 0.48, 0.28],  head: 0x60a5fa, tail: 0xa855f7, bezel: 0x581c87, speed: -0.48, phase: 5.9,  roll: 0.10  },
+    // 8 Skill Peripheral Tiles — Mode 3: 4-Quadrant PCB Circuit Matrix (non-rotating)
+    // Overview: 100% pure metallic CPU (icons hidden inside chip); Hover: traces peek; Focus: 90°/45° PCB beams shoot out!
+    const skillCircuitNodes = [
+      // Top-Left & Mid-Left: Game Engines (UE5, Unity)
+      {
+        img: "/about/assets/skill-ue.webp",
+        head: 0x7dd3fc, tail: 0x0ea5e9, bezel: 0x334155, phase: 0.1,
+        trace: [[-0.36, 0.74, -0.02], [-0.36, 1.14, 0.02], [-0.56, 1.32, 0.08], [-1.36, 1.32, 0.12]],
+      },
+      {
+        img: "/about/assets/skill-unity.webp",
+        head: 0xf8fafc, tail: 0x38bdf8, bezel: 0x475569, phase: 0.9,
+        trace: [[-0.74, 0.34, -0.02], [-1.14, 0.34, 0.06], [-1.28, 0.44, 0.14], [-1.66, 0.44, 0.18]],
+      },
+      // Mid-Left & Bottom-Left: Systems & Languages (C++, Python)
+      {
+        img: "/about/assets/skill-cpp.webp",
+        head: 0x60a5fa, tail: 0x1d4ed8, bezel: 0x1e3a8a, phase: 1.7,
+        trace: [[-0.74, -0.34, -0.02], [-1.14, -0.34, 0.05], [-1.28, -0.46, 0.12], [-1.66, -0.46, 0.16]],
+      },
+      {
+        img: "/about/assets/skill-python.webp",
+        head: 0xffd43b, tail: 0x3776ab, bezel: 0x1e40af, phase: 2.5,
+        trace: [[-0.36, -0.74, -0.02], [-0.36, -1.14, 0.02], [-0.56, -1.32, 0.06], [-1.34, -1.32, 0.08]],
+      },
+      // Top-Right & Mid-Right: 3D & Digital Art (Blender, Photoshop)
+      {
+        img: "/about/assets/skill-blender.webp",
+        head: 0xfb923c, tail: 0x2563eb, bezel: 0x9a3412, phase: 3.3,
+        trace: [[0.36, 0.74, -0.02], [0.36, 1.14, 0.02], [0.56, 1.32, 0.08], [1.36, 1.32, 0.12]],
+      },
+      {
+        img: "/about/assets/skill-photoshop.webp",
+        head: 0x31a8ff, tail: 0x0284c7, bezel: 0x075985, phase: 4.1,
+        trace: [[0.74, 0.34, -0.02], [1.14, 0.34, 0.06], [1.28, 0.44, 0.14], [1.66, 0.44, 0.18]],
+      },
+      // Mid-Right & Bottom-Right: AI Workflow (GPT, Gemini)
+      {
+        img: "/about/assets/skill-gpt.webp",
+        head: 0x34d399, tail: 0x059669, bezel: 0x065f46, phase: 4.9,
+        trace: [[0.74, -0.34, -0.02], [1.14, -0.34, 0.05], [1.28, -0.46, 0.12], [1.66, -0.46, 0.16]],
+      },
+      {
+        img: "/about/assets/skill-gemini.webp",
+        head: 0x818cf8, tail: 0xa855f7, bezel: 0x581c87, phase: 5.7,
+        trace: [[0.36, -0.74, -0.02], [0.36, -1.14, 0.02], [0.56, -1.32, 0.06], [1.34, -1.32, 0.08]],
+      },
     ];
 
-    const skillOrbitItems = [];
-    skillOrbits.forEach((cfg) => {
-      const planeGroup = new THREE.Group();
-      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+    const pcbMatrixGroup = new THREE.Group();
+    group.add(pcbMatrixGroup);
 
-      const armGroup = new THREE.Group();
-      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.head, cfg.tail, 1.48, 0.082, 0.9));
+    const viaGeo = new THREE.SphereGeometry(0.042, 12, 10);
+    const skillMatrixItems = skillCircuitNodes.map((cfg, idx) => {
+      const pts = cfg.trace.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+      const curve = createFilletedPath(pts, 0.16);
+      const beam = createFlowBeam(curve, 36, 0.021, 0x10b981, cfg.head, 0.92, 5.2);
+      pcbMatrixGroup.add(beam);
+
+      // Tiny glowing gold-emerald solder via at the PCB pin exit
+      const viaMat = new THREE.MeshBasicMaterial({ color: cfg.head, transparent: true, opacity: 0.9 });
+      const via = new THREE.Mesh(viaGeo, viaMat);
+      via.position.copy(pts[0]);
+      pcbMatrixGroup.add(via);
 
       const tex = skillTexLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
       const tileGroup = new THREE.Group();
       const tileTilt = new THREE.Group();
-      const bezelMat = makeLiquidMetalMat(0xe2e8f0, cfg.bezel, 0.24, 0.78);
+      const bezelMat = makeLiquidMetalMat(0xe2e8f0, cfg.bezel, 0.26, 0.8);
       const faceMat = new THREE.MeshPhysicalMaterial({
         map: tex,
         roughness: 0.14,
@@ -2887,12 +3107,19 @@
       backFace.position.z = -0.048;
       tileTilt.add(frameMesh, frontFace, backFace);
       tileGroup.add(tileTilt);
-      tileGroup.position.set(cfg.radius, 0, 0);
+      tileGroup.visible = false;
+      pcbMatrixGroup.add(tileGroup);
 
-      armGroup.add(tileGroup);
-      planeGroup.add(armGroup);
-      group.add(planeGroup);
-      skillOrbitItems.push({ armGroup, tileGroup, tileTilt, speed: cfg.speed, phase: cfg.phase, roll: cfg.roll });
+      return {
+        beam,
+        via,
+        viaMat,
+        curve,
+        tileGroup,
+        tileTilt,
+        phase: cfg.phase,
+        idx,
+      };
     });
 
     group.add(createGlowSprite("#10b981", 5.0, 0.36));
@@ -2900,15 +3127,51 @@
     // Heroic front-facing 3/4 tilt so brushed metal IHS catches studio reflections smoothly
     cpuPivot.rotation.set(-0.22, 0.28, 0.06);
 
-    animators.push((t) => {
-      cpuPivot.rotation.y = 0.26 + Math.sin(t * 0.55) * 0.42;
-      cpuPivot.rotation.x = -0.20 + Math.cos(t * 0.42) * 0.18;
-      cpuPivot.rotation.z = Math.sin(t * 0.35) * 0.08;
-      siliconDie.material.emissiveIntensity = 0.62 + Math.sin(t * 2.2) * 0.18;
-      for (const item of skillOrbitItems) {
-        item.armGroup.rotation.y = item.phase + t * item.speed;
-        item.tileGroup.lookAt(camera.position);
-        item.tileTilt.rotation.z = item.roll + Math.sin(t * 1.4 + item.phase) * 0.06;
+    const _pcbSample = new THREE.Vector3();
+    let skillsReveal = 0;
+    animators.push((t, _, rawDt) => {
+      const targetRev = getRevealTarget("skills");
+      const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > skillsReveal ? 6.5 : 8.5) * (rawDt || 0.016));
+      skillsReveal += (targetRev - skillsReveal) * k;
+
+      // In overview: freer heroic float; in focus: calmer front alignment with the 4-quadrant PCB bus
+      const freeAmp = 1 - skillsReveal * 0.62;
+      cpuPivot.rotation.y = 0.24 * freeAmp + Math.sin(t * 0.55) * (0.16 + 0.24 * freeAmp);
+      cpuPivot.rotation.x = -0.18 * freeAmp + Math.cos(t * 0.42) * (0.07 + 0.10 * freeAmp);
+      cpuPivot.rotation.z = Math.sin(t * 0.35) * (0.03 + 0.05 * freeAmp);
+      siliconDie.material.emissiveIntensity = 0.62 + skillsReveal * 0.24 + Math.sin(t * 2.4) * 0.18;
+
+      for (let i = 0; i < skillMatrixItems.length; i++) {
+        const item = skillMatrixItems[i];
+        const stagger = (i % 4) * 0.055;
+        const localP = THREE.MathUtils.clamp((skillsReveal - stagger) / (1 - stagger), 0, 1);
+
+        // Pin via pulses subtly even in overview (tiny hardware heartbeat), brighter on focus
+        const pinPulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.2 + item.phase), 3);
+        item.viaMat.opacity = 0.22 * pinPulse + 0.78 * localP;
+        item.via.scale.setScalar(0.55 + 0.55 * localP + 0.18 * pinPulse);
+
+        // Circuit trace shoots outward along PCB path
+        const beamP = smoothstep01(localP);
+        item.beam.userData.uniforms.uReveal.value = beamP;
+        item.beam.visible = beamP > 0.01;
+
+        if (localP <= 0.03) {
+          item.tileGroup.visible = false;
+        } else {
+          item.tileGroup.visible = true;
+          const travelU = Math.min(1, 0.15 + beamP * 0.85);
+          item.curve.getPoint(travelU, _pcbSample);
+          const bob = Math.sin(t * 1.7 + item.phase) * 0.045 * localP;
+          item.tileGroup.position.set(_pcbSample.x, _pcbSample.y + bob, _pcbSample.z + 0.04);
+
+          const pop = skillsReveal > 0.45
+            ? easeOutBack(THREE.MathUtils.clamp((localP - 0.18) / 0.82, 0, 1))
+            : smoothstep01(localP) * 0.68;
+          item.tileGroup.scale.setScalar(Math.max(0.001, pop * 1.06));
+          item.tileGroup.lookAt(camera.position);
+          item.tileTilt.rotation.z = Math.sin(t * 1.3 + item.phase) * 0.03;
+        }
       }
     });
     return group;
@@ -3068,22 +3331,45 @@
     pUv.needsUpdate = true;
 
     const platTexLoader = new THREE.TextureLoader();
-    const platformOrbits = [
-      { img: "/about/assets/platform-steam.webp",       radius: 2.38, tilt: [0.32, 0.16, 0.28],   head: 0x66c0f4, tail: 0x1b2838, bezel: 0x1e3a5f, speed: 0.46,  phase: 0.2,  roll: -0.11 },
-      { img: "/about/assets/platform-switch.webp",      radius: 2.54, tilt: [-0.36, 0.30, -0.34], head: 0xff4b4b, tail: 0xb91c1c, bezel: 0x991b1b, speed: -0.42, phase: 1.25, roll: 0.12  },
-      { img: "/about/assets/platform-playstation.webp", radius: 2.66, tilt: [0.44, -0.26, -0.20], head: 0x3b82f6, tail: 0x1d4ed8, bezel: 0x1e3a8a, speed: 0.39,  phase: 2.35, roll: -0.09 },
-      { img: "/about/assets/platform-xbox.webp",        radius: 2.44, tilt: [-0.26, -0.36, 0.42], head: 0x22c55e, tail: 0x15803d, bezel: 0x14532d, speed: -0.44, phase: 3.45, roll: 0.11  },
-      { img: "/about/assets/platform-epic.webp",        radius: 2.72, tilt: [0.20, 0.44, -0.44],  head: 0xe2e8f0, tail: 0x64748b, bezel: 0x334155, speed: 0.36,  phase: 4.5,  roll: -0.10 },
-      { img: "/about/assets/platform-taptap.webp",      radius: 2.48, tilt: [-0.42, -0.18, -0.28],head: 0x2dd4bf, tail: 0x0891b2, bezel: 0x0e7490, speed: -0.40, phase: 5.5,  roll: 0.10  },
+    // 6 Gaming Platform Tiles — Mode 4: Console Holographic Radial Carousel (Pedestal -> Stepped Weapon Wheel)
+    // Overview: low horizontal pedestal ring beneath grips (zero front obstruction!);
+    // Focus: lifts to waist-level tilted radial carousel with stepped 60° console detent spotlighting each platform!
+    const platformSlots = [
+      { img: "/about/assets/platform-steam.webp",       head: 0x66c0f4, tail: 0x1b2838, bezel: 0x1e3a5f },
+      { img: "/about/assets/platform-switch.webp",      head: 0xff4b4b, tail: 0xb91c1c, bezel: 0x991b1b },
+      { img: "/about/assets/platform-playstation.webp", head: 0x3b82f6, tail: 0x1d4ed8, bezel: 0x1e3a8a },
+      { img: "/about/assets/platform-xbox.webp",        head: 0x22c55e, tail: 0x15803d, bezel: 0x14532d },
+      { img: "/about/assets/platform-epic.webp",        head: 0xe2e8f0, tail: 0x64748b, bezel: 0x334155 },
+      { img: "/about/assets/platform-taptap.webp",      head: 0x2dd4bf, tail: 0x0891b2, bezel: 0x0e7490 },
     ];
 
-    const platformOrbitItems = [];
-    platformOrbits.forEach((cfg) => {
-      const planeGroup = new THREE.Group();
-      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+    const carouselTilt = new THREE.Group();
+    const carouselSpin = new THREE.Group();
+    carouselTilt.add(carouselSpin);
+    group.add(carouselTilt);
 
-      const armGroup = new THREE.Group();
-      armGroup.add(makeCircularCometRibbon(cfg.radius, Math.sign(cfg.speed) || 1, cfg.head, cfg.tail, 1.56, 0.092, 0.94));
+    // Subtle sleek holographic turntable ring track (scales with carousel radius)
+    const holoRingMat = new THREE.MeshBasicMaterial({
+      color: 0x93c5fd,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const holoRing = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.015, 72), holoRingMat);
+    holoRing.rotation.x = Math.PI / 2;
+    carouselTilt.add(holoRing);
+
+    const baseCarouselR = 2.02;
+    const platformCarouselItems = platformSlots.map((cfg, idx) => {
+      const slotAngle = (idx / platformSlots.length) * Math.PI * 2;
+      const slotGroup = new THREE.Group();
+      slotGroup.rotation.y = slotAngle;
+
+      // Flowing comet ribbon trailing horizontally behind each tile along the carousel ring
+      const comet = makeCircularCometRibbon(baseCarouselR, -1, cfg.head, cfg.tail, 0.88, 0.082, 0.88);
+      slotGroup.add(comet);
 
       const tex = platTexLoader.load(cfg.img);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -3105,24 +3391,72 @@
       backFace.position.z = -0.05;
       tileTilt.add(frameMesh, frontFace, backFace);
       tileGroup.add(tileTilt);
-      tileGroup.position.set(cfg.radius, 0, 0);
+      tileGroup.position.set(baseCarouselR, 0, 0);
 
-      armGroup.add(tileGroup);
-      planeGroup.add(armGroup);
-      group.add(planeGroup);
-      platformOrbitItems.push({ armGroup, tileGroup, tileTilt, speed: cfg.speed, phase: cfg.phase, roll: cfg.roll });
+      slotGroup.add(tileGroup);
+      carouselSpin.add(slotGroup);
+      return { slotGroup, comet, tileGroup, tileTilt, bezelMat, slotAngle, idx };
     });
 
     group.add(createGlowSprite("#e2e8f0", 5.8, 0.34));
 
-    animators.push((t) => {
+    let gamesReveal = 0;
+    let wheelAngle = -Math.PI / 2;
+    let detentClock = 0;
+    animators.push((t, motionDt, rawDt) => {
+      const targetRev = getRevealTarget("games");
+      const k = reduceMotion.matches ? 1 : 1 - Math.exp(-(targetRev > gamesReveal ? 6.2 : 8.0) * (rawDt || 0.016));
+      gamesReveal += (targetRev - gamesReveal) * k;
+      const revSmooth = smoothstep01(gamesReveal);
+
       // Gently sway facing the user so the front sticks, chrome D-pad & ABXY stay showcased!
-      padPivot.rotation.y = Math.sin(t * 0.65) * 0.26;
-      padPivot.rotation.x = Math.cos(t * 0.48) * 0.06;
-      for (const item of platformOrbitItems) {
-        item.armGroup.rotation.y = item.phase + t * item.speed;
+      padPivot.rotation.y = Math.sin(t * 0.65) * (0.24 - 0.06 * revSmooth);
+      padPivot.rotation.x = Math.cos(t * 0.48) * 0.055;
+      padPivot.position.y = 0.22 * (1 - revSmooth) + 0.14 * revSmooth;
+
+      // Overview: low pedestal beneath controller (y = -1.16, r = 1.46); Focus: waist-level console radial wheel (y = -0.34, r = 2.02)
+      const curR = THREE.MathUtils.lerp(1.46, baseCarouselR, revSmooth);
+      const curY = THREE.MathUtils.lerp(-1.16, -0.34, revSmooth);
+      const curTiltX = THREE.MathUtils.lerp(0.14, 0.24, revSmooth);
+      carouselTilt.position.y = curY;
+      carouselTilt.rotation.x = curTiltX;
+      holoRing.scale.setScalar(curR);
+      holoRingMat.opacity = THREE.MathUtils.lerp(0.14, 0.30, revSmooth);
+
+      // Smooth spin in overview -> crisp stepped console 60° detent wheel when focused (starts spotlighting Steam)!
+      const slotStep = (Math.PI * 2) / platformCarouselItems.length;
+      if (gamesReveal > 0.55) {
+        detentClock += motionDt;
+        const period = 2.4;
+        const cyc = Math.floor(detentClock / period);
+        const frac = (detentClock % period) / period;
+        // Hold comfortably on each platform for 62% of period, then glide smoothly to next slot
+        const glide = frac < 0.62 ? 0 : smoothstep01((frac - 0.62) / 0.38);
+        const targetSpin = -Math.PI / 2 - (cyc + glide) * slotStep;
+        wheelAngle += (targetSpin - wheelAngle) * (reduceMotion.matches ? 1 : 1 - Math.exp(-9 * (rawDt || 0.016)));
+      } else {
+        wheelAngle -= motionDt * 0.44;
+        detentClock = Math.max(0, Math.round((-wheelAngle - Math.PI / 2) / slotStep)) * 2.4;
+      }
+      carouselSpin.rotation.y = wheelAngle;
+
+      const rScale = curR / baseCarouselR;
+      for (const item of platformCarouselItems) {
+        item.comet.scale.setScalar(rScale);
+        item.tileGroup.position.set(curR, 0, 0);
+
+        // Compute how close this slot is to the front (+Z) showcase spotlight!
+        // Since slot sits at (+curR, 0, 0) rotated by totalY around Y, its world Z = -curR * sin(totalY)
+        const totalY = wheelAngle + item.slotAngle;
+        const frontDot = Math.max(0, -Math.sin(totalY));
+        const spotlight = Math.pow(frontDot, 3.0) * revSmooth;
+
+        const baseSc = THREE.MathUtils.lerp(0.42, 0.78, revSmooth);
+        item.tileGroup.scale.setScalar(baseSc * (1 + spotlight * 0.28));
+        item.tileGroup.position.y = spotlight * 0.12 + Math.sin(t * 1.8 + item.idx) * 0.028 * revSmooth;
+        item.bezelMat.emissiveIntensity = 0.20 + spotlight * 0.50;
         item.tileGroup.lookAt(camera.position);
-        item.tileTilt.rotation.z = item.roll + Math.sin(t * 1.35 + item.phase) * 0.07;
+        item.tileTilt.rotation.z = Math.sin(t * 1.2 + item.idx) * 0.035;
       }
     });
     return group;
@@ -3369,7 +3703,7 @@
     state.targetCam.tx = item.pos[0];
     state.targetCam.ty = item.pos[1] + 0.12;
     state.targetCam.tz = item.pos[2];
-    state.targetCam.dist = bottomSheet ? 8.8 : 7.8;
+    state.targetCam.dist = bottomSheet ? 8.8 : 9.8;
     if (item.projectData) {
       const available = !bottomSheet ? aspect * 0.43 : aspect;
       state.targetCam.dist = Math.max(8.3, 7.2 / Math.max(0.35, available));
@@ -4218,7 +4552,7 @@
       }
     }
 
-    for (let i = 0; i < animators.length; i++) animators[i](elapsed, motionDt);
+    for (let i = 0; i < animators.length; i++) animators[i](elapsed, motionDt, dt);
 
     // Apply smooth vertical-axis turntable spin ONLY to the focused artifact (outer view stays untouched)
     const inspectEase = reduceMotion.matches ? 1 : 1 - Math.exp(-(state.pointer.down ? 24 : 11) * dt);
@@ -4241,14 +4575,14 @@
       const bob = Math.sin(elapsed * 1.35 + entry.phase) * 0.14;
       entry.wrapper.position.y = entry.baseY + bob;
 
-      const targetScale = isSelected ? 1.12 : isHovered ? 1.09 : 1.0;
+      const targetScale = isSelected ? 1.08 : isHovered ? 1.09 : (state.selectedId && !item.projectData ? 0.001 : 1.0);
       const nextScale = entry.inner.scale.x + (targetScale - entry.inner.scale.x) * ease;
       entry.inner.scale.setScalar(nextScale);
 
       if (item.projectData) continue;
       const bottomSheet = isBottomDrawerLayout();
-      // On portrait/narrow bottom-sheet focus, spotlight only the selected planet above the drawer.
-      entry.wrapper.visible = !(bottomSheet && state.selectedId && !isSelected);
+      // Spotlight only the focused planet during focus so background planets never photobomb expanded showcase arrays!
+      entry.wrapper.visible = !(state.selectedId && !isSelected && nextScale < 0.04);
       const pinEl = pinNodes.get(item.id);
       if (pinEl) {
         const yAnchor = item.pinBelow && !isSelected ? item.pinY : Math.abs(item.pinY);
