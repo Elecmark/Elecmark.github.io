@@ -11,7 +11,7 @@ export const config = {
   usrHitokotoAPI: theme.home_banner.subtitle.hitokoto.api,
 };
 
-export default function initTyped(id) {
+export default function initTyped(id, signal) {
   const {
     usrTypeSpeed,
     usrBackSpeed,
@@ -22,9 +22,16 @@ export default function initTyped(id) {
     usrHitokotoAPI,
   } = config;
 
-  function typing(dataList) {
+  function typing(strings) {
+    if (signal.aborted) return;
+    const subtitle = document.getElementById(id);
+    if (!subtitle) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      subtitle.textContent = strings[0] || "";
+      return;
+    }
     const st = new Typed("#" + id, {
-      strings: [dataList],
+      strings,
       typeSpeed: usrTypeSpeed || 100,
       smartBackspace: usrSmartBackspace || false,
       backSpeed: usrBackSpeed || 80,
@@ -32,6 +39,7 @@ export default function initTyped(id) {
       loop: usrLoop || false,
       startDelay: usrStartDelay || 500,
     });
+    signal.addEventListener("abort", () => st.destroy(), { once: true });
   }
 
   if (theme.home_banner.subtitle.hitokoto.enable) {
@@ -39,24 +47,13 @@ export default function initTyped(id) {
       .then((response) => response.json())
       .then((data) => {
         if (data.from_who && theme.home_banner.subtitle.hitokoto.show_author) {
-          typing(data.hitokoto + "——" + data.from_who);
+          typing([data.hitokoto + "——" + data.from_who]);
         } else {
-          typing(data.hitokoto);
+          typing([data.hitokoto]);
         }
       })
       .catch(console.error);
   } else {
-    const sentenceList = [...theme.home_banner.subtitle.text];
-    if (document.getElementById(id)) {
-      const st = new Typed("#" + id, {
-        strings: sentenceList,
-        typeSpeed: usrTypeSpeed || 100,
-        smartBackspace: usrSmartBackspace || false,
-        backSpeed: usrBackSpeed || 80,
-        backDelay: usrBackDelay || 1500,
-        loop: usrLoop || false,
-        startDelay: usrStartDelay || 500,
-      });
-    }
+    typing([...theme.home_banner.subtitle.text]);
   }
 }

@@ -4,37 +4,28 @@ import { initTocToggle } from "../tools/tocToggle.js";
 import { main } from "../main.js";
 export function initTOC() {
   const utils = {
-    navItems: document.querySelectorAll(".post-toc-wrap .post-toc li"),
+    links: [...document.querySelectorAll(".post-toc li a.nav-link")],
 
     updateActiveTOCLink() {
-      if (!Array.isArray(utils.sections)) return;
-      let index = utils.sections.findIndex((element) => {
-        return element && element.getBoundingClientRect().top - 100 > 0;
-      });
-      if (index === -1) {
-        index = utils.sections.length - 1;
-      } else if (index > 0) {
-        index--;
+      if (!this.sections?.length) return;
+      // Section positions can shift as images load. Binary search the live layout.
+      let low = 0, high = this.sections.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (this.sections[mid].heading.getBoundingClientRect().top <= 100) low = mid + 1;
+        else high = mid;
       }
-      this.activateTOCLink(index);
+      this.activateTOCLink(this.sections[Math.max(0, low - 1)].link);
     },
 
     registerTOCScroll() {
-      utils.sections = [
-        ...document.querySelectorAll(".post-toc li a.nav-link"),
-      ].map((element) => {
-        const target = document.getElementById(
-          decodeURI(element.getAttribute("href")).replace("#", ""),
-        );
-        return target;
-      });
+      this.sections = this.links.map(link => ({
+        link,
+        heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+      })).filter(section => section.heading);
     },
 
-    activateTOCLink(index) {
-      const target = document.querySelectorAll(".post-toc li a.nav-link")[
-        index
-      ];
-
+    activateTOCLink(target) {
       if (!target || target.classList.contains("active-current")) {
         return;
       }
@@ -45,6 +36,7 @@ export function initTOC() {
       target.classList.add("active", "active-current");
       // Scroll to the active TOC item
       const tocElement = document.querySelector(".toc-content-container");
+      if (!tocElement || tocElement.scrollHeight <= tocElement.clientHeight) return;
       const tocTop = tocElement.getBoundingClientRect().top;
       const scrollTopOffset =
         tocElement.offsetHeight > window.innerHeight
@@ -64,7 +56,7 @@ export function initTOC() {
 
       tocElement.scrollTo({
         top: scrollTop,
-        behavior: "smooth", // Smooth scroll
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       });
     },
 
@@ -91,7 +83,7 @@ export function initTOC() {
     },
   };
 
-  if (utils.navItems.length > 0) {
+  if (utils.links.length > 0) {
     utils.showTOCAside();
     utils.registerTOCScroll();
   } else {
@@ -104,12 +96,3 @@ export function initTOC() {
 
   return utils;
 }
-
-// Event listeners
-try {
-  swup.hooks.on("page:view", () => {
-    initTOC();
-  });
-} catch (e) {}
-
-document.addEventListener("DOMContentLoaded", initTOC);

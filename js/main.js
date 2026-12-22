@@ -8,6 +8,11 @@ import initLocalSearch from "./tools/localSearch.js";
 import initCopyCode from "./tools/codeBlock.js";
 import initBookmarkNav from "./layouts/bookmarkNav.js";
 
+import initCategoryList from "./layouts/categoryList.js";
+import initInteractions from "./interactions.js";
+
+let pageEvents;
+
 export const main = {
   themeInfo: {
     theme: `Redefine v${theme.version}`,
@@ -45,8 +50,11 @@ export const main = {
     }
   },
   refresh: () => {
-    initUtils();
-    initModeToggle();
+    pageEvents?.abort();
+    pageEvents = new AbortController();
+    const { signal } = pageEvents;
+    initUtils(signal);
+    initModeToggle(signal);
     initScrollTopBottom();
     initBookmarkNav();
     
@@ -54,11 +62,11 @@ export const main = {
       theme.home_banner.subtitle.text.length !== 0 &&
       location.pathname === config.root
     ) {
-      initTyped("subtitle");
+      initTyped("subtitle", signal);
     }
 
     if (theme.navbar.search.enable === true) {
-      initLocalSearch();
+      initLocalSearch(signal);
     }
 
     if (theme.articles.code_block.copy === true) {
@@ -68,6 +76,8 @@ export const main = {
     if (theme.articles.lazyload === true) {
       initLazyLoad();
     }
+    initCategoryList();
+    initInteractions(signal);
   },
 };
 

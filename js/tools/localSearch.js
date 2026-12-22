@@ -1,4 +1,6 @@
-export default function initLocalSearch() {
+let searchIndex;
+
+export default function initLocalSearch(signal) {
   // Search DB path
   let searchPath = config.path;
   if (!searchPath) {
@@ -8,7 +10,6 @@ export default function initLocalSearch() {
   }
 
   // Popup Window
-  let isfetched = false;
   let datas;
   let isXml = true;
   if (searchPath.length === 0) {
@@ -95,7 +96,7 @@ export default function initLocalSearch() {
   };
 
   const inputEventFunction = () => {
-    if (!isfetched) return;
+    if (!datas) return;
     let searchText = searchInputDom.value.trim().toLowerCase();
     let keywords = searchText.split(/[-\s]+/);
     if (keywords.length > 1) {
@@ -104,18 +105,16 @@ export default function initLocalSearch() {
     let resultItems = [];
     if (searchText.length > 0) {
       // Perform local searching
-      datas.forEach(({ title, content, url }) => {
-        let titleInLowerCase = title.toLowerCase();
-        let contentInLowerCase = content.toLowerCase();
+      datas.forEach(({ title, content, url, titleInLowerCase, contentInLowerCase }) => {
         let indexOfTitle = [];
         let indexOfContent = [];
         let searchTextCount = 0;
         keywords.forEach((keyword) => {
           indexOfTitle = indexOfTitle.concat(
-            getIndexByWord(keyword, titleInLowerCase, false),
+            getIndexByWord(keyword, titleInLowerCase, true),
           );
           indexOfContent = indexOfContent.concat(
-            getIndexByWord(keyword, contentInLowerCase, false),
+            getIndexByWord(keyword, contentInLowerCase, true),
           );
         });
 
@@ -235,12 +234,14 @@ export default function initLocalSearch() {
   };
 
   const fetchData = () => {
-    fetch(config.root + searchPath)
-      .then((response) => response.text())
+    searchIndex ??= fetch(config.root + searchPath)
+      .then(response => {
+        if (!response.ok) throw new Error(response.status);
+        return response.text();
+      })
       .then((res) => {
         // Get the contents from search data
-        isfetched = true;
-        datas = isXml
+        const entries = isXml
           ? [
               ...new DOMParser()
                 .parseFromString(res, "text/xml")
@@ -254,7 +255,7 @@ export default function initLocalSearch() {
             })
           : JSON.parse(res);
         // Only match articles with not empty titles
-        datas = datas
+        return entries
           .filter((data) => data.title)
           .map((data) => {
             data.title = data.title.trim();
@@ -262,66 +263,76 @@ export default function initLocalSearch() {
               ? data.content.trim().replace(/<[^>]+>/g, "")
               : "";
             data.url = decodeURIComponent(data.url).replace(/\/{2,}/g, "/");
+            data.titleInLowerCase = data.title.toLowerCase();
+            data.contentInLowerCase = data.content.toLowerCase();
             return data;
           });
-        // Remove loading animation
-        const noResultDom = document.querySelector("#no-result");
-        noResultDom &&
-          (noResultDom.innerHTML =
-            '<i class="fa-solid fa-magnifying-glass fa-5x"></i>');
       });
+    return searchIndex;
   };
 
-  if (theme.navbar.search.preload) {
-    fetchData();
-  }
+  const overlay = document.querySelector(".search-pop-overlay");
+  if (!overlay || !searchInputDom) return;
+  let trigger, previousOverflow, timer;
+  const load = async () => {
+    try {
+      datas = await fetchData();
+      if (!signal.aborted) inputEventFunction();
+    } catch (error) {
+      searchIndex = null;
+      if (!signal.aborted) resultContent.textContent = "搜索加载失败，请重新打开搜索重试。";
+    }
+  };
 
-  if (searchInputDom) {
-    searchInputDom.addEventListener("input", inputEventFunction);
-  }
-
-  // Handle and trigger popup window
-  document.querySelectorAll(".search-popup-trigger").forEach((element) => {
+  if (theme.navbar.search.preload) load();
+  searchInputDom.setAttribute("aria-label", "搜索文章");
+  searchInputDom.addEventListener("input", event => {
+    clearTimeout(timer);
+    if (!event.isComposing) timer = setTimeout(inputEventFunction, 80);
+  });
+  document.querySelectorAll(".search-popup-trigger").forEach(element => {
     element.addEventListener("click", () => {
+      trigger = element;
+      previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
-      document.querySelector(".search-pop-overlay").classList.add("active");
-      setTimeout(() => searchInputDom.focus(), 500);
-      if (!isfetched) fetchData();
+      overlay.classList.add("active");
+      searchInputDom.focus({ preventScroll: true });
+      if (!datas) load();
     });
   });
 
-  // Monitor main search box
-  const onPopupClose = () => {
-    document.body.style.overflow = "";
-    document.querySelector(".search-pop-overlay").classList.remove("active");
+  const close = () => {
+    if (!overlay.classList.contains("active")) return;
+    document.body.style.overflow = previousOverflow;
+    overlay.classList.remove("active");
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
   };
-
-  document
-    .querySelector(".search-pop-overlay")
-    .addEventListener("click", (event) => {
-      if (event.target === document.querySelector(".search-pop-overlay")) {
-        onPopupClose();
-      }
-    });
-  document
-    .querySelector(".search-input-field-pre")
-    .addEventListener("click", () => {
-      searchInputDom.value = "";
-      searchInputDom.focus();
-      inputEventFunction();
-    });
-  document
-    .querySelector(".popup-btn-close")
-    .addEventListener("click", onPopupClose);
-  try {
-    swup.hooks.on("page:view", (visit) => {
-      onPopupClose();
-    });
-  } catch (e) {}
-
-  window.addEventListener("keyup", (event) => {
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) close();
+  });
+  overlay.querySelector(".search-input-field-pre").addEventListener("click", () => {
+    searchInputDom.value = "";
+    searchInputDom.focus();
+    inputEventFunction();
+  });
+  overlay.querySelector(".popup-btn-close").addEventListener("click", close);
+  overlay.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-      onPopupClose();
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+    if (event.key === "Tab") {
+      const controls = overlay.querySelectorAll('[role="button"], input, a[href]');
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
     }
   });
+  signal.addEventListener("abort", () => {
+    clearTimeout(timer);
+    close();
+  }, { once: true });
 }

@@ -45,6 +45,7 @@
   --redefine-box-shadow-flat-hover: var(--shadow-color-2) 0px 1px 4px 0px, var(--shadow-color-1) 0px 0px 0px 1px, var(--shadow-color-1) 0px 0px 0px 1px inset;
   --mermaid-theme: $mermaid-theme;
 }
+.light,
 .light-mode {
   --background-color: #fff;
   --background-color-transparent: rgba(255,255,255,0.6);
@@ -92,6 +93,7 @@
   --redefine-box-shadow-flat-hover: var(--shadow-color-2) 0px 1px 4px 0px, var(--shadow-color-1) 0px 0px 0px 1px, var(--shadow-color-1) 0px 0px 0px 1px inset;
   --mermaid-theme: $mermaid-theme;
 }
+.dark,
 .dark-mode {
   --background-color: #202124;
   --background-color-transparent: rgba(32,33,36,0.4);
@@ -102,12 +104,12 @@
   --third-background-color: #292b2f;
   --third-background-color-transparent: rgba(32,33,36,0.6);
   --primary-color: #80b5ff;
-  --first-text-color: #d2d2d7;
-  --second-text-color: #cbcbd1;
-  --third-text-color: #9595a2;
-  --fourth-text-color: #36363e;
-  --default-text-color: #bebec6;
-  --invert-text-color: #373d3f;
+  --first-text-color: #fff;
+  --second-text-color: #f2f3f7;
+  --third-text-color: #b8bcc8;
+  --fourth-text-color: #484a52;
+  --default-text-color: #e6e7ec;
+  --invert-text-color: #202124;
   --border-color: rgba(255,255,255,0.08);
   --selection-color: #8dbcff;
   --shadow-color-1: rgba(255,255,255,0.08);
@@ -116,7 +118,7 @@
   --scrollbar-color: #898989;
   --scrollbar-color-hover: #a1a1a1;
   --scroll-bar-bg-color: #2a2c30;
-  --link-color: #c5c5cc;
+  --link-color: #e9e9ee;
   --copyright-info-color: #a30029;
   --avatar-background-color: #005cb8;
   --pjax-progress-bar-color: linear-gradient(45deg, #ea404a, #ea722f, #e9a71f, #67e559, #18ecec, #1b85f1, #ee1dee);

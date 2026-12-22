@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://elecmark.github.io/images/pdh-logo.webp">
 <meta property="article:published_time" content="2023-09-25T12:14:35.000Z">
-<meta property="article:modified_time" content="2025-11-26T14:41:55.844Z">
+<meta property="article:modified_time" content="2026-12-22T04:23:26.551Z">
 <meta property="article:author" content="Elecmark">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://elecmark.github.io/images/pdh-logo.webp">
@@ -431,7 +431,7 @@
 
         <div class="statistics flex justify-around my-2.5">
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">30</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
         <div class="label text-third-text-color text-sm">Tags</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
@@ -439,7 +439,7 @@
         <div class="label text-third-text-color text-sm">Categories</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">31</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
         <div class="label text-third-text-color text-sm">Posts</div>
     </a>
 </div>
@@ -466,132 +466,90 @@
 		<h1>about</h1>
 		
 
-		<h1 id="About-Me"><a href="#About-Me" class="headerlink" title="About Me"></a>About Me</h1><div class="callout callout--titled default mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-address-card leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 基础信息</div><div class="callout__content markdown-body flex-1 min-w-0"><ul>
-<li><p><strong>姓名</strong>: 普典衡</p>
-</li>
-<li><p><strong>出生</strong>:2003-01 </p>
-</li>
-<li><p><strong>来自</strong>: 广东深圳</p>
-</li>
-<li><p><strong>教育背景</strong>:<br>  <strong>小学</strong>: 深圳实验学校小学部<br>  <strong>初中</strong>: 深圳实验学校初中部<br>  <strong>高中</strong>: 深圳红岭中学高中部<br>  <strong>本科-专业</strong>: 中国海洋大学(985)-软件工程<br>  <strong>研究生-专业</strong>: 香港理工大学(QS50+)-计算机科学与技术(元宇宙方向)</p>
-</li>
-<li><p><strong>MBTI</strong>: INFP (偏E的I，偏T的F)</p>
-</li>
-<li><p><strong>喜欢的游戏</strong>: </p>
-<p>塞尔达传说、宝可梦全系列等主机游戏</p>
-<p>艾尔登法环、博德之门3、黑神话悟空等steam游戏</p>
-<p>无畏契约、永劫无间、FC24（FIFA）等电脑竞技游戏</p>
-<p>阴阳师、 和平精英等手机游戏</p>
-<p>……（总之很热爱游戏）</p>
-</li>
-</ul></div></div></div>
+		
+<link rel="stylesheet" href="/about/about-islands.css">
+
+<div id="about-3d-realm">
+  <div class="realm-stage" id="realm-stage">
+    <canvas class="realm-canvas" id="realm-canvas" aria-label="3D 星际个人宇宙交互画布"></canvas>
+    <div class="realm-vignette"></div>
+    <div class="realm-pins-layer" id="realm-pins-layer"></div>
+
+    <!-- Top Floating HUD -->
+    <div class="realm-hud-top">
+      <div class="realm-identity-pill">
+        <img  class="realm-avatar" 
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="/images/em-logo.png"
+                      alt="Elecmark Avatar"
+                >
+        <div class="realm-id-text">
+          <div class="realm-id-name">
+            <span>普典衡 · Elecmark</span>
+            <span class="realm-status-dot" title="网易游戏 · 技术策划"></span>
+          </div>
+          <div class="realm-id-role" id="realm-breadcrumb">主星系 · 网易游戏 技术策划</div>
+        </div>
+      </div>
+
+      <div class="realm-hud-actions">
+        <button type="button" class="realm-btn realm-btn-primary is-hidden" id="btn-back-main">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>返回主星系</span>
+        </button>
+        <button type="button" class="realm-btn" id="btn-reset-cam" title="重置3D视角">
+          <i class="fa-solid fa-compass"></i>
+          <span class="btn-label-hide-sm">重置视角</span>
+        </button>
+        <button type="button" class="realm-btn" id="btn-toggle-digest" title="展开或收起全文速览">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="btn-label-hide-sm" id="digest-btn-text">全文速览</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Project Sub-Galaxy Banner -->
+    <div class="realm-sub-banner" id="realm-sub-banner">
+      <i class="fa-solid fa-cubes"></i> 项目星系已展开 · 点击任意立体项目造物探索详情
+    </div>
+
+    <!-- Sliding Glassmorphic Detail Drawer -->
+    <aside class="realm-drawer" id="realm-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-icon-badge" id="drawer-icon-badge"><i class="fa-solid fa-sparkles"></i></div>
+          <div>
+            <div class="drawer-kicker" id="drawer-kicker">DETAIL</div>
+            <div class="drawer-title" id="drawer-title">详情</div>
+          </div>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="关闭详情">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+
+    <!-- Bottom Quick Navigation Dock -->
+    <div class="realm-hud-bottom">
+      <div class="realm-hint" id="realm-hint">
+        <i class="fa-solid fa-hand-pointer"></i> 拖拽 360° 旋转 · 滚轮缩放 · 点击 3D 模块展开详情
+      </div>
+      <div class="realm-dock" id="realm-dock"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="realm-toast" id="realm-toast"></div>
+  </div>
+
+  <!-- Optional Full Flat Digest View -->
+  <section class="realm-digest" id="realm-digest" aria-label="简历全文速览"></section>
+</div>
+
+<script src="/about/about-islands.js" data-swup-reload-script></script>
 
 
-
-<div class="callout callout--titled red mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-user leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 个人简介</div><div class="callout__content markdown-body flex-1 min-w-0"><p><strong>职业意向</strong>:<br>游戏客户端开发，TA（游戏技术美术）</p>
-<p><strong>个人背景</strong>：</p>
-<ul>
-<li>本科985软件工程，具有基本的代码编写能力，代码规范意识强。个让人开发过如微信小游戏，音乐播放器，Web网页版文件管理器，游戏挂机器等，不足之处愿意随时虚心学习改正并实践进步。</li>
-<li>担任校媒体设计组组长，有一定的审美能力和设计创作能力，有绘画美术学习和使PhotoShop，Blender等设计软件的经验。</li>
-<li>对使用开发游戏有极大的兴趣和学习热情，掌握一定相关技术如：Unity的使用，UE蓝图和材质，PCG程序化生成的技术等。</li>
-</ul></div></div></div>
-
-
-
-<div class="callout callout--titled yellow mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-box-archive leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 项目经历</div><div class="callout__content markdown-body flex-1 min-w-0"><h4 id="Unity团队项目：《Lost-or-Lose》（双面迷途）"><a href="#Unity团队项目：《Lost-or-Lose》（双面迷途）" class="headerlink" title="Unity团队项目：《Lost or Lose》（双面迷途）"></a>Unity团队项目：《Lost or Lose》（双面迷途）</h4><p><strong>2024.03 – 2024.05</strong></p>
-<ul>
-<li><strong>职位</strong>：游戏客户端开发，项目负责人</li>
-<li><strong>项目内容</strong>：<ul>
-<li>作为项目负责人，带领6人团队使用Unity开发2D动作冒险游戏《Lost or Lose》，并提交参与2024中国大学生游戏大赛（CUSGA）与吉比特未来游戏制作人大赛。</li>
-<li>实现角色控制、敌人AI与战斗逻辑，包括战斗系统搭建、动画制作与骨骼绑定，设计Boss双阶段战斗机制。运用URP通用渲染管线实现角色与环境发光效果，结合动态光影与粒子系统提升视觉表现。</li>
-<li>使用Cinemachine插件实现动态镜头控制，通过镜头震动、缩放与平滑过渡增强演出效果，支持剧情过场与沉浸式交互，提升游戏体验与参与感。</li>
-</ul>
-</li>
-</ul>
-<h4 id="微信小游戏《让蛋仔飞》"><a href="#微信小游戏《让蛋仔飞》" class="headerlink" title="微信小游戏《让蛋仔飞》"></a>微信小游戏《让蛋仔飞》</h4><p><strong>2023.11-2023.12</strong></p>
-<ul>
-<li><strong>Unity游戏开发</strong></li>
-<li><strong>描述</strong>: 使用Unity，Visual Studio，ChatGPT，Photoshop，微信开发者平台等工具个人开发的微信小游戏。目前正在等待微信公众平台审核上架。</li>
-</ul>
-<h4 id="基于UE5开发ARPG开放世界游戏demo"><a href="#基于UE5开发ARPG开放世界游戏demo" class="headerlink" title="基于UE5开发ARPG开放世界游戏demo"></a>基于UE5开发ARPG开放世界游戏demo</h4><p><strong>2023.07-2023.09</strong></p>
-<ul>
-<li><strong>UE5游戏开发</strong></li>
-<li><strong>项目内容</strong>:<ul>
-<li>原创开放世界地图，光效，材质，PCG地形生成等。</li>
-<li>人物动作，骨骼绑定，技能动画与逻辑等（建模与蓝图实现）。</li>
-<li>武器种类，模型绑定，数值，特效，操作逻辑，音效等。</li>
-</ul>
-</li>
-</ul>
-<h4 id="基于区块链技术的资产分享交易平台"><a href="#基于区块链技术的资产分享交易平台" class="headerlink" title="基于区块链技术的资产分享交易平台"></a>基于区块链技术的资产分享交易平台</h4><p><strong>2023.12-至今</strong></p>
-<ul>
-<li><strong>负责</strong>: 前端开发</li>
-<li><strong>描述</strong>: 正在开发某跨国公司基于区块链实现用户的资产安全保障交易的网站，负责前端开发部分，预计2024年内正式上线。</li>
-</ul>
-<h4 id="无锡快讯智造信息科技有限公司实习"><a href="#无锡快讯智造信息科技有限公司实习" class="headerlink" title="无锡快讯智造信息科技有限公司实习"></a>无锡快讯智造信息科技有限公司实习</h4><p><strong>2024.01-2024.02</strong></p>
-<ul>
-<li><strong>职位</strong>: 程序开发实习生</li>
-<li><strong>工作内容</strong>:<ul>
-<li>参与公司仓库管理系统（WMS）和文控管理系统（DCC）的开发与测试工作。</li>
-<li>主要职责包括前端修改以及后端逻辑模块的开发和测试。</li>
-</ul>
-</li>
-</ul></div></div></div>
-
-
-
-<div class="callout callout--titled blue mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-code leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 技能&#x2F;语言</div><div class="callout__content markdown-body flex-1 min-w-0"><ul>
-<li><strong>英语</strong>:<ul>
-<li>CET-6：496</li>
-<li>IELTS：6.0</li>
-</ul>
-</li>
-<li><strong>编程语言</strong>:<ul>
-<li>C++</li>
-<li>Java</li>
-<li>C#</li>
-<li>Python</li>
-<li>前端三件套（HTML，CSS，JavaScript）</li>
-</ul>
-</li>
-<li><strong>软件技能</strong>:<ul>
-<li>Unreal Engine 5</li>
-<li>Unity</li>
-<li>Blender</li>
-<li>Photoshop</li>
-</ul>
-</li>
-</ul></div></div></div>
-
-
-
-<div class="callout callout--titled green mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-gamepad leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 兴趣爱好</div><div class="callout__content markdown-body flex-1 min-w-0"><ul>
-<li>唱歌</li>
-<li>变魔术</li>
-<li>踢足球</li>
-<li>打乒乓球</li>
-<li>打游戏</li>
-<li>做游戏</li>
-<li>美术 (手工，绘画，电脑软件设计皆有)</li>
-</ul></div></div></div>
-
-
-
-<div class="callout callout--titled orange mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-award leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 获奖记录</div><div class="callout__content markdown-body flex-1 min-w-0"><ul>
-<li>2023.09	<strong>CSP计算机软件能力认证成绩全国前10%</strong></li>
-<li>2023.11	<strong>蓝桥杯元宇宙创想专项赛国家级三等奖</strong></li>
-<li>2023.12	<strong>BETT杯-全国大学生英语词汇竞赛全国一等奖</strong></li>
-<li>2022.09	<strong>中国海洋大学校级奖学金</strong></li>
-<li>2022.11	<strong>中国海洋大学“新媒体创新奖”</strong></li>
-</ul></div></div></div>
-
-
-
-<div class="callout callout--titled purple mb-4 rounded-small shadow-redefine-flat bg-(--callout-bg-color) p-3 pl-1 relative flex flex-row gap-2"><div role="none" class="rounded-full self-stretch w-0.5 bg-(--callout-primary-color) shrink-0 opacity-60"></div><div class="flex flex-col gap-2"><div class="callout__title flex items-center gap-2 font-semibold tracking-tight"><i class="callout__icon fa-solid fa-graduation-cap leading-none text-(--callout-primary-color) text-sm shrink-0"></i> 未来规划</div><div class="callout__content markdown-body flex-1 min-w-0"><ul>
-<li><strong>研究生阶段（当前）</strong>：深耕香港理工大学元宇宙专业，聚焦游戏客户端开发技术栈，重点掌握C++、UE引擎应用、游戏架构设计及性能优化。积极参与游戏项目开发，积累客户端功能实现和调试经验。</li>
-<li><strong>求职准备</strong>：针对游戏大厂客户端开发岗，系统梳理客户端开发知识体系，重点准备游戏逻辑实现、UI系统、动画状态机等实际开发点。争取进入游戏公司实习，积累客户端开发实战经验。</li>
-<li><strong>职业发展</strong>：毕业后进入一线游戏大厂担任客户端开发工程师，参与游戏核心功能开发。3-5年内深耕客户端技术，成长为能独立负责模块的技术骨干，未来可根据兴趣拓展至技术架构或专项技术领域。</li>
-</ul></div></div></div>
 	</div>
 
 	<div class="page-template-comments">
@@ -623,7 +581,7 @@
                 
                 <p class="post-count space-x-0.5">
                     <span>
-                        31 posts in total
+                        33 posts in total
                     </span>
                     
                 </p>

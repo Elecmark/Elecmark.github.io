@@ -38,7 +38,7 @@ export function initTocToggle() {
     },
 
     pageAsideHandleOfTOC(isOpen) {
-      this.toggleBar.style.display = "flex";
+      if (this.toggleBar) this.toggleBar.style.display = "flex";
       this.isOpenPageAside = isOpen;
       this.changePageLayoutWhenOpenToggle(isOpen);
     },
@@ -47,12 +47,3 @@ export function initTocToggle() {
   TocToggle.initToggleBarButton();
   return TocToggle;
 }
-
-// Event listeners
-try {
-  swup.hooks.on("page:view", () => {
-    initTocToggle();
-  });
-} catch (e) {}
-
-document.addEventListener("DOMContentLoaded", initTocToggle);

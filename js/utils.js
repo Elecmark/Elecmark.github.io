@@ -8,7 +8,9 @@ export const navigationState = {
   isNavigating: false,
 };
 
-export default function initUtils() {
+export default function initUtils(signal) {
+  const toc = theme.articles.toc.enable ? initTOC() : null;
+  navbarShrink.init();
   const utils = {
     html_root_dom: document.querySelector("html"),
     pageContainer_dom: document.querySelector(".page-container"),
@@ -25,7 +27,6 @@ export default function initUtils() {
     pjaxProgressBarTimer: null,
     prevScrollValue: 0,
     fontSizeLevel: 0,
-    triggerViewHeight: 0.5 * window.innerHeight,
 
     isHasScrollProgressBar: theme.global.scroll_progress.bar === true,
     isHasScrollPercent: theme.global.scroll_progress.percentage === true,
@@ -43,30 +44,26 @@ export default function initUtils() {
         clientHeight,
       );
 
-      this.updateScrollProgressBar(percent);
-      this.updateScrollPercent(percent);
-      this.updatePageTopVisibility(scrollTop, clientHeight);
-
-      this.prevScrollValue = scrollTop;
-    },
-
-    updateScrollProgressBar(percent) {
+      this.updateAutoHideTools(scrollTop, scrollHeight, clientHeight);
       if (this.isHasScrollProgressBar) {
-        const progressPercent = percent.toFixed(3);
-        const visibility = percent === 0 ? "hidden" : "visible";
-
-        this.scrollProgressBar_dom.style.visibility = visibility;
-        this.scrollProgressBar_dom.style.width = `${progressPercent}%`;
+        this.scrollProgressBar_dom.style.visibility = percent > 0 ? "visible" : "hidden";
+        this.scrollProgressBar_dom.style.transform = `scaleX(${percent / 100})`;
       }
-    },
-
-    updateScrollPercent(percent) {
-      if (this.isHasScrollPercent) {
-        const percentDom = this.backToTopButton_dom.querySelector(".percent");
-        const showButton = percent !== 0 && percent !== undefined;
-
-        this.backToTopButton_dom.classList.toggle("show", showButton);
-        percentDom.innerHTML = percent.toFixed(0);
+      if (this.isHasScrollPercent && Math.round(percent) !== this.prevPercent) {
+        this.prevPercent = Math.round(percent);
+        this.backToTopButton_dom.classList.toggle("show", this.prevPercent > 0);
+        this.backToTopButton_dom.querySelector(".percent").textContent = this.prevPercent;
+      }
+      this.updatePageTopVisibility(scrollTop, clientHeight);
+      this.prevScrollValue = scrollTop;
+      if (!navigationState.isNavigating) navbarShrink.shrink(scrollTop);
+      toc?.updateActiveTOCLink();
+      if (this.homeBannerBackground_dom && theme.home_banner.style === "fixed") {
+        const blur = scrollTop >= clientHeight / 2;
+        if (this.blurred !== blur) {
+          this.blurred = blur;
+          this.homeBannerBackground_dom.style.filter = blur ? "blur(15px)" : "none";
+        }
       }
     },
 
@@ -83,111 +80,32 @@ export default function initUtils() {
     },
 
     calculatePercentage(scrollTop, scrollHeight, clientHeight) {
-      let percentageValue = Math.round(
-        (scrollTop / (scrollHeight - clientHeight)) * 100,
-      );
-      if (
-        isNaN(percentageValue) ||
-        percentageValue < 0 ||
-        !isFinite(percentageValue)
-      ) {
-        percentageValue = 0;
-      } else if (percentageValue > 100) {
-        percentageValue = 100;
-      }
-      return percentageValue;
+      if (scrollHeight <= clientHeight) return 0;
+      return Math.max(0, Math.min(100, scrollTop * 100 / (scrollHeight - clientHeight)));
     },
 
-    // register window scroll event
     registerWindowScroll() {
-      window.addEventListener("scroll", () => {
-        this.updateScrollStyle();
-        this.updateTOCScroll();
-        this.updateNavbarShrink();
-        // this.updateHomeBannerBlur();
-        this.updateAutoHideTools();
-      });
-      window.addEventListener(
-        "scroll",
-        this.debounce(() => this.updateHomeBannerBlur(), 20),
-      );
-    },
-
-    updateTOCScroll() {
-      if (
-        theme.articles.toc.enable &&
-        initTOC().hasOwnProperty("updateActiveTOCLink")
-      ) {
-        initTOC().updateActiveTOCLink();
-      }
-    },
-
-    updateNavbarShrink() {
-      if (!navigationState.isNavigating) {
-        navbarShrink.init();
-      }
-    },
-
-    debounce(func, delay) {
-      let timer;
-      return function () {
-        clearTimeout(timer);
-        timer = setTimeout(() => func.apply(this, arguments), delay);
+      let frame = 0;
+      const schedule = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          this.updateScrollStyle();
+        });
       };
+      window.addEventListener("scroll", schedule, { passive: true, signal });
+      window.addEventListener("resize", schedule, { signal });
+      signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
+      schedule();
     },
 
-    updateHomeBannerBlur() {
-      if (!this.homeBannerBackground_dom) return;
-
-      if (
-        theme.home_banner.style === "fixed" &&
-        location.pathname === config.root
-      ) {
-        const scrollY = window.scrollY || window.pageYOffset;
-        const blurValue = scrollY >= this.triggerViewHeight ? 15 : 0;
-
-        try {
-          requestAnimationFrame(() => {
-            this.homeBannerBackground_dom.style.filter = `blur(${blurValue}px)`;
-            this.homeBannerBackground_dom.style.webkitFilter = `blur(${blurValue}px)`;
-          });
-        } catch (e) {
-          // Handle or log the error properly
-          console.error("Error updating banner blur:", e);
-        }
-      }
-    },
-
-    updateAutoHideTools() {
-      const y = window.scrollY;
-      const height = document.body.scrollHeight;
-      const windowHeight = window.innerHeight;
-      const toolList = document.getElementsByClassName(
-        "right-side-tools-container",
-      );
-      const aplayer = document.getElementById("aplayer");
-
-      for (let i = 0; i < toolList.length; i++) {
-        const tools = toolList[i];
-        if (y <= 100) {
-          if (location.pathname === config.root) {
-            tools.classList.add("hide");
-            if (aplayer !== null) {
-              aplayer.classList.add("hide");
-            }
-          }
-        } else if (y + windowHeight >= height - 20) {
-          tools.classList.add("hide");
-          if (aplayer !== null) {
-            aplayer.classList.add("hide");
-          }
-        } else {
-          tools.classList.remove("hide");
-          if (aplayer !== null) {
-            aplayer.classList.remove("hide");
-          }
-        }
-      }
+    updateAutoHideTools(y, height, windowHeight) {
+      const hidden = (y <= 100 && location.pathname === config.root) || y + windowHeight >= height - 20;
+      if (hidden === this.toolsHidden) return;
+      this.toolsHidden = hidden;
+      document.querySelectorAll(".right-side-tools-container, #aplayer").forEach(el => {
+        el.classList.toggle("hide", hidden);
+      });
     },
 
     toggleToolsList() {
@@ -196,8 +114,9 @@ export default function initUtils() {
         this.toolsList.classList.add("show");
       }
       
+      this.toggleButton.setAttribute("aria-expanded", this.toolsList.classList.contains("show"));
       this.toggleButton.addEventListener("click", () => {
-        this.toolsList.classList.toggle("show");
+        this.toggleButton.setAttribute("aria-expanded", this.toolsList.classList.toggle("show"));
       });
     },
 
@@ -250,7 +169,7 @@ export default function initUtils() {
             const offset = target.getBoundingClientRect().top + window.scrollY;
             window.scrollTo({
               top: offset,
-              behavior: "smooth",
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
             });
           }
         });
@@ -355,8 +274,6 @@ export default function initUtils() {
     },
   };
 
-  utils.updateAutoHideTools();
-
   // init scroll
   utils.registerWindowScroll();
 
@@ -379,5 +296,5 @@ export default function initUtils() {
   utils.relativeTimeInHome();
 
   // image viewer handle
-  imageViewer();
+  imageViewer(signal);
 }

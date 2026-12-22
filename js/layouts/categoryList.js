@@ -1,53 +1,27 @@
-const toggleStyle = (element, style, firstValue, secondValue) => {
-  element.style[style] =
-    element.style[style] === firstValue ? secondValue : firstValue;
-};
+export default function initCategoryList() {
+  for (const list of document.querySelectorAll(".all-category-list-child")) {
+    const item = list.parentElement;
+    const link = item.querySelector(":scope > a");
+    if (!link) continue;
+    const control = document.createElement("button");
+    control.type = "button";
+    control.className = "category-toggle";
+    control.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+    control.setAttribute("aria-label", link.textContent.trim() + "子分类");
+    control.setAttribute("aria-expanded", "false");
+    list.inert = true;
+    list.before(control);
 
-const setupCategoryList = () => {
-  const parentElements = Array.from(
-    document.querySelectorAll(".all-category-list-item"),
-  ).filter((item) =>
-    item.parentElement.classList.contains("all-category-list"),
-  );
-
-  parentElements.forEach((parentElement) => {
-    const childElements = parentElement.querySelectorAll(
-      ".all-category-list-child",
-    );
-    childElements.forEach((childElement) => {
-      childElement.style.maxHeight = "0px";
-      childElement.style.marginTop = "0px";
+    // Let the grid track animate its natural height, including nested categories.
+    const panel = document.createElement("div");
+    panel.className = "category-panel";
+    list.before(panel);
+    panel.append(list);
+    item.addEventListener("click", event => {
+      if (event.target.closest("li") !== item || event.target.closest("a")) return;
+      const open = control.getAttribute("aria-expanded") !== "true";
+      control.setAttribute("aria-expanded", open);
+      list.inert = !open;
     });
-
-    parentElement.addEventListener("click", () => {
-      const clickedElementTopOffset = parentElement.offsetTop;
-      childElements.forEach((childElement) => {
-        toggleStyle(childElement, "maxHeight", "0px", "1000px");
-        toggleStyle(childElement, "marginTop", "0px", "15px");
-      });
-
-      parentElements.forEach((siblingElement) => {
-        if (
-          siblingElement.offsetTop === clickedElementTopOffset &&
-          siblingElement !== parentElement
-        ) {
-          const siblingChildElements = siblingElement.querySelectorAll(
-            ".all-category-list-child",
-          );
-          siblingChildElements.forEach((siblingChildElement) => {
-            toggleStyle(siblingChildElement, "maxHeight", "0px", "1000px");
-            toggleStyle(siblingChildElement, "marginTop", "0px", "15px");
-          });
-        }
-      });
-    });
-  });
-};
-
-try {
-  swup.hooks.on("page:view", setupCategoryList);
-} catch (e) {
-  console.error(e);
+  }
 }
-
-document.addEventListener("DOMContentLoaded", setupCategoryList);

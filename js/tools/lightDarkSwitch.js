@@ -126,14 +126,14 @@ export const ModeToggle = {
     });
   },
 
-  initModeAutoTrigger() {
+  initModeAutoTrigger(signal) {
     const isDarkMode = this.isDarkPrefersColorScheme();
     isDarkMode.addEventListener("change", (e) => {
       e.matches ? this.enableDarkMode() : this.enableLightMode();
-    });
+    }, { signal });
   },
 
-  async init() {
+  async init(signal) {
     this.modeToggleButton_dom = document.querySelector(
       ".tool-dark-light-toggle",
     );
@@ -152,7 +152,7 @@ export const ModeToggle = {
         : "dark";
     this.initModeStatus();
     this.initModeToggleButton();
-    this.initModeAutoTrigger();
+    this.initModeAutoTrigger(signal);
     try {
       await saveOriginalData().catch(console.error);
     } catch (error) {}
@@ -160,6 +160,6 @@ export const ModeToggle = {
 };
 
 // Exported function
-export default function initModeToggle() {
-  ModeToggle.init();
+export default function initModeToggle(signal) {
+  ModeToggle.init(signal);
 }

@@ -1,0 +1,356 @@
+
+/* Shared surfaces use a thin bright rim and a quiet, cool lower reflection. */
+:root {
+--glide: cubic-bezier(.22,.8,.22,1);
+--release: cubic-bezier(.2,1.42,.36,1);
+--control-motion: translate 320ms var(--release), scale 320ms var(--release),box-shadow 220ms var(--glide), background-color 180ms ease, color 160ms ease, border-color 180ms ease;
+--glass-fill: rgb(251 253 255 / 77%);
+--glass-panel: rgb(249 252 255 / 92%);
+--glass-rim: rgb(255 255 255 / 96%);
+--glass-line: rgb(33 59 98 / 12%);
+--glass-light: rgb(255 255 255 / 46%);
+--glass-tint: rgb(93 150 226 / 10%);
+--glass-hover: rgb(93 150 226 / 12%);
+--glass-depth: rgb(22 45 82 / 11%);
+--glass-rim-hot: #fff;
+--glass-rim-mid: rgb(170 220 255 / 58%);
+--glass-wash: linear-gradient(145deg, var(--glass-light), transparent 35%, transparent 70%, var(--glass-tint));
+--glass-edge: inset 0 1px 1px var(--glass-rim), inset 0 -1px 1px var(--glass-line), 0 0 0 1px var(--glass-line);
+--glass-shadow: var(--glass-edge), 0 5px 18px -6px var(--glass-depth);
+--glass-lift: var(--glass-edge), 0 12px 28px -8px var(--glass-depth), 0 3px 9px var(--glass-depth);
+}
+html.dark, body.dark-mode {
+--glass-fill: rgb(35 36 40 / 80%);
+--glass-panel: rgb(37 38 42 / 94%);
+--glass-rim: rgb(255 255 255 / 15%);
+--glass-line: rgb(255 255 255 / 9%);
+--glass-light: rgb(255 255 255 / 5.5%);
+--glass-tint: rgb(255 255 255 / 2.5%);
+--glass-hover: rgb(255 255 255 / 9%);
+--glass-depth: rgb(0 0 0 / 34%);
+--glass-rim-hot: rgb(255 255 255 / 78%);
+--glass-rim-mid: rgb(255 255 255 / 24%);
+}
+
+/* Keep the 3D About page full-width immediately during Swup transitions (before page CSS loads). */
+.main-content-body:has(#about-3d-realm),.main-content:has(#about-3d-realm),.page-template-container:has(#about-3d-realm),.page-template-content:has(#about-3d-realm) {
+padding: 0 !important;
+margin: 0 !important;
+width: 100% !important;
+max-width: none !important;
+}
+.main-content:has(#about-3d-realm) {
+transition-property: color, background-color, box-shadow, border-color !important;
+}
+
+body .category-list-content .all-category-list { align-items: flex-start; padding-left: 0; }
+body .category-list-content .all-category-list > li:not(:has(.category-toggle)) { cursor: default; }
+.all-category-list .category-toggle {
+display: inline-grid;
+place-items: center;
+width: 34px;
+height: 34px;
+margin-left: 8px;
+vertical-align: middle;
+color: var(--default-text-color);
+font-size: 14px;
+background: var(--glass-wash) var(--glass-fill);
+box-shadow: var(--glass-shadow);
+border: 0;
+border-radius: 50%;
+cursor: pointer;
+transition: var(--control-motion);
+}
+.all-category-list .category-toggle:active { scale: .92; }
+.all-category-list .category-toggle i { transition: rotate 240ms var(--glide); }
+.all-category-list .category-toggle[aria-expanded="true"] i { rotate: 180deg; }
+.category-panel {
+display: grid;
+grid-template-rows: 0fr;
+visibility: hidden;
+transition: grid-template-rows 300ms var(--glide), visibility 0s 300ms;
+}
+.category-toggle[aria-expanded="true"] + .category-panel {
+grid-template-rows: 1fr;
+visibility: visible;
+transition-delay: 0s;
+}
+.category-panel > .all-category-list-child {
+min-height: 0;
+overflow: hidden;
+margin: 0 0 0 6px;
+padding: 0 0 0 12px;
+font-size: 1.05rem;
+font-weight: 450;
+border-left: 2px solid var(--border-color);
+}
+.category-panel .all-category-list-item { padding: 10px 0 2px; }
+.category-panel .all-category-list-count { font-size: .85rem; }
+.category-panel .category-toggle { width: 28px; height: 28px; }
+
+/* Preserve page geometry, avoid a filter for each card in long feeds. */
+body .home-article-list .home-article-item,body .home-sidebar-container :is(.sidebar-links, .sidebar-content),body .friends-link-container li > a > div,body .category-list-content .all-category-list > .all-category-list-item,body .article-nav :is(.article-prev, .article-next) {
+background-color: var(--glass-panel) !important;
+background-image: var(--glass-wash);
+box-shadow: var(--glass-shadow);
+transition: var(--control-motion);
+}
+body .home-content-container .home-article-list .home-article-item {
+border-radius: 22px;
+background-color: color-mix(in srgb, var(--glass-panel) 90%, transparent) !important;
+}
+body .home-article-list .home-article-item > .absolute {
+background: var(--glass-fill) var(--glass-wash);
+box-shadow: var(--glass-shadow);
+color: var(--second-text-color);
+border-radius: 999px;
+}
+.home-article-item .home-article-thumbnail { border-radius: 22px 22px 0 0; }
+.home-article-list .home-article-item .home-article-thumbnail img {
+transition: scale 600ms var(--glide);
+}
+.home-article-item .home-article-title a { transition: color 180ms ease; }
+body .friends-link-container li > a > div { border-radius: 16px; }
+body .article-nav :is(.article-prev, .article-next) { border-radius: 14px; }
+body .home-banner-container :is(.social-contacts, .aspect-square),body .navbar-container,body .navbar-container .navbar-drawer,body .search-pop-overlay .search-popup,body .side-tools-container .right-bottom-tools,body .paginator a,body .article-tools-list li,body .markdown-body a.button {
+background-color: var(--glass-fill) !important;
+background-image: var(--glass-wash);
+box-shadow: var(--glass-shadow) !important;
+-webkit-backdrop-filter: saturate(155%) blur(18px);
+backdrop-filter: saturate(155%) blur(18px);
+}
+body .navbar-container { box-shadow: inset 0 -1px var(--glass-line), 0 5px 22px -10px var(--glass-depth) !important; }
+body .navbar-container .navbar-drawer, body .search-pop-overlay .search-popup {
+background-color: var(--glass-panel) !important;
+}
+body .navbar-container .navbar-drawer {
+transition: transform 340ms var(--glide), visibility 0s 340ms;
+visibility: hidden;
+overscroll-behavior: contain;
+}
+body.navbar-drawer-show .navbar-container .navbar-drawer {
+visibility: visible;
+transition-delay: 0s;
+}
+.navbar-container .navbar-drawer [data-target].hidden { display: none; }
+.navbar-container .navbar-drawer [data-target]:not(.hidden) {
+animation: glass-reveal 230ms var(--glide);
+}
+.navbar-container .navbar-list .navbar-item > a {
+position: relative;
+border-radius: 999px;
+transition: var(--control-motion);
+}
+.navbar-container .navbar-list .navbar-item > a::after { display: none; }
+.navbar-container .navbar-list .navbar-item > a:is(.active, :focus-visible),.navbar-container .navbar-list .navbar-item:hover > a {
+background: var(--glass-hover);
+box-shadow: inset 0 1px var(--glass-rim), 0 0 0 1px var(--glass-line);
+}
+#swup .navbar-container .navbar-list .navbar-item .sub-menu {
+padding: 8px;
+max-height: min(65vh, 32rem);
+overflow-y: auto;
+background: var(--glass-panel) var(--glass-wash);
+border-radius: 18px;
+box-shadow: var(--glass-lift);
+opacity: 0;
+visibility: hidden;
+transform-origin: 50% 0;
+translate: 0 -4px;
+scale: .97;
+transition: opacity 160ms, translate 240ms var(--glide), scale 240ms var(--glide), visibility 0s 160ms;
+}
+#swup .navbar-container .navbar-list .navbar-item:is(:hover,:focus-within) .sub-menu {
+visibility: visible;
+opacity: 1;
+translate: 0;
+scale: 1;
+transition-delay: 0s;
+}
+.navbar-container .navbar-list .sub-menu li a::after { display: none; }
+.navbar-container .navbar-list .sub-menu li a:focus-visible { background-color: var(--glass-hover); }
+
+/* No permanent compositing layers on the page. Only the active surface catches light. */
+:is(.home-article-item, .friends-link-container li > a > div, .all-category-list > li,.right-bottom-tools, .paginator a, .markdown-body a.button, .r-card, .game-item-card,.digest-card, .realm-btn, .dock-chip, .proj-action-btn, .game-filter-btn) {
+position: relative;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+.glass-lit::before,.glass-lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 155px 96px at var(--gx) var(--gy), var(--glass-light), transparent);
+  opacity: .52;
+  animation: glass-light-in 180ms ease-out;
+}
+/* The narrow light on the rim is brighter than the reflection across text. */
+@supports (mask-composite: exclude) {
+  .glass-lit::after {
+    padding: 1.5px;
+    background: radial-gradient(180px circle at var(--gx) var(--gy), var(--glass-rim-hot), var(--glass-rim-mid) 45%, transparent);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: .9;
+  }
+}
+@supports not (mask-composite: exclude) {
+  .glass-lit::after { content: none; }
+}
+.glass-lit.glass-leaving::before, .glass-lit.glass-leaving::after { opacity: 0; transition: opacity 180ms ease; }
+@keyframes glass-light-in { from { opacity: 0; } }
+body .home-article-list .home-article-item:is(:hover,:focus-within),body .friends-link-container li:is(:hover,:focus-within) > a > div,body .category-list-content .all-category-list > .all-category-list-item:hover,body .article-nav :is(.article-prev, .article-next):hover {
+  translate: 0 -4px;
+  transform: none;
+  box-shadow: var(--glass-lift);
+}
+.home-article-item:hover .home-article-thumbnail img { scale: 1.035; }
+.home-article-item:hover .home-article-title a { color: var(--primary-color); }
+body .home-sidebar-container .links:hover,.archive-list-container .article-title:hover,.post-toc .nav-link:hover { translate: 3px 0; }
+}
+
+/* Native presses also work on touch screens, without pointer tracking. */
+body :is(.right-bottom-tools, .paginator a, .article-tools-list li, .home-banner-container .aspect-square,.sidebar-links .links, .navbar-container .search, .navbar-bar, .social-contact-item,.markdown-body a.button, .post-tags-box .tag-item, .tagcloud-content .tag-list li a,.copy-button, .fold-button, .popup-btn-close, .search-input-field-pre, .archive-list-container .article-title,.post-toc .nav-link, .tool-dark-light-toggle i, .aplayer .aplayer-icon) {
+transition: var(--control-motion);
+touch-action: manipulation;
+}
+body .post-toc .nav-link { display: inline-block; }
+body .tagcloud-content .tag-list li a {
+filter: none !important;
+background-color: var(--glass-panel);
+background-image: var(--glass-wash);
+box-shadow: var(--glass-shadow);
+}
+body .home-banner-container .social-contact-item a { display: flex; }
+body .side-tools-container .right-bottom-tools,body .post-tools-container .article-tools-list li,body .paginator :is(a, .current) { border-radius: 15px; }
+body .paginator .current { box-shadow: var(--glass-shadow); }
+body .sidebar-links .links:hover { background-color: var(--glass-hover) !important; }
+body :is(.side-tools-container .right-bottom-tools,.article-tools-list li,.paginator a):hover {
+background-color: var(--primary-color) !important;
+box-shadow: var(--glass-lift) !important;
+color: white;
+}
+body :is(.side-tools-container .right-bottom-tools,.article-tools-list li,.paginator a):hover i { color: inherit; }
+body .side-tools-container .hidden-tools-list {
+transition: translate 270ms var(--glide), opacity 180ms ease, visibility 0s 220ms;
+transform: none;
+translate: 0 12px;
+visibility: hidden;
+}
+body .side-tools-container .hidden-tools-list.show {
+visibility: visible;
+translate: 0;
+transition-delay: 0s;
+}
+body .right-side-tools-container { transition: opacity 200ms ease, visibility 0s; }
+body .page-container .right-side-tools-container.hide {
+visibility: hidden;
+transition: opacity 180ms ease, visibility 0s 180ms;
+}
+body .highlight-container:is(:hover,:focus-within) :is(.copy-button, .fold-button) { opacity: 1; }
+body :is(.copy-button, .fold-button):hover { background-color: var(--glass-hover); }
+@media (hover: hover) and (pointer: fine) {
+body :is(.right-bottom-tools, .paginator a, .article-tools-list li, .home-banner-container .aspect-square,.social-contact-item, .markdown-body a.button, .post-tags-box .tag-item, .navbar-container .search,.tagcloud-content .tag-list li a):hover {
+  translate: 0 -2px;
+  scale: 1.035;
+  transform: none;
+}
+}
+body :is(.right-bottom-tools, .paginator a, .article-tools-list li, .home-banner-container .aspect-square,.sidebar-links .links, .navbar-item > a, .navbar-container .search, .navbar-bar, .social-contact-item,.markdown-body a.button, .post-tags-box .tag-item, .tagcloud-content .tag-list li a,.copy-button, .fold-button, .popup-btn-close, .search-input-field-pre, .aplayer .aplayer-icon):active {
+translate: 0 1px;
+scale: .94;
+transform: none;
+transition-duration: 85ms;
+}
+body .home-article-item:has(a:active), body .friends-link-container li:active > a > div {
+translate: 0 1px;
+scale: .992;
+transition-duration: 100ms;
+}
+body :is(a,button,[role="button"],input,summary):focus-visible {
+outline: 2px solid var(--primary-color);
+outline-offset: 3px;
+}
+body .search-pop-overlay {
+transition: background-color 200ms ease, visibility 0s 220ms;
+}
+body .search-pop-overlay.active {
+background: rgb(9 16 36 / 32%);
+transition-delay: 0s;
+}
+body .search-pop-overlay .search-popup {
+border-radius: 24px;
+overflow: hidden;
+opacity: 0;
+transform: translateY(-10px) scale(.98);
+transition: transform 220ms var(--glide), opacity 160ms ease;
+}
+body .search-pop-overlay.active .search-popup { opacity: 1; transform: none; }
+body .search-pop-overlay .search-popup .search-header {
+background: var(--glass-hover);
+box-shadow: inset 0 -1px var(--glass-line);
+gap: 6px;
+}
+body .search-pop-overlay .search-input-container { min-width: 0; }
+body .search-pop-overlay .search-header:focus-within { box-shadow: inset 0 -2px var(--primary-color); }
+body .search-pop-overlay .search-popup #search-result { overscroll-behavior: contain; }
+body .search-result-list li { transition: background-color 160ms ease; border-radius: 12px; }
+body .search-result-list li:is(:hover,:focus-within) { background-color: var(--glass-hover); }
+body .image-viewer-container { transition: opacity 190ms ease, visibility 0s 200ms; opacity: 0; }
+body .image-viewer-container.active { opacity: 1; transition-delay: 0s; }
+body .image-viewer-container img {
+touch-action: none;
+user-select: none;
+border-radius: 12px;
+transition: opacity 160ms ease;
+}
+body .image-viewer-container.active img { animation: glass-reveal 220ms var(--glide); }
+body .progress-bar-container .scroll-progress-bar {
+width: 100%;
+transform-origin: left;
+transform: scaleX(0);
+transition: transform 90ms linear;
+}
+@keyframes glass-reveal {
+from { opacity: 0; translate: 0 6px; }
+to { opacity: 1; translate: 0; }
+}
+html:root {
+--swup-slide-theme-translate: 10px;
+--swup-slide-theme-duration-fade: 160ms;
+--swup-slide-theme-duration-slide: 240ms;
+}
+html.is-changing :is(.transition-fade, .transition-fade-up, .transition-fade-down, .swup-transition-main) {
+transition: opacity 170ms ease, transform 240ms var(--glide);
+}
+html.is-changing.is-leaving :is(.transition-fade, .transition-fade-up, .transition-fade-down, .swup-transition-main) {
+transition-duration: 130ms;
+}
+html.is-animating .transition-fade-up { transform: translateY(10px); }
+html.is-animating .transition-fade-down { transform: translateY(-10px); }
+
+@media (pointer: coarse) {
+body .navbar-container .navbar-content .right .mobile .icon-item { width: 40px; height: 40px; margin-left: 2px; }
+body .highlight-container :is(.copy-button,.fold-button) { opacity: 1; }
+body .side-tools-container .right-bottom-tools { width: 42px; height: 42px; margin-bottom: 6px; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+body { --glass-fill: var(--background-color); --glass-panel: var(--background-color); }
+body #swup * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+html, body, body *, body *::before, body *::after {
+  scroll-behavior: auto !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  transition-delay: 0s !important;
+}
+html.is-animating .main-content-body,html.is-animating .transition-fade-down,body #swup :is(.home-article-item, .right-bottom-tools, .paginator a, .article-tools-list li, .tag-list li a,.social-contact-item, .navbar-item > a, .sidebar-links .links, .markdown-body a.button, .search, .navbar-bar) {
+  translate: none !important;
+  scale: none !important;
+  transform: none !important;
+}
+}
