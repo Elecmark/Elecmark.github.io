@@ -2717,23 +2717,122 @@
     cpuWarmBack.position.set(0.5, 0.4, -2.1);
     group.add(cpuKeyLight, cpuFillLight, cpuWarmBack);
 
-    // 10) Outer Liquid-Metal Gyroscope Rings (refined & clear of CPU corners!)
-    const chromeMat = makeLiquidMetalMat(0xe2e8f0, 0x0f766e, 0.14, 0.88);
-    const tealChromeMat = makeLiquidMetalMat(0x5eead4, 0x10b981, 0.48, 0.92);
-
-    const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.026, 28, 128), chromeMat);
-    const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.020, 24, 128), tealChromeMat);
-    const ringC = new THREE.Mesh(new THREE.TorusGeometry(1.96, 0.016, 20, 128), chromeMat);
-    ringB.rotation.x = Math.PI / 3;
-    ringC.rotation.y = Math.PI / 3;
-
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2;
-      const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), tealChromeMat);
-      node.position.set(Math.cos(a) * 1.58, Math.sin(a) * 1.58, 0);
-      ringA.add(node);
+    // 10) 8 Orbiting Beveled 3D Glossy Tech-Skill Tiles with Color-Matched Comet Trails (no gyroscope rings!)
+    function makeSkillRoundedSquare(size, r) {
+      const h = size / 2;
+      const s = new THREE.Shape();
+      s.moveTo(-h + r, -h);
+      s.lineTo(h - r, -h);
+      s.quadraticCurveTo(h, -h, h, -h + r);
+      s.lineTo(h, h - r);
+      s.quadraticCurveTo(h, h, h - r, h);
+      s.lineTo(-h + r, h);
+      s.quadraticCurveTo(-h, h, -h, h - r);
+      s.lineTo(-h, -h + r);
+      s.quadraticCurveTo(-h, -h, -h + r, -h);
+      return s;
     }
-    group.add(ringA, ringB, ringC);
+
+    const skillFrameGeo = new THREE.ExtrudeGeometry(makeSkillRoundedSquare(0.54, 0.12), {
+      depth: 0.05,
+      bevelEnabled: true,
+      bevelThickness: 0.022,
+      bevelSize: 0.02,
+      bevelSegments: 5,
+      curveSegments: 14,
+    });
+    skillFrameGeo.translate(0, 0, -0.025);
+
+    const sInner = 0.485;
+    const sHalf = sInner / 2;
+    const skillFaceGeo = new THREE.ShapeGeometry(makeSkillRoundedSquare(sInner, 0.105), 14);
+    const sUv = skillFaceGeo.attributes.uv;
+    for (let k = 0; k < sUv.count; k++) {
+      sUv.setXY(k, (sUv.getX(k) + sHalf) / sInner, (sUv.getY(k) + sHalf) / sInner);
+    }
+    sUv.needsUpdate = true;
+
+    const skillTexLoader = new THREE.TextureLoader();
+    const skillOrbits = [
+      { img: "/about/assets/skill-ue.webp",        radius: 1.72, tilt: [0.34, 0.16, 0.24],   head: 0xe2e8f0, tail: 0x38bdf8, bezel: 0x334155, speed: 0.50,  phase: 0.2,  roll: -0.10 },
+      { img: "/about/assets/skill-unity.webp",     radius: 1.90, tilt: [-0.36, 0.28, -0.34], head: 0xf8fafc, tail: 0x94a3b8, bezel: 0x475569, speed: -0.46, phase: 1.0,  roll: 0.12  },
+      { img: "/about/assets/skill-cpp.webp",       radius: 2.08, tilt: [0.46, -0.26, -0.18], head: 0x60a5fa, tail: 0x1d4ed8, bezel: 0x1e3a8a, speed: 0.42,  phase: 1.85, roll: -0.08 },
+      { img: "/about/assets/skill-python.webp",    radius: 1.82, tilt: [-0.26, -0.36, 0.42], head: 0xffd43b, tail: 0x3776ab, bezel: 0x1e40af, speed: -0.44, phase: 2.7,  roll: 0.11  },
+      { img: "/about/assets/skill-blender.webp",   radius: 2.18, tilt: [0.22, 0.44, -0.44],  head: 0xfb923c, tail: 0x2563eb, bezel: 0x9a3412, speed: 0.38,  phase: 3.55, roll: -0.12 },
+      { img: "/about/assets/skill-photoshop.webp", radius: 1.98, tilt: [-0.48, -0.16, -0.26],head: 0x31a8ff, tail: 0x0284c7, bezel: 0x075985, speed: -0.40, phase: 4.35, roll: 0.09  },
+      { img: "/about/assets/skill-gpt.webp",       radius: 2.12, tilt: [0.16, -0.46, 0.38],  head: 0x34d399, tail: 0x059669, bezel: 0x065f46, speed: 0.44,  phase: 5.15, roll: -0.11 },
+      { img: "/about/assets/skill-gemini.webp",    radius: 1.78, tilt: [-0.18, 0.48, 0.28],  head: 0x60a5fa, tail: 0xa855f7, bezel: 0x581c87, speed: -0.48, phase: 5.9,  roll: 0.10  },
+    ];
+
+    const skillOrbitItems = [];
+    skillOrbits.forEach((cfg) => {
+      const planeGroup = new THREE.Group();
+      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+
+      const armGroup = new THREE.Group();
+      const trailSteps = 26;
+      const trailPos = new Float32Array(trailSteps * 3);
+      const trailCol = new Float32Array(trailSteps * 3);
+      const cHead = new THREE.Color(cfg.head);
+      const cTail = new THREE.Color(cfg.tail);
+      const cMix = new THREE.Color();
+      const dir = Math.sign(cfg.speed) || 1;
+      for (let j = 0; j < trailSteps; j++) {
+        const u = j / (trailSteps - 1);
+        const dAng = -dir * j * 0.052;
+        trailPos[j * 3] = cfg.radius * Math.cos(dAng);
+        trailPos[j * 3 + 1] = 0;
+        trailPos[j * 3 + 2] = -cfg.radius * Math.sin(dAng);
+        cMix.copy(cHead).lerp(cTail, Math.min(1, u * 1.35));
+        const k = (1 - u) ** 2;
+        trailCol[j * 3] = cMix.r * k;
+        trailCol[j * 3 + 1] = cMix.g * k;
+        trailCol[j * 3 + 2] = cMix.b * k;
+      }
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
+      trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
+      armGroup.add(
+        new THREE.Line(
+          trailGeo,
+          new THREE.LineBasicMaterial({
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.88,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          })
+        )
+      );
+
+      const tex = skillTexLoader.load(cfg.img);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const tileGroup = new THREE.Group();
+      const tileTilt = new THREE.Group();
+      const bezelMat = makeLiquidMetalMat(0xe2e8f0, cfg.bezel, 0.24, 0.78);
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.14,
+        metalness: 0.04,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+      });
+      const frameMesh = new THREE.Mesh(skillFrameGeo, bezelMat);
+      const frontFace = new THREE.Mesh(skillFaceGeo, faceMat);
+      frontFace.position.z = 0.048;
+      const backFace = new THREE.Mesh(skillFaceGeo, faceMat);
+      backFace.rotation.y = Math.PI;
+      backFace.position.z = -0.048;
+      tileTilt.add(frameMesh, frontFace, backFace);
+      tileGroup.add(tileTilt);
+      tileGroup.position.set(cfg.radius, 0, 0);
+
+      armGroup.add(tileGroup);
+      planeGroup.add(armGroup);
+      group.add(planeGroup);
+      skillOrbitItems.push({ armGroup, tileGroup, tileTilt, speed: cfg.speed, phase: cfg.phase, roll: cfg.roll });
+    });
+
     group.add(createGlowSprite("#10b981", 5.0, 0.36));
 
     // Heroic front-facing 3/4 tilt so brushed metal IHS catches studio reflections smoothly
@@ -2744,12 +2843,11 @@
       cpuPivot.rotation.x = -0.20 + Math.cos(t * 0.42) * 0.18;
       cpuPivot.rotation.z = Math.sin(t * 0.35) * 0.08;
       siliconDie.material.emissiveIntensity = 0.62 + Math.sin(t * 2.2) * 0.18;
-      ringA.rotation.x = t * 0.52;
-      ringA.rotation.y = t * 0.28;
-      ringB.rotation.y = -t * 0.64;
-      ringB.rotation.z = t * 0.24;
-      ringC.rotation.x = -t * 0.36;
-      ringC.rotation.z = -t * 0.42;
+      for (const item of skillOrbitItems) {
+        item.armGroup.rotation.y = item.phase + t * item.speed;
+        item.tileGroup.lookAt(camera.position);
+        item.tileTilt.rotation.z = item.roll + Math.sin(t * 1.4 + item.phase) * 0.06;
+      }
     });
     return group;
   }
@@ -3380,7 +3478,7 @@
           <div class="netease-company">网易互娱（广州）</div>
           <div class="netease-role">技术策划 · Technical Designer</div>
           <div style="font-size:12px;color:var(--realm-text-muted);margin-top:4px;">
-            <i class="fa-regular fa-calendar"></i> 2026.06 - 至今
+            <i class="fa-regular fa-calendar"></i> 2026.11 - 至今
           </div>
         </div>
       </div>
