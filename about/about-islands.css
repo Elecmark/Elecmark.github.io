@@ -1345,6 +1345,41 @@ body.dark-mode .game-item-cat {
     justify-content: center;
   }
 
+  .realm-hud-bottom {
+    left: 8px;
+    right: 8px;
+    bottom: 12px;
+  }
+
+  .realm-dock {
+    padding: 4px;
+    gap: 2px;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .realm-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  #about-3d-realm .dock-chip {
+    padding: 5px 7px;
+    min-height: 32px;
+    gap: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #about-3d-realm .dock-chip-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+  }
+
   .realm-hint {
     display: none;
   }
@@ -1356,6 +1391,14 @@ body.dark-mode .game-item-cat {
 
   .r-grid-2 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 390px) {
+  #about-3d-realm .dock-chip {
+    padding: 5px 5.5px;
+    font-size: 10.5px;
+    gap: 3.5px;
   }
 }
 
@@ -1448,7 +1491,7 @@ body.dark-mode .game-item-cat {
 @media (pointer: coarse) {
   #about-3d-realm :is(.realm-btn, .drawer-close, .proj-action-btn, .game-filter-btn) { min-height: 38px; }
   #about-3d-realm :is(.drawer-close, .realm-btn) { min-width: 38px; justify-content: center; }
-  #about-3d-realm .dock-chip { min-height: 34px; padding: 6px 10px; }
+  #about-3d-realm .dock-chip { min-height: 32px; }
   #about-3d-realm .island-pin { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
