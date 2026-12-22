@@ -1244,7 +1244,9 @@ body.dark-mode .game-item-cat {
   }
 }
 
-@media (max-width: 900px) {
+/* Bottom-sheet drawer ONLY on portrait mobile or very narrow screens (<=560px).
+   Landscape phones / foldables (e.g. iPhone Duo / iPad split-view) keep the right-side drawer! */
+@media (max-width: 560px), (max-width: 900px) and (orientation: portrait) {
   .realm-drawer {
     top: auto;
     left: 10px;
@@ -1265,7 +1267,21 @@ body.dark-mode .game-item-cat {
   .realm-drawer.is-open {
     transform: translateY(0);
   }
+}
 
+/* Compact landscape (e.g. foldable / phone landscape 561px–900px): keep drawer on the RIGHT */
+@media (min-width: 561px) and (max-width: 900px) and (orientation: landscape) {
+  .realm-drawer {
+    top: 56px;
+    bottom: 62px;
+    right: 14px;
+    width: 55%;
+    min-width: 300px;
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 900px) {
   .realm-digest {
     grid-template-columns: 1fr;
     padding: 16px 12px 28px;
@@ -1336,10 +1352,10 @@ body.dark-mode .game-item-cat {
 }
 
 /* Compact viewport height (e.g. 150%-175% browser zoom on laptops!) */
-@media (max-height: 620px) and (min-width: 901px) {
+@media (max-height: 620px) and (orientation: landscape) and (min-width: 561px) {
   .realm-drawer {
     top: 54px;
-    bottom: 54px;
+    bottom: 58px;
   }
 }
 

@@ -2832,21 +2832,27 @@
     }
   }
 
+  const bottomSheetMq = window.matchMedia("(max-width: 560px), (max-width: 900px) and (orientation: portrait)");
+  function isBottomDrawerLayout() {
+    return bottomSheetMq.matches;
+  }
+
   function focusOnItem(item) {
     const aspect = state.width / Math.max(1, state.height);
+    const bottomSheet = isBottomDrawerLayout();
     state.targetCam.tx = item.pos[0];
     state.targetCam.ty = item.pos[1] + 0.12;
     state.targetCam.tz = item.pos[2];
-    state.targetCam.dist = state.width < 900 ? 8.8 : 7.8;
+    state.targetCam.dist = bottomSheet ? 8.8 : 7.8;
     if (item.projectData) {
-      const available = state.width >= 900 ? aspect * 0.43 : aspect;
+      const available = !bottomSheet ? aspect * 0.43 : aspect;
       state.targetCam.dist = Math.max(8.3, 7.2 / Math.max(0.35, available));
     }
     state.targetCam.pitch = 0.2;
-    // Place the focused 3D model cleanly in the left ~42% showcase column beside the 55vw drawer!
-    if (state.width >= 900) {
+    // Right-side drawer on desktop & landscape foldables/phones; bottom sheet only on portrait/narrow screens.
+    if (!bottomSheet) {
       const halfVisW = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * state.targetCam.dist * aspect;
-      // Drawer covers ~56% on the right, so left showcase center is at -28% of full width
+      // Drawer covers ~55% on the right, so left showcase center is at -27.5% of full width
       state.targetCam.shiftX = halfVisW * 0.54;
     } else {
       state.targetCam.shiftX = 0;
@@ -3564,7 +3570,7 @@
       const x = (1 + projVec.x) * width / 2;
       const y = (1 - projVec.y) * height / 2;
       const hidden = !entry.wrapper.visible || projVec.z >= 1 || projVec.z <= -1 ||
-        (active && width < 900) || x < 0 || x > width || y < 0 || y > height;
+        (active && isBottomDrawerLayout()) || x < 0 || x > width || y < 0 || y > height;
       pin.classList.toggle("is-hidden", hidden);
       if (hidden) continue;
       pin.classList.toggle("is-hovered", state.hoveredId === item.id);
@@ -3689,8 +3695,9 @@
       entry.inner.scale.setScalar(nextScale);
 
       if (item.projectData) continue;
-      // On narrow mobile focus, spotlight only the selected planet above the bottom drawer.
-      entry.wrapper.visible = !(state.width < 900 && state.selectedId && !isSelected);
+      const bottomSheet = isBottomDrawerLayout();
+      // On portrait/narrow bottom-sheet focus, spotlight only the selected planet above the drawer.
+      entry.wrapper.visible = !(bottomSheet && state.selectedId && !isSelected);
       const pinEl = pinNodes.get(item.id);
       if (pinEl) {
         const yAnchor = item.pinBelow && !isSelected ? item.pinY : Math.abs(item.pinY);
@@ -3710,7 +3717,7 @@
           pinEl.style.zIndex = String(Math.round(500 - distToCam * 10));
           pinEl.classList.toggle("is-hovered", isHovered);
           pinEl.classList.toggle("is-active", isSelected);
-          const hideDuringFocus = state.selectedId && (state.selectedId !== item.id || state.width < 900);
+          const hideDuringFocus = state.selectedId && (state.selectedId !== item.id || bottomSheet);
           pinEl.classList.toggle("is-hidden", !!hideDuringFocus);
         } else {
           pinEl.classList.add("is-hidden");
