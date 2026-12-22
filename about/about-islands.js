@@ -1897,27 +1897,179 @@
 
     group.add(logoPivot);
 
-    // Flowing Liquid-Gold Orbital Halo Ring + Glossy Ruby Sparks
-    const goldMat = makeLiquidMetalMat(0xfcd34d, 0x92400e, 0.25, 0.65);
-    const orbitGroup = new THREE.Group();
-    orbitGroup.rotation.set(1.26, 0.16, -0.22);
-    orbitGroup.add(new THREE.Mesh(new THREE.TorusGeometry(2.16, 0.026, 24, 128), goldMat));
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2;
-      const spark = new THREE.Mesh(
-        new THREE.SphereGeometry(0.095, 24, 24),
-        makeLiquidMetalMat(0xfef08a, 0xef4444, 0.85, 0.7)
-      );
-      spark.position.set(Math.cos(a) * 2.16, Math.sin(a) * 2.16, 0);
-      orbitGroup.add(spark);
+    // 5 Orbiting Glossy 3D Rounded-Square NetEase Game App Icons with Color-Matched Comet Trails (no rings!)
+    function makeRoundedSquare(size, r) {
+      const h = size / 2;
+      const s = new THREE.Shape();
+      s.moveTo(-h + r, -h);
+      s.lineTo(h - r, -h);
+      s.quadraticCurveTo(h, -h, h, -h + r);
+      s.lineTo(h, h - r);
+      s.quadraticCurveTo(h, h, h - r, h);
+      s.lineTo(-h + r, h);
+      s.quadraticCurveTo(-h, h, -h, h - r);
+      s.lineTo(-h, -h + r);
+      s.quadraticCurveTo(-h, -h, -h + r, -h);
+      return s;
     }
-    group.add(orbitGroup);
+
+    const tileFrameGeo = new THREE.ExtrudeGeometry(makeRoundedSquare(0.62, 0.14), {
+      depth: 0.055,
+      bevelEnabled: true,
+      bevelThickness: 0.024,
+      bevelSize: 0.022,
+      bevelSegments: 5,
+      curveSegments: 14,
+    });
+    tileFrameGeo.translate(0, 0, -0.0275);
+
+    const innerSize = 0.56;
+    const innerHalf = innerSize / 2;
+    const tileFaceGeo = new THREE.ShapeGeometry(makeRoundedSquare(innerSize, 0.12), 14);
+    const uvAttr = tileFaceGeo.attributes.uv;
+    for (let k = 0; k < uvAttr.count; k++) {
+      uvAttr.setXY(k, (uvAttr.getX(k) + innerHalf) / innerSize, (uvAttr.getY(k) + innerHalf) / innerSize);
+    }
+    uvAttr.needsUpdate = true;
+
+    const texLoader = new THREE.TextureLoader();
+    const gameOrbits = [
+      {
+        img: "/about/assets/game-marvel-rivals.webp",
+        radius: 2.02,
+        tilt: [0.34, 0.18, 0.28],
+        headColor: 0xfacc15,
+        tailColor: 0x3b5bdb,
+        bezelEmissive: 0x854d0e,
+        speed: 0.48,
+        phase: 0.25,
+        cardRoll: -0.14,
+      },
+      {
+        img: "/about/assets/game-onmyoji.webp",
+        radius: 2.22,
+        tilt: [-0.4, 0.32, -0.36],
+        headColor: 0xff6b95,
+        tailColor: 0xdc2626,
+        bezelEmissive: 0x9f1239,
+        speed: -0.43,
+        phase: 1.55,
+        cardRoll: 0.12,
+      },
+      {
+        img: "/about/assets/game-sea-of-remnants.webp",
+        radius: 2.42,
+        tilt: [0.46, -0.28, -0.22],
+        headColor: 0xf43f8e,
+        tailColor: 0x9333ea,
+        bezelEmissive: 0x701a75,
+        speed: 0.39,
+        phase: 2.85,
+        cardRoll: -0.1,
+      },
+      {
+        img: "/about/assets/game-eggy-party.webp",
+        radius: 2.14,
+        tilt: [-0.28, -0.38, 0.44],
+        headColor: 0xfde047,
+        tailColor: 0x38bdf8,
+        bezelEmissive: 0x0369a1,
+        speed: -0.46,
+        phase: 4.1,
+        cardRoll: 0.15,
+      },
+      {
+        img: "/about/assets/game-where-winds-meet.webp",
+        radius: 2.52,
+        tilt: [0.22, 0.44, -0.48],
+        headColor: 0xeab354,
+        tailColor: 0x92581d,
+        bezelEmissive: 0x78350f,
+        speed: 0.35,
+        phase: 5.35,
+        cardRoll: -0.12,
+      },
+    ];
+
+    const gameOrbitItems = [];
+    gameOrbits.forEach((cfg) => {
+      const planeGroup = new THREE.Group();
+      planeGroup.rotation.set(cfg.tilt[0], cfg.tilt[1], cfg.tilt[2]);
+
+      const armGroup = new THREE.Group();
+      const trailSteps = 28;
+      const trailPos = new Float32Array(trailSteps * 3);
+      const trailCol = new Float32Array(trailSteps * 3);
+      const cHead = new THREE.Color(cfg.headColor);
+      const cTail = new THREE.Color(cfg.tailColor);
+      const cMix = new THREE.Color();
+      const dir = Math.sign(cfg.speed) || 1;
+      for (let j = 0; j < trailSteps; j++) {
+        const u = j / (trailSteps - 1);
+        const dAng = -dir * j * 0.056;
+        trailPos[j * 3] = cfg.radius * Math.cos(dAng);
+        trailPos[j * 3 + 1] = 0;
+        trailPos[j * 3 + 2] = -cfg.radius * Math.sin(dAng);
+        cMix.copy(cHead).lerp(cTail, Math.min(1, u * 1.35));
+        const k = (1 - u) ** 2;
+        trailCol[j * 3] = cMix.r * k;
+        trailCol[j * 3 + 1] = cMix.g * k;
+        trailCol[j * 3 + 2] = cMix.b * k;
+      }
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
+      trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
+      armGroup.add(
+        new THREE.Line(
+          trailGeo,
+          new THREE.LineBasicMaterial({
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          })
+        )
+      );
+
+      const tex = texLoader.load(cfg.img);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const tileGroup = new THREE.Group();
+      const tileTilt = new THREE.Group();
+      const bezelMat = makeLiquidMetalMat(0xfdf2eb, cfg.bezelEmissive, 0.22, 0.72);
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.14,
+        metalness: 0.02,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+      });
+      const frameMesh = new THREE.Mesh(tileFrameGeo, bezelMat);
+      const frontFace = new THREE.Mesh(tileFaceGeo, faceMat);
+      frontFace.position.z = 0.054;
+      const backFace = new THREE.Mesh(tileFaceGeo, faceMat);
+      backFace.rotation.y = Math.PI;
+      backFace.position.z = -0.054;
+      tileTilt.add(frameMesh, frontFace, backFace);
+      tileGroup.add(tileTilt);
+      tileGroup.position.set(cfg.radius, 0, 0);
+
+      armGroup.add(tileGroup);
+      planeGroup.add(armGroup);
+      group.add(planeGroup);
+      gameOrbitItems.push({ armGroup, tileGroup, tileTilt, speed: cfg.speed, phase: cfg.phase, cardRoll: cfg.cardRoll });
+    });
+
     group.add(createGlowSprite("#ef4444", 6.6, 0.68));
 
     animators.push((t) => {
       logoPivot.rotation.y = Math.sin(t * 0.65) * 0.45;
       logoPivot.rotation.x = Math.sin(t * 0.45) * 0.08;
-      orbitGroup.rotation.z = t * 0.42;
+      for (const item of gameOrbitItems) {
+        item.armGroup.rotation.y = item.phase + t * item.speed;
+        item.tileGroup.lookAt(camera.position);
+        item.tileTilt.rotation.z = item.cardRoll + Math.sin(t * 1.4 + item.phase) * 0.07;
+      }
     });
     return group;
   }
