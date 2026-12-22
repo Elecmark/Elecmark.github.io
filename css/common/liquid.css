@@ -115,21 +115,24 @@ transition: scale 600ms var(--glide);
 .home-article-item .home-article-title a { transition: color 180ms ease; }
 body .friends-link-container li > a > div { border-radius: 16px; }
 body .article-nav :is(.article-prev, .article-next) { border-radius: 14px; }
-body .home-banner-container :is(.social-contacts, .aspect-square),body .navbar-container,body .navbar-container .navbar-drawer,body .search-pop-overlay .search-popup,body .side-tools-container .right-bottom-tools,body .paginator a,body .article-tools-list li,body .markdown-body a.button {
+body .home-banner-container :is(.social-contacts, .aspect-square),body .navbar-container .navbar-drawer,body .search-pop-overlay .search-popup,body .side-tools-container .right-bottom-tools,body .paginator a,body .article-tools-list li,body .markdown-body a.button {
 background-color: var(--glass-fill) !important;
 background-image: var(--glass-wash);
 box-shadow: var(--glass-shadow) !important;
 -webkit-backdrop-filter: saturate(155%) blur(18px);
 backdrop-filter: saturate(155%) blur(18px);
 }
-body .navbar-container { box-shadow: inset 0 -1px var(--glass-line), 0 5px 22px -10px var(--glass-depth) !important; }
 body .navbar-container .navbar-drawer, body .search-pop-overlay .search-popup {
 background-color: var(--glass-panel) !important;
 }
 body .navbar-container .navbar-drawer {
 transition: transform 340ms var(--glide), visibility 0s 340ms;
 visibility: hidden;
+pointer-events: none;
 overscroll-behavior: contain;
+}
+body.navbar-drawer-show .navbar-container .navbar-drawer,body.navbar-drawer-show .navbar-container .window-mask {
+pointer-events: auto;
 }
 body.navbar-drawer-show .navbar-container .navbar-drawer {
 visibility: visible;
@@ -139,28 +142,204 @@ transition-delay: 0s;
 .navbar-container .navbar-drawer [data-target]:not(.hidden) {
 animation: glass-reveal 230ms var(--glide);
 }
-.navbar-container .navbar-list .navbar-item > a {
+
+/* ==========================================================================
+ Dynamic Island Floating Pill Navbar (Light & Dark adaptive)
+ ========================================================================== */
+:root {
+--island-bg: rgba(252, 252, 254, 0.82);
+--island-border: rgba(20, 20, 26, 0.09);
+--island-stroke: rgba(20, 20, 26, 0.13);
+--island-active: rgba(20, 20, 26, 0.075);
+--island-muted: rgba(20, 20, 26, 0.62);
+--island-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 26px -10px rgba(15, 23, 42, 0.15);
+--island-shadow-scrolled: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 34px -8px rgba(15, 23, 42, 0.22);
+}
+html.dark {
+--island-bg: rgba(20, 20, 22, 0.82);
+--island-border: rgba(255, 255, 255, 0.11);
+--island-stroke: rgba(255, 255, 255, 0.14);
+--island-active: rgba(255, 255, 255, 0.11);
+--island-muted: rgba(245, 245, 248, 0.62);
+--island-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 30px -10px rgba(0, 0, 0, 0.56);
+--island-shadow-scrolled: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 14px 38px -8px rgba(0, 0, 0, 0.72);
+}
+@keyframes island-gradient-shift {
+0% { background-position: 0 0, 0% 50%; }
+50% { background-position: 0 0, 100% 50%; }
+100% { background-position: 0 0, 0% 50%; }
+}
+
+body .page-container .main-content-container .main-content-header {
+pointer-events: none;
+background: transparent !important;
+height: auto !important;
+}
+body .navbar-container {
+pointer-events: none;
+background: transparent !important;
+background-image: none !important;
+box-shadow: none !important;
+-webkit-backdrop-filter: none !important;
+backdrop-filter: none !important;
+height: auto !important;
+padding: 12px 16px 0 !important;
+align-items: flex-start !important;
+justify-content: center !important;
+transition: padding-top 240ms var(--glide);
+}
+body.navbar-shrink .navbar-container {
+padding-top: 8px !important;
+}
+body .navbar-container .window-mask {
+pointer-events: none;
+}
+
+/* Inner Floating Pill */
+body .navbar-container .navbar-content,body .navbar-container .navbar-content.has-home-banner,html.is-animating body .navbar-container .transition-navbar {
+pointer-events: auto;
+display: inline-flex !important;
+align-items: center !important;
+justify-content: center !important;
+gap: 4px;
+width: auto !important;
+max-width: calc(100vw - 24px) !important;
+height: auto !important;
+padding: 6px 8px;
+border-radius: 9999px;
+background: var(--island-bg) !important;
+border: 1px solid var(--island-border);
+box-shadow: var(--island-shadow);
+-webkit-backdrop-filter: blur(18px) saturate(165%);
+backdrop-filter: blur(18px) saturate(165%);
+transition: padding 240ms var(--glide), box-shadow 240ms ease, background-color 220ms ease, border-color 220ms ease;
+}
+body.navbar-shrink .navbar-container .navbar-content {
+padding: 5px 7px;
+box-shadow: var(--island-shadow-scrolled);
+}
+
+/* Left Logo Ring + Brand Name + Divider */
+body .navbar-container .navbar-content .left {
+display: inline-flex;
+align-items: center;
+gap: 0;
+min-width: 0;
+}
+body .navbar-container .navbar-content .left .logo-image {
+width: 36px !important;
+height: 36px !important;
+margin-right: 9px !important;
+padding: 2px;
+border-radius: 9999px !important;
+background: linear-gradient(90deg, #89AACC 0%, #4E85BF 100%);
+flex-shrink: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: transform 260ms var(--glide), background 320ms ease;
+}
+body .navbar-container .navbar-content .left .logo-image:hover {
+transform: scale(1.09);
+background: linear-gradient(270deg, #89AACC 0%, #4E85BF 100%);
+}
+body .navbar-container .navbar-content .left .logo-image img {
+width: 100% !important;
+height: 100% !important;
+border-radius: 9999px !important;
+object-fit: cover;
+background: var(--background-color);
+padding: 2px;
+box-sizing: border-box;
+}
+body .navbar-container .navbar-content .left .logo-title,body .navbar-container .navbar-content .left .logo-title h1 {
+font-size: 0.94rem !important;
+font-weight: 600 !important;
+letter-spacing: -0.015em;
+line-height: 1 !important;
+color: var(--first-text-color);
+white-space: nowrap;
+transform: none !important;
+}
+body .navbar-container .navbar-content .left::after {
+content: "";
+display: block;
+width: 1px;
+height: 20px;
+background: var(--island-stroke);
+margin: 0 4px 0 12px;
+flex-shrink: 0;
+}
+
+/* Center Nav Links */
+body .navbar-container .navbar-content .right .desktop .navbar-list {
+display: flex;
+align-items: center;
+gap: 3px !important;
+}
+body .navbar-container .navbar-list .navbar-item {
+float: none !important;
 position: relative;
-border-radius: 999px;
+font-size: 0.85rem;
+}
+body .navbar-container .navbar-list .navbar-item > a {
+position: relative;
+display: inline-flex !important;
+align-items: center;
+gap: 6px;
+padding: 7px 14px !important;
+border-radius: 9999px !important;
+font-size: 0.84rem;
+font-weight: 500;
+line-height: 1.15;
+white-space: nowrap;
+color: var(--island-muted);
 transition: var(--control-motion);
 }
-.navbar-container .navbar-list .navbar-item > a::after { display: none; }
-.navbar-container .navbar-list .navbar-item > a:is(.active, :focus-visible),.navbar-container .navbar-list .navbar-item:hover > a {
-background: var(--glass-hover);
-box-shadow: inset 0 1px var(--glass-rim), 0 0 0 1px var(--glass-line);
+body .navbar-container .navbar-list .navbar-item > a i {
+font-size: 0.82rem;
+opacity: 0.85;
 }
+body .navbar-container .navbar-list .navbar-item > a .fa-chevron-down {
+font-size: 0.68rem;
+margin-left: -1px;
+}
+.navbar-container .navbar-list .navbar-item > a::after { display: none !important; }
+.navbar-container .navbar-list .navbar-item > a:is(.active, :focus-visible),.navbar-container .navbar-list .navbar-item:hover > a {
+color: var(--first-text-color) !important;
+background: var(--island-active) !important;
+box-shadow: none !important;
+}
+
+/* Invisible hover bridge so moving into floating submenu never closes it */
+body .navbar-container .navbar-list .navbar-item:has(.sub-menu)::after {
+content: "";
+position: absolute;
+left: 0;
+right: 0;
+top: 100%;
+height: 14px;
+}
+
+/* Floating Glass Submenu under Dynamic Island */
 #swup .navbar-container .navbar-list .navbar-item .sub-menu {
-padding: 8px;
+top: calc(100% + 12px);
+margin-top: 0 !important;
+min-width: 156px;
+padding: 6px !important;
 max-height: min(65vh, 32rem);
 overflow-y: auto;
-background: var(--glass-panel) var(--glass-wash);
-border-radius: 18px;
-box-shadow: var(--glass-lift);
+background: var(--island-bg) !important;
+border: 1px solid var(--island-border);
+border-radius: 18px !important;
+box-shadow: var(--island-shadow-scrolled) !important;
+-webkit-backdrop-filter: blur(20px) saturate(165%);
+backdrop-filter: blur(20px) saturate(165%);
 opacity: 0;
 visibility: hidden;
 transform-origin: 50% 0;
-translate: 0 -4px;
-scale: .97;
+translate: 0 -6px;
+scale: .96;
 transition: opacity 160ms, translate 240ms var(--glide), scale 240ms var(--glide), visibility 0s 160ms;
 }
 #swup .navbar-container .navbar-list .navbar-item:is(:hover,:focus-within) .sub-menu {
@@ -170,8 +349,94 @@ translate: 0;
 scale: 1;
 transition-delay: 0s;
 }
-.navbar-container .navbar-list .sub-menu li a::after { display: none; }
-.navbar-container .navbar-list .sub-menu li a:focus-visible { background-color: var(--glass-hover); }
+.navbar-container .navbar-list .sub-menu li a {
+border-radius: 11px !important;
+padding: 8px 14px !important;
+font-size: 0.84rem !important;
+font-weight: 500;
+color: var(--island-muted) !important;
+}
+.navbar-container .navbar-list .sub-menu li a::after { display: none !important; }
+.navbar-container .navbar-list .sub-menu li a:is(:hover, :focus-visible) {
+color: var(--first-text-color) !important;
+background-color: var(--island-active) !important;
+}
+
+/* Right Action Divider + Accent-Gradient Hover Ring on Search Pill */
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item.search {
+position: relative;
+margin-left: 12px !important;
+width: 34px;
+height: 34px;
+border-radius: 9999px !important;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 0.88rem !important;
+background: var(--island-active);
+border: 1.5px solid transparent;
+transition: var(--control-motion), border-color 220ms ease, background 220ms ease;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item.search::before {
+content: "";
+position: absolute;
+left: -8px;
+top: 50%;
+transform: translateY(-50%);
+width: 1px;
+height: 20px;
+background: var(--island-stroke);
+pointer-events: none;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item.search i {
+color: var(--first-text-color);
+font-size: 0.86rem;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item.search:hover {
+background:linear-gradient(var(--island-bg), var(--island-bg)) padding-box,linear-gradient(90deg, #89AACC, #4E85BF, #89AACC) border-box;
+background-size: 100% 100%, 220% 220%;
+animation: island-gradient-shift 4s ease infinite;
+}
+
+/* Compact Mobile Dynamic Island */
+@media (max-width: 768px) {
+body .navbar-container {
+  padding: 8px 12px 0 !important;
+}
+body .navbar-container .navbar-content,body .navbar-container .navbar-content.has-home-banner {
+  padding: 4px 8px 4px 5px;
+  gap: 6px;
+}
+body .navbar-container .navbar-content .right .desktop {
+  display: none !important;
+}
+body .navbar-container .navbar-content .left .logo-image {
+  width: 32px !important;
+  height: 32px !important;
+  margin-right: 8px !important;
+}
+body .navbar-container .navbar-content .left .logo-title,body .navbar-container .navbar-content .left .logo-title h1 {
+  font-size: 0.86rem !important;
+}
+body .navbar-container .navbar-content .left::after {
+  height: 16px;
+  margin: 0 2px 0 8px;
+}
+body .navbar-container .navbar-content .right .mobile {
+  gap: 4px;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item {
+  width: 32px !important;
+  height: 32px !important;
+  margin-left: 0 !important;
+  border-radius: 9999px;
+  font-size: 14px !important;
+  transition: background-color 180ms ease;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item:hover,body .navbar-container .navbar-content .right .mobile .icon-item:active {
+  background: var(--island-active);
+}
+}
 
 /* No permanent compositing layers on the page. Only the active surface catches light. */
 :is(.home-article-item, .friends-link-container li > a > div, .all-category-list > li,.right-bottom-tools, .paginator a, .markdown-body a.button, .r-card, .game-item-card,.digest-card, .realm-btn, .dock-chip, .proj-action-btn, .game-filter-btn) {
@@ -255,7 +520,7 @@ pointer-events: auto !important;
 z-index: 1002 !important;
 transition: opacity 200ms ease;
 }
-@media (min-width: 641px) and (max-width: 1520px) {
+@media (max-width: 1520px) {
 body .home-banner-container .social-contacts { margin-right: 54px; }
 }
 /* Skip off-screen layout/paint for below-the-fold homepage cards without visual change. */
