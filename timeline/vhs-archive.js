@@ -174,7 +174,8 @@
   const maxYear = (endMonthTotal + 1) / 12;
   const spanYears = Math.max(0.25, maxYear - minYear);
 
-  // Build bottom timeline ruler with every month tick + year & month labels!
+  // Build bottom timeline ruler with every month tick, year/month labels, and color-matched dots for every post!
+  const tlPostDots = [];
   (function buildRuler() {
     ticksEl.innerHTML = "";
     const totalMonths = endMonthTotal - startMonthTotal + 1;
@@ -206,6 +207,31 @@
         ticksEl.appendChild(mlbl);
       }
     }
+
+    let postsLayer = timelineEl.querySelector(".vhs-tl-posts");
+    if (!postsLayer) {
+      postsLayer = document.createElement("div");
+      postsLayer.className = "vhs-tl-posts";
+      timelineEl.insertBefore(postsLayer, tlDotEl);
+    }
+    postsLayer.innerHTML = "";
+    POSTS.forEach((p, idx) => {
+      const pct = Math.max(0, Math.min(100, ((p.decYear - minYear) / spanYears) * 100));
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "vhs-tl-post-dot";
+      dot.style.left = pct.toFixed(3) + "%";
+      dot.style.setProperty("--dot-c", p.pal.bg);
+      dot.setAttribute("data-tip", `${p.date.slice(0, 7).replace("-", ".")} · ${p.short}`);
+      dot.setAttribute("aria-label", `${p.date} ${p.title}`);
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (detailOpen) return;
+        jumpToPostIdx(idx);
+      });
+      postsLayer.appendChild(dot);
+      tlPostDots.push(dot);
+    });
   })();
 
   // Build Index Drawer grouped by year (newest first)
@@ -281,6 +307,8 @@
         el.style.setProperty("--sp-ink", pal.spInk);
         el.style.setProperty("--cv-bg", pal.bg);
         el.style.setProperty("--cv-ink", pal.ink);
+        if (tlPostDots[p.idx]) tlPostDots[p.idx].style.setProperty("--dot-c", pal.bg);
+        if (p.idx === activeIdx) tlDotEl.style.setProperty("--active-c", pal.bg);
       };
       if (cvImg.complete && cvImg.naturalWidth > 0) applyTapeAvg();
       else cvImg.addEventListener("load", applyTapeAvg, { once: true });
@@ -439,6 +467,8 @@
     slideText(capSubEl, p.subline, dir, speed);
     slideText(capYearEl, `${p.date} — ${p.genre}`, dir, speed);
     footerPosEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+    tlDotEl.style.setProperty("--active-c", p.pal.bg);
+    tlPostDots.forEach((dot, i) => dot.classList.toggle("is-active", i === idx));
     indexListEl.querySelectorAll(".vhs-idx-row").forEach((row) => {
       row.classList.toggle("is-active", Number(row.dataset.jump) === idx);
     });
