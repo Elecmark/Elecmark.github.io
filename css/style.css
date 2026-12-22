@@ -6223,15 +6223,18 @@ html.dark, body.dark-mode {
 --glass-rim-mid: rgb(255 255 255 / 24%);
 }
 
-/* Keep the 3D About page full-width immediately during Swup transitions (before page CSS loads). */
-.main-content-body:has(#about-3d-realm),.main-content:has(#about-3d-realm),.page-template-container:has(#about-3d-realm),.page-template-content:has(#about-3d-realm) {
+/* Keep full-bleed interactive scenes full-width immediately during Swup transitions. */
+.main-content-body:has(#about-3d-realm, #folio-room, #vhs-archive),.main-content:has(#about-3d-realm, #folio-room, #vhs-archive),.page-template-container:has(#about-3d-realm, #folio-room, #vhs-archive),.page-template-content:has(#about-3d-realm, #folio-room, #vhs-archive) {
 padding: 0 !important;
 margin: 0 !important;
 width: 100% !important;
 max-width: none !important;
 }
-.main-content:has(#about-3d-realm) {
+.main-content:has(#about-3d-realm, #folio-room, #vhs-archive) {
 transition-property: color, background-color, box-shadow, border-color !important;
+}
+.main-content-container:has(#folio-room, #vhs-archive) .main-content-footer {
+display: none !important;
 }
 
 body .category-list-content .all-category-list { align-items: flex-start; padding-left: 0; }
