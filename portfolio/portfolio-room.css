@@ -48,7 +48,7 @@
 
   position: relative;
   width: 100%;
-  height: calc(100dvh - 70px);
+  height: 100dvh;
   min-height: 540px;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, var(--paper) 100%);
@@ -123,7 +123,7 @@ body.dark-mode #folio-room::before {
    ========================================================================== */
 .folio-topbar {
   position: absolute;
-  top: clamp(12px, 1.8vh, 20px);
+  top: clamp(18px, 2.2vh, 24px);
   left: clamp(18px, 2.4vw, 34px);
   right: clamp(18px, 2.4vw, 34px);
   z-index: 25;
@@ -1236,13 +1236,13 @@ body.dark-mode #folio-room::before {
    ========================================================================== */
 @media (max-width: 1120px) {
   #folio-room {
-    height: calc(100dvh - 63px);
+    height: 100dvh;
   }
 }
 
 @media (max-width: 760px) {
   #folio-room {
-    height: calc(100dvh - 56px);
+    height: 100dvh;
   }
   .folio-counter,
   .folio-hints,
@@ -1250,8 +1250,8 @@ body.dark-mode #folio-room::before {
     display: none;
   }
   .folio-topbar {
-    grid-template-columns: 1fr auto;
-    top: 10px;
+    justify-content: flex-end;
+    top: 58px;
   }
   .folio-wordmark {
     font-size: 18px;

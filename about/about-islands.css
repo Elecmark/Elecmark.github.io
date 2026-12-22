@@ -124,11 +124,11 @@ body.dark-mode #about-3d-realm {
   display: none !important;
 }
 
-/* Full-Bleed 3D Stage — fills 100% width and full viewport height below navbar */
+/* Full-Bleed 3D Stage — fills 100% width and full viewport height under Dynamic Island */
 .realm-stage {
   position: relative;
   width: 100%;
-  height: calc(100dvh - 70px);
+  height: 100dvh;
   min-height: 460px;
   border-radius: 0;
   overflow: hidden;
@@ -266,7 +266,7 @@ body.dark-mode #about-3d-realm {
 /* Top Floating HUD */
 .realm-hud-top {
   position: absolute;
-  top: clamp(10px, 1.8vh, 18px);
+  top: 14px;
   left: clamp(12px, 2vw, 24px);
   right: clamp(12px, 2vw, 24px);
   z-index: 12;
@@ -380,7 +380,7 @@ body.dark-mode #about-3d-realm {
 /* Sub-Galaxy Mode Banner */
 .realm-sub-banner {
   position: absolute;
-  top: clamp(58px, 8vh, 72px);
+  top: 72px;
   left: 50%;
   transform: translateX(-50%) translateY(-10px);
   z-index: 10;
@@ -1238,9 +1238,18 @@ body.dark-mode .game-item-cat {
 }
 
 /* Responsive & Multi-Zoom Adaptations */
+@media (max-width: 1220px) {
+  .realm-hud-top {
+    top: 66px;
+  }
+  .realm-sub-banner {
+    top: 112px;
+  }
+}
+
 @media (max-width: 1120px) {
   .realm-stage {
-    height: calc(100dvh - 63px);
+    height: 100dvh;
   }
 }
 
@@ -1254,8 +1263,8 @@ body.dark-mode .game-item-cat {
     bottom: 10px;
     width: auto;
     max-width: none;
-    height: 58%;
-    max-height: calc(100% - 210px);
+    height: 56%;
+    max-height: calc(100% - 240px);
     min-height: 240px;
     transform: translateY(calc(100% + 24px));
   }
@@ -1272,7 +1281,7 @@ body.dark-mode .game-item-cat {
 /* Compact landscape (e.g. foldable / phone landscape 561px–900px): keep drawer on the RIGHT */
 @media (min-width: 561px) and (max-width: 900px) and (orientation: landscape) {
   .realm-drawer {
-    top: 56px;
+    top: 108px;
     bottom: 62px;
     right: 14px;
     width: 55%;
@@ -1290,11 +1299,11 @@ body.dark-mode .game-item-cat {
 
 @media (max-width: 720px) {
   .realm-stage {
-    height: calc(100dvh - 56px);
+    height: 100dvh;
   }
 
   .realm-hud-top {
-    top: 10px;
+    top: 58px;
     left: 10px;
     right: 10px;
     flex-wrap: nowrap;
@@ -1354,16 +1363,12 @@ body.dark-mode .game-item-cat {
 /* Compact viewport height (e.g. 150%-175% browser zoom on laptops!) */
 @media (max-height: 620px) and (orientation: landscape) and (min-width: 561px) {
   .realm-drawer {
-    top: 54px;
+    top: 102px;
     bottom: 58px;
   }
 }
 
 @media (max-height: 620px) {
-  .realm-hud-top {
-    top: 8px;
-  }
-
   .realm-hud-bottom {
     bottom: 8px;
     gap: 4px;

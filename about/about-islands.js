@@ -2858,9 +2858,9 @@
       state.targetCam.shiftX = 0;
       // Portrait / narrow mobile: drawer sits at the bottom (~58% height, leaving >=210px top strip).
       // Frame the focused 3D model squarely in the open showcase window ABOVE the bottom drawer!
-      const drawerH = Math.min(state.height * 0.58, Math.max(240, state.height - 210));
-      const drawerTop = Math.max(150, state.height - drawerH - 10);
-      const hudBottom = state.width <= 720 ? 54 : 62;
+      const drawerH = Math.min(state.height * 0.56, Math.max(240, state.height - 240));
+      const drawerTop = Math.max(180, state.height - drawerH - 10);
+      const hudBottom = state.width <= 720 ? 104 : 114;
       const stripH = Math.max(120, drawerTop - hudBottom);
       const stripCenterY = hudBottom + stripH * 0.5;
       const targetNdcY = 1 - (2 * stripCenterY) / Math.max(1, state.height);
