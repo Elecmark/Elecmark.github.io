@@ -453,9 +453,19 @@
     wakeGlass(650);
   }
 
+  function isLiteDevice() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches);
+  }
+
   function mountSearchGlass() {
+    if (!bar || !panel) return;
+    if (isLiteDevice()) {
+      bar.setAttribute('data-glass-lite', 'shell');
+      panel.setAttribute('data-glass-lite', 'panel');
+      return;
+    }
     const gs = window.EMGlassSurface;
-    if (!gs || !bar || !panel) return;
+    if (!gs) return;
     if (!barGlass) {
       barGlass = gs.mountSurface(bar, {
         look: {

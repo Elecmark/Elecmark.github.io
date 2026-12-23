@@ -1317,7 +1317,7 @@ const paintsOf = style =>
 
 const maskOf = style => vendor(style, 'mask-image') || 'none';
 
-const inStage = node => node.closest('[data-glass-stage]') !== null;
+const inStage = node => node.closest('[data-glass-stage]') !== null || node.hasAttribute('data-glass-ignore');
 
 const isRaised = node =>
   node === document.fullscreenElement ||
@@ -2960,11 +2960,14 @@ const drawSheet = (sheet, stage, now) => {
     busy = !sheet.shown;
     Object.assign(sheet, { sign, inkDue: true, shown: true });
   }
-  return readInk(sheet, stage, now) || sheet.plate.live || busy;
+  const ref = readInk(sheet, stage, now) || busy;
+  if (sheet.plate.live && !ref && now >= (engine.liveDue || 0)) return true;
+  return ref;
 };
 
-const catchFrames = stage => {
+const catchFrames = (stage, now) => {
   engine.turn++;
+  if (now && now < engine.liveDue) return;
   for (const { root } of engine.pages.values()) {
     for (const node of root.getElementsByTagName('canvas')) {
       if (!films.get(node)?.known && !inStage(node) && node.width && node.height) keepFrame(node, stage);
@@ -2978,9 +2981,9 @@ const update = (stage, now) => {
   engine.time = now;
   engine.dpr = Math.min(window.devicePixelRatio || 1, 3);
   engine.turns.clear();
-  engine.resting = performance.now() < engine.due;
+  engine.resting = performance.now() < engine.due || now < (engine.liveDue || 0);
   engine.spent = 0;
-  catchFrames(stage);
+  catchFrames(stage, now);
   for (const sheet of engine.sheets.values()) {
     sheet.watch();
     if (sheet.visible) busy = measureSheet(sheet, dt) || busy;
@@ -2990,6 +2993,14 @@ const update = (stage, now) => {
     for (const sheet of page.order) busy = drawSheet(sheet, stage, now) || busy;
   }
   stage.flush();
+  // Throttle live canvas backdrop captures (~4.5fps) so animated WebGL backgrounds never saturate CPU/GPU
+  if (!engine.resting) {
+    let hasLive = false;
+    for (const sheet of engine.sheets.values()) {
+      if (sheet.visible && sheet.plate.live) { hasLive = true; break; }
+    }
+    if (hasLive) engine.liveDue = now + 220;
+  }
   // Firefox reads a whole canvas back from the GPU for every copy. Copies that fit in a frame run every
   // frame. Slower ones rest for twice the time they went over, so the page keeps its frame rate.
   if (engine.spent > 12) engine.due = performance.now() + Math.min(250, (engine.spent - 12) * 2);

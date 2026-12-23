@@ -957,7 +957,74 @@ html.dark .paginator[data-fg-bar="1"] .page-number.current,
 body.dark-mode .paginator[data-fg-bar="1"] .page-number.current { color: #ffffff !important; font-weight: 700; }
 
 /* ============================================================================
-   Seamless Dynamic-Island Liquid Glass Search UI (GlassGroup merge=22)
+   GPU-Composited Native CSS Liquid Glass (Mobile 60fps Lite Mode + Feed Pills)
+   ============================================================================ */
+[data-glass-lite="shell"],
+[data-glass-lite="pill"],
+[data-glass-lite="panel"] {
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 250, 255, 0.56) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1.4px 0.6px rgba(255, 255, 255, 0.96),
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.14),
+    0 8px 24px -8px rgba(15, 23, 42, 0.20) !important;
+  animation: none !important;
+}
+[data-glass-lite="panel"] {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.76) 100%) !important;
+  box-shadow:
+    inset 0 1.5px 0.6px rgba(255, 255, 255, 0.96),
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.12),
+    0 20px 50px -14px rgba(15, 23, 42, 0.28) !important;
+}
+html.dark [data-glass-lite="shell"],
+html.dark [data-glass-lite="pill"],
+html.dark [data-glass-lite="panel"],
+body.dark-mode [data-glass-lite="shell"],
+body.dark-mode [data-glass-lite="pill"],
+body.dark-mode [data-glass-lite="panel"] {
+  background: linear-gradient(180deg, rgba(36, 40, 52, 0.74) 0%, rgba(18, 20, 28, 0.66) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    inset 0 1.4px 0.6px rgba(255, 255, 255, 0.34),
+    inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.45),
+    0 10px 28px -8px rgba(0, 0, 0, 0.56) !important;
+}
+html.dark [data-glass-lite="panel"],
+body.dark-mode [data-glass-lite="panel"] {
+  background: linear-gradient(165deg, rgba(28, 32, 44, 0.86) 0%, rgba(14, 16, 24, 0.82) 100%) !important;
+}
+[data-glass-lite="pill"]:active {
+  transform: scale(0.94) !important;
+  transition: transform 90ms ease !important;
+}
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg,
+html:not(.dark) body .paginator a.page-number[data-glass-lite="pill"],
+html:not(.dark) body .paginator .extend[data-glass-lite="pill"] {
+  color: #0f172a !important;
+  stroke: #0f172a !important;
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg,
+html.dark body .paginator a.page-number[data-glass-lite="pill"],
+html.dark body .paginator .extend[data-glass-lite="pill"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg {
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+}
+body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"]::before {
+  display: none !important;
+}
+
+/* ============================================================================
+   Seamless Dynamic-Island Liquid Glass Search UI
    ============================================================================ */
 /* Hide legacy Redefine search modal completely */
 body .search-pop-overlay { display: none !important; }
@@ -2190,9 +2257,9 @@ body.dark-mode .em-lgs-hints kbd {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
 })();
 </script>
-<script src="/js/glass-surface.js?v=20261223a" defer></script>
-<script src="/js/fluid-glass-pills.js?v=20261223c" defer></script>
-<script src="/js/liquid-search.js?v=20261223b" defer></script>
+<script src="/js/glass-surface.js?v=20261223b" defer></script>
+<script src="/js/fluid-glass-pills.js?v=20261223d" defer></script>
+<script src="/js/liquid-search.js?v=20261223c" defer></script>
 <script>
 (function(){
   if (window.__EM_NAV_DRAWER_KEYS__) return;

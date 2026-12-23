@@ -11,6 +11,13 @@
   function api() {
     return window.EMGlassSurface || null;
   }
+  function isLiteDevice() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches);
+  }
+  function applyLite(el, kind) {
+    if (!el) return;
+    el.setAttribute('data-glass-lite', kind || 'pill');
+  }
 
   // =========================================================================
   // 1) Segmented Capsule Bars with Real WebGL2 Gliding <GlassSurface /> Pill
@@ -282,30 +289,6 @@
       }
     },
     {
-      // Homepage post card CTA pills ("阅读全文")
-      selector: '.kr-cta-btn',
-      look: {
-        refraction: 1.05,
-        depth: 16,
-        zoom: 1.03,
-        dispersion: 0.14,
-        frost: 8,
-        saturation: 1.1,
-        shine: 1.24,
-        shadow: 0.44,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.54,
-        elasticity: 1,
-        interactive: true,
-        adaptive: false,
-        wrapContent: true
-      }
-    },
-    {
       // /about/, /portfolio/, /archives/ and article action capsule buttons
       selector: [
         '.realm-btn',
@@ -320,7 +303,8 @@
         '#vhs-index-close',
         '#vhs-detail-close',
         '.category-toggle',
-        '.markdown-body a.button'
+        '.markdown-body a.button',
+        '.article-tools-list li'
       ].join(', '),
       look: {
         refraction: 1.04,
@@ -342,31 +326,11 @@
         adaptive: false,
         wrapContent: true
       }
-    },
-    {
-      // Paginator prev/next/number buttons & article side tool circles
-      selector: '.paginator a.page-number, .paginator .extend, .article-tools-list li',
-      look: {
-        refraction: 1.04,
-        depth: 14,
-        zoom: 1.03,
-        dispersion: 0.12,
-        frost: 8,
-        shine: 1.18,
-        shadow: 0.38,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.48,
-        elasticity: 1,
-        interactive: true,
-        adaptive: false,
-        wrapContent: true
-      }
     }
   ];
+
+  // Repeating feed pills use crisp GPU-composited native CSS Liquid Glass so long-feed scroll stays 60fps
+  const LITE_ALWAYS_SELECTOR = '.kr-cta-btn, .paginator a.page-number, .paginator .extend';
 
   // =========================================================================
   // 4) Liquid Metaball <GlassGroup /> Collections (buttons melt when close!)
@@ -424,9 +388,9 @@
 
   const glideMounted = new WeakMap();
 
-  function attachGlideBar(bar, cfg) {
+  function attachGlideBar(bar, cfg, lite) {
     const gs = api();
-    if (!bar || !gs || glideMounted.has(bar)) return;
+    if (!bar || (!lite && !gs) || glideMounted.has(bar)) return;
     const cs = getComputedStyle(bar);
     if (cs.position === 'static') bar.style.position = 'relative';
     bar.setAttribute('data-fg-bar', '1');
@@ -436,11 +400,10 @@
     pill.setAttribute('aria-hidden', 'true');
     bar.prepend(pill);
 
-    // Mount real WebGL2 GlassSurface onto the gliding selection capsule!
-    const surf = gs.mountSurface(pill, {
-      look: cfg.look,
-      piece: cfg.piece
-    });
+    // On desktop: real WebGL2 GlassSurface; on mobile/touch: native GPU-composited CSS Liquid Glass!
+    const surf = lite
+      ? (applyLite(pill, 'pill'), null)
+      : gs.mountSurface(pill, { look: cfg.look, piece: cfg.piece });
 
     let hovered = null;
     let firstSnap = true;
@@ -493,7 +456,7 @@
         pill.classList.add('is-visible');
       }
       // Keep WebGL2 GlassSurface awake during the glide so velocity elasticity + refraction run at 60fps!
-      gs.wake(520);
+      if (!lite && gs) gs.wake(520);
     }
 
     function sync(instant) {
@@ -548,45 +511,86 @@
 
   // Mount / unmount Liquid Glass on .navbar-drawer dynamically when opened
   function syncNavbarDrawer() {
-    const gs = api();
-    if (!gs) return;
     const drawer = document.querySelector('.navbar-container .navbar-drawer');
     if (!drawer) return;
     const open = document.body.classList.contains('navbar-drawer-show');
-    if (open) {
-      gs.mountSurface(drawer, {
-        look: {
-          refraction: 0.95,
-          depth: 22,
-          zoom: 1.0,
-          dispersion: 0.08,
-          frost: 14,
-          saturation: 1.1,
-          shine: 1.12,
-          shadow: 0.62,
-          followPointer: true
-        },
-        piece: {
-          borderRadius: 28,
-          tint: 'auto',
-          tintOpacity: 0.72,
-          elasticity: 0,
-          interactive: false,
-          adaptive: false,
-          wrapContent: false
-        }
-      });
-      gs.wake(500);
+    if (!open) return;
+    if (isLiteDevice()) {
+      applyLite(drawer, 'panel');
+      return;
     }
+    const gs = api();
+    if (!gs) return;
+    gs.mountSurface(drawer, {
+      look: {
+        refraction: 0.95,
+        depth: 22,
+        zoom: 1.0,
+        dispersion: 0.08,
+        frost: 14,
+        saturation: 1.1,
+        shine: 1.12,
+        shadow: 0.62,
+        followPointer: true
+      },
+      piece: {
+        borderRadius: 28,
+        tint: 'auto',
+        tintOpacity: 0.72,
+        elasticity: 0,
+        interactive: false,
+        adaptive: false,
+        wrapContent: false
+      }
+    });
+    gs.wake(500);
   }
 
   let scanTimer = 0;
   function scanAll() {
+    const lite = isLiteDevice();
     const gs = api();
-    if (!gs) return;
-    gs.prune();
+    if (gs) gs.prune();
 
-    // 1) Outer shell bars first so nested cutout pills recognize their parent GlassSurface
+    // Always style repeating feed pills with crisp zero-cost CSS Liquid Glass
+    document.querySelectorAll(LITE_ALWAYS_SELECTOR).forEach(el => {
+      if (el.isConnected) applyLite(el, 'pill');
+    });
+
+    if (lite) {
+      // Mobile / Touch Lite Mode: native GPU-composited CSS Liquid Glass (60fps, zero WebGL2 DOM readbacks!)
+      for (const cfg of SHELL_SURFACES) {
+        document.querySelectorAll(cfg.selector).forEach(el => {
+          if (el.isConnected) applyLite(el, 'shell');
+        });
+      }
+      for (const cfg of GLIDE_BARS) {
+        document.querySelectorAll(cfg.container).forEach(bar => {
+          if (!bar.isConnected) return;
+          if (!glideMounted.has(bar)) attachGlideBar(bar, cfg, true);
+          else glideMounted.get(bar).sync(false);
+        });
+      }
+      for (const cfg of BUTTON_SURFACES) {
+        document.querySelectorAll(cfg.selector).forEach(el => {
+          if (!el.isConnected || el.closest('.search-pop-overlay')) return;
+          applyLite(el, 'pill');
+        });
+      }
+      for (const cfg of GLASS_GROUPS) {
+        document.querySelectorAll(cfg.container).forEach(container => {
+          container.querySelectorAll(cfg.items).forEach(item => {
+            if (item.isConnected) applyLite(item, 'pill');
+          });
+        });
+      }
+      syncNavbarDrawer();
+      return;
+    }
+
+    if (!gs) return;
+
+    // Desktop Full Mode: authentic WebGL2 <GlassSurface /> on primary chrome & interactive pills
     for (const cfg of SHELL_SURFACES) {
       document.querySelectorAll(cfg.selector).forEach(el => {
         if (!el.isConnected) return;
@@ -594,26 +598,22 @@
       });
     }
 
-    // 2) Gliding selection capsules inside segmented bars
     for (const cfg of GLIDE_BARS) {
       document.querySelectorAll(cfg.container).forEach(bar => {
         if (!bar.isConnected) return;
-        if (!glideMounted.has(bar)) attachGlideBar(bar, cfg);
+        if (!glideMounted.has(bar)) attachGlideBar(bar, cfg, false);
         else glideMounted.get(bar).sync(false);
       });
     }
 
-    // 3) Standalone interactive capsule buttons
     for (const cfg of BUTTON_SURFACES) {
       document.querySelectorAll(cfg.selector).forEach(el => {
         if (!el.isConnected) return;
-        // Skip hidden elements inside collapsed modals/drawers until shown
         if (el.closest('.search-pop-overlay')) return;
         gs.mountSurface(el, { look: cfg.look, piece: cfg.piece });
       });
     }
 
-    // 4) Liquid metaball groups (e.g. bottom-right floating circular tool pills)
     for (const cfg of GLASS_GROUPS) {
       document.querySelectorAll(cfg.container).forEach(container => {
         if (!container.isConnected) return;

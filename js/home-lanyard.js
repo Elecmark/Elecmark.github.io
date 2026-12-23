@@ -60,7 +60,8 @@
   const RING_TUBE = 0.0135;
   const EYELET_RADIUS = 0.036;
   const CLAMP_BODY = 0.15;
-  const FACE_WIDTH = 1024;
+  const isCompactViewport = () => window.innerWidth <= 768 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  const FACE_WIDTH = isCompactViewport() ? 640 : 1024;
   const BAND_COLUMNS = [0, 0.07, 0.93, 1];
   const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
   const FLIP_SPIN = 9;
@@ -435,13 +436,17 @@
     return along / across;
   }
 
-  // Razor-sharp 1024x1440 clean glossy PVC card + tactile matte die-cut vinyl/paper sticker avatar & typography
+  // Razor-sharp clean glossy PVC card + tactile matte die-cut vinyl/paper sticker avatar & typography
   function paintFrontFace(canvasEl, roughCanvasEl, clearcoatCanvasEl, bumpCanvasEl, avatarImg) {
-    const W = FACE_WIDTH;
-    const H = Math.round((FACE_WIDTH * CARD_H) / CARD_W); // 1440
-    canvasEl.width = W;
-    canvasEl.height = H;
+    const W = 1024;
+    const H = Math.round((W * CARD_H) / CARD_W); // 1440 logical design coords
+    const texScale = FACE_WIDTH / W;
+    const PW = Math.round(W * texScale);
+    const PH = Math.round(H * texScale);
+    canvasEl.width = PW;
+    canvasEl.height = PH;
     const ctx = canvasEl.getContext("2d");
+    ctx.setTransform(texScale, 0, 0, texScale, 0, 0);
 
     // Clean, smooth royal-cobalt to electric-cyan glossy PVC card base
     const base = ctx.createLinearGradient(0, 0, W, H);
@@ -585,22 +590,27 @@
     };
 
     if (roughCanvasEl) {
-      roughCanvasEl.width = W;
-      roughCanvasEl.height = H;
+      roughCanvasEl.width = PW;
+      roughCanvasEl.height = PH;
+      const rctx = roughCanvasEl.getContext("2d");
+      rctx.setTransform(texScale, 0, 0, texScale, 0, 0);
       // Card PVC = smooth glossy (~0.26 -> #424242), Sticker & text = authentic matte vinyl paper (~0.84 -> #d6d6d6)
-      drawStickerMask(roughCanvasEl.getContext("2d"), "#424242", "#d6d6d6");
+      drawStickerMask(rctx, "#424242", "#d6d6d6");
     }
     if (clearcoatCanvasEl) {
-      clearcoatCanvasEl.width = W;
-      clearcoatCanvasEl.height = H;
+      clearcoatCanvasEl.width = PW;
+      clearcoatCanvasEl.height = PH;
+      const cctx = clearcoatCanvasEl.getContext("2d");
+      cctx.setTransform(texScale, 0, 0, texScale, 0, 0);
       // Card PVC = full studio clearcoat (#ffffff), Sticker & text = matte unvarnished paper (#1e1e1e)
-      drawStickerMask(clearcoatCanvasEl.getContext("2d"), "#ffffff", "#1e1e1e");
+      drawStickerMask(cctx, "#ffffff", "#1e1e1e");
     }
     if (bumpCanvasEl) {
-      bumpCanvasEl.width = W;
-      bumpCanvasEl.height = H;
+      bumpCanvasEl.width = PW;
+      bumpCanvasEl.height = PH;
       // Raised sticker thickness edge catches subtle rim light when the badge tilts!
       const bctx = bumpCanvasEl.getContext("2d");
+      bctx.setTransform(texScale, 0, 0, texScale, 0, 0);
       bctx.filter = "blur(1.5px)";
       drawStickerMask(bctx, "#000000", "#ffffff");
       bctx.filter = "none";
@@ -609,11 +619,13 @@
 
   // Clean glossy back face with subtle monochrome tone-on-tone watermark PDH logo (1:1 React Bits back aesthetic!)
   function paintBackFace(canvasEl, stampImg) {
-    const W = FACE_WIDTH;
-    const H = Math.round((FACE_WIDTH * CARD_H) / CARD_W);
-    canvasEl.width = W;
-    canvasEl.height = H;
+    const W = 1024;
+    const H = Math.round((W * CARD_H) / CARD_W);
+    const texScale = FACE_WIDTH / W;
+    canvasEl.width = Math.round(W * texScale);
+    canvasEl.height = Math.round(H * texScale);
     const ctx = canvasEl.getContext("2d");
+    ctx.setTransform(texScale, 0, 0, texScale, 0, 0);
 
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0.0, "#051876");
@@ -684,18 +696,19 @@
   }
 
   function boot(THREE) {
+    const compactInit = isCompactViewport();
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !compactInit,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: compactInit ? "default" : "high-performance",
     });
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
 
-    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const anisotropy = Math.min(compactInit ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     const environment = buildEnvironment(THREE, renderer);
     scene.environment = environment.texture;
@@ -1109,8 +1122,9 @@
 
     function frameView() {
       const aspect = view.width / view.height;
-      // Card occupies a refined ~27% of full hero viewport height (compact & tasteful in top-right!)
-      const cardHeightFraction = 0.27;
+      const mobile = view.width <= 768;
+      // Desktop: refined ~27% of viewport height; Mobile: compact ~17.5% hanging cleanly below the hero headline & above flames
+      const cardHeightFraction = mobile ? 0.175 : 0.27;
       const viewHeight = layout.height / cardHeightFraction;
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
@@ -1119,10 +1133,10 @@
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 
-      // Anchor in upper-right sky (~84% from left edge), hanging cleanly above the right clouds
-      const anchorX = 0.35 * viewWidth;
+      // Anchor in upper-right sky cleanly below Dynamic Island & headline without overlapping
+      const anchorX = (mobile ? 0.28 : 0.35) * viewWidth;
       const anchorY = viewHeight / 2 + 0.24;
-      const cardTop = viewHeight / 2 - viewHeight * 0.14;
+      const cardTop = viewHeight / 2 - viewHeight * (mobile ? 0.205 : 0.14);
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -1304,7 +1318,37 @@
 
     function swallowClick(ev) { ev.preventDefault(); ev.stopPropagation(); }
 
+    // Support touch tap & drag directly without blocking vertical page scroll outside the badge!
+    function onWindowTouchDown(ev) {
+      if (ev.pointerType === "mouse" || sim.grab) return;
+      if (!visible) return;
+      if (!toPointer(ev)) return;
+      const hit = pickCard();
+      if (!hit) return;
+      onPointerDown(ev);
+    }
+
+    function onWindowTouchMove(ev) {
+      if (!sim.grab) return;
+      onPointerMove(ev);
+    }
+
+    function onWindowTouchUp(ev) {
+      if (!sim.grab) return;
+      onPointerUp(ev);
+    }
+
+    // Prevent passive touch scroll ONLY while finger is actively dragging the lanyard card
+    function onTouchMoveBlock(ev) {
+      if (sim.grab) ev.preventDefault();
+    }
+
     window.addEventListener("pointermove", onWindowMove, { passive: true });
+    window.addEventListener("pointerdown", onWindowTouchDown, { passive: false });
+    window.addEventListener("pointermove", onWindowTouchMove, { passive: false });
+    window.addEventListener("pointerup", onWindowTouchUp, { passive: true });
+    window.addEventListener("pointercancel", onWindowTouchUp, { passive: true });
+    window.addEventListener("touchmove", onTouchMoveBlock, { passive: false });
     canvas.addEventListener("pointerdown", onPointerDown);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerup", onPointerUp);
@@ -1329,20 +1373,23 @@
       twistDamping: 3,
       grip: 45,
       gripDamping: 6,
-      breeze: 0.42,
+      breeze: compactInit ? 0 : 0.42,
     };
+
+    let rafId = 0, visible = true, last = performance.now(), time = 0;
 
     function resize() {
       view.width = Math.max(120, Math.round(wrap.clientWidth));
       view.height = Math.max(120, Math.round(wrap.clientHeight));
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const dprCap = view.width <= 768 ? 1.5 : 2;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.setSize(view.width, view.height, false);
+      physCfg.breeze = view.width <= 768 ? 0 : 0.42;
       frameView();
+      start();
     }
     resize();
     window.addEventListener("resize", resize, { passive: true });
-
-    let rafId = 0, visible = true, last = performance.now(), time = 0;
 
     function renderScene() {
       const dark = isDarkMode();
@@ -1371,6 +1418,8 @@
         placeHanging(sim, layout, false);
       }
       renderScene();
+      // On mobile/touch, auto-sleep once the badge settles (0% GPU/CPU at rest!) until touched again
+      if (physCfg.breeze === 0 && !sim.grab && sim.calm > 1.2) return;
       if (visible && !document.hidden) rafId = requestAnimationFrame(tick);
     }
 
@@ -1403,6 +1452,11 @@
       disposed = true;
       stop();
       window.removeEventListener("pointermove", onWindowMove);
+      window.removeEventListener("pointerdown", onWindowTouchDown);
+      window.removeEventListener("pointermove", onWindowTouchMove);
+      window.removeEventListener("pointerup", onWindowTouchUp);
+      window.removeEventListener("pointercancel", onWindowTouchUp);
+      window.removeEventListener("touchmove", onTouchMoveBlock);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("pointerdown", onPointerDown);

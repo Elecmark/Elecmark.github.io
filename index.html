@@ -955,7 +955,74 @@ html.dark .paginator[data-fg-bar="1"] .page-number.current,
 body.dark-mode .paginator[data-fg-bar="1"] .page-number.current { color: #ffffff !important; font-weight: 700; }
 
 /* ============================================================================
-   Seamless Dynamic-Island Liquid Glass Search UI (GlassGroup merge=22)
+   GPU-Composited Native CSS Liquid Glass (Mobile 60fps Lite Mode + Feed Pills)
+   ============================================================================ */
+[data-glass-lite="shell"],
+[data-glass-lite="pill"],
+[data-glass-lite="panel"] {
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 250, 255, 0.56) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1.4px 0.6px rgba(255, 255, 255, 0.96),
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.14),
+    0 8px 24px -8px rgba(15, 23, 42, 0.20) !important;
+  animation: none !important;
+}
+[data-glass-lite="panel"] {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.76) 100%) !important;
+  box-shadow:
+    inset 0 1.5px 0.6px rgba(255, 255, 255, 0.96),
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.12),
+    0 20px 50px -14px rgba(15, 23, 42, 0.28) !important;
+}
+html.dark [data-glass-lite="shell"],
+html.dark [data-glass-lite="pill"],
+html.dark [data-glass-lite="panel"],
+body.dark-mode [data-glass-lite="shell"],
+body.dark-mode [data-glass-lite="pill"],
+body.dark-mode [data-glass-lite="panel"] {
+  background: linear-gradient(180deg, rgba(36, 40, 52, 0.74) 0%, rgba(18, 20, 28, 0.66) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    inset 0 1.4px 0.6px rgba(255, 255, 255, 0.34),
+    inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.45),
+    0 10px 28px -8px rgba(0, 0, 0, 0.56) !important;
+}
+html.dark [data-glass-lite="panel"],
+body.dark-mode [data-glass-lite="panel"] {
+  background: linear-gradient(165deg, rgba(28, 32, 44, 0.86) 0%, rgba(14, 16, 24, 0.82) 100%) !important;
+}
+[data-glass-lite="pill"]:active {
+  transform: scale(0.94) !important;
+  transition: transform 90ms ease !important;
+}
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg,
+html:not(.dark) body .paginator a.page-number[data-glass-lite="pill"],
+html:not(.dark) body .paginator .extend[data-glass-lite="pill"] {
+  color: #0f172a !important;
+  stroke: #0f172a !important;
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg,
+html.dark body .paginator a.page-number[data-glass-lite="pill"],
+html.dark body .paginator .extend[data-glass-lite="pill"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg {
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+}
+body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"]::before {
+  display: none !important;
+}
+
+/* ============================================================================
+   Seamless Dynamic-Island Liquid Glass Search UI
    ============================================================================ */
 /* Hide legacy Redefine search modal completely */
 body .search-pop-overlay { display: none !important; }
@@ -2308,7 +2375,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       </div>
       <!-- Living GPU Cumulus Cloud Billow Canvas (preserves exact 1.40 / 1.72 parallax + organic rolling cloud edges) -->
       <div class="em-clouds-fx-wrap" aria-hidden="true">
-        <canvas class="em-fx-cv" id="em-clouds-cv"></canvas>
+        <canvas class="em-fx-cv" id="em-clouds-cv" data-glass-ignore="1"></canvas>
       </div>
     </div>
     <script data-swup-reload-script>
@@ -2385,9 +2452,6 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   pointer-events:none;
   touch-action:none;
 }
-@media (max-width: 980px){
-  .em-lanyard-wrap{ display:none !important; }
-}
 </style>
 <div id="em-lanyard-wrap" class="em-lanyard-wrap" aria-hidden="true"
   data-name="ELecmark"
@@ -2396,9 +2460,9 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   data-categories="20"
   data-posts="33"
   data-avatar="/images/em-logo.png">
-  <canvas id="em-lanyard-cv"></canvas>
+  <canvas id="em-lanyard-cv" data-glass-ignore="1"></canvas>
 </div>
-<script src="/js/home-lanyard.js?v=20261223g" data-swup-reload-script></script>
+<script src="/js/home-lanyard.js?v=20261223h" data-swup-reload-script></script>
 </section>
 <script data-swup-reload-script>
 (() => {
@@ -2512,9 +2576,10 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       tint: i % 3
     });
   }
+  const isMobilePerf = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
   const resizeStars = () => {
     if (!cv) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.0 : 2);
     cv.width = Math.max(1, Math.round(cv.clientWidth * dpr));
     cv.height = Math.max(1, Math.round(cv.clientHeight * dpr));
   };
@@ -2733,13 +2798,14 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
     return { gl, prog, buf, loc, makeTex, uploadImg, resize };
   };
 
-  // Living Flame-Tip Burning Shader (mounted directly inside .em-flames-anim)
+  // Living Flame-Tip Burning Shader (mounted directly inside .em-flames-anim; skipped on mobile so CSS WebP flames stay 60fps!)
   const flameAnimEl = q('.em-flames-anim');
   let flameFx = null;
-  if (flameAnimEl && !reduced.matches) {
+  if (flameAnimEl && !reduced.matches && !isMobilePerf) {
     const fCv = document.createElement('canvas');
     fCv.className = 'em-fx-cv';
     fCv.setAttribute('aria-hidden', 'true');
+    fCv.setAttribute('data-glass-ignore', '1');
     flameAnimEl.appendChild(fCv);
     const fx = createQuadFx(fCv, `
       precision highp float;
@@ -2826,11 +2892,11 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
     }
   }
 
-  // Living Billowing Cumulus Clouds Shader (renders all 3 clouds with organic puff rolling + exact 1.40 / 1.72 parallax!)
+  // Living Billowing Cumulus Clouds Shader (skipped on mobile so native WebP clouds stay 60fps!)
   const cloudsCv = q('#em-clouds-cv');
   const clAnim = q('.em-cloud-l-anim'), crAnim = q('.em-cloud-r-anim'), cbAnim = q('.em-cloud-b-anim');
   let cloudsFx = null;
-  if (cloudsCv && clAnim && crAnim && cbAnim && !reduced.matches) {
+  if (cloudsCv && clAnim && crAnim && cbAnim && !reduced.matches && !isMobilePerf) {
     const fx = createQuadFx(cloudsCv, `
       precision highp float;
       varying vec2 vUv;
@@ -3047,8 +3113,8 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
 <div class="kr-aurora-wrap" id="kr-aurora-wrap" aria-hidden="true">
   <div class="kr-aurora-seam"></div>
   <div class="kr-aurora-sticky">
-    <canvas class="kr-aurora-cv" id="kr-aurora-cv"></canvas>
-    <canvas class="kr-halo-cv" id="kr-halo-cv"></canvas>
+    <canvas class="kr-aurora-cv" id="kr-aurora-cv" data-glass-ignore="1"></canvas>
+    <canvas class="kr-halo-cv" id="kr-halo-cv" data-glass-ignore="1"></canvas>
   </div>
 </div>
 <script data-swup-reload-script>
@@ -3060,16 +3126,17 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   var cv = document.getElementById('kr-aurora-cv');
   if (!wrap || !cv) return;
 
-  var gl = cv.getContext('webgl', { alpha: false, antialias: true, depth: true, powerPreference: 'high-performance' })
-        || cv.getContext('experimental-webgl', { alpha: false, antialias: true, depth: true });
+  var isMobileSilk = !!(window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches);
+  var gl = cv.getContext('webgl', { alpha: false, antialias: !isMobileSilk, depth: true, powerPreference: isMobileSilk ? 'default' : 'high-performance' })
+        || cv.getContext('experimental-webgl', { alpha: false, antialias: !isMobileSilk, depth: true });
   if (!gl) return;
 
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-  var rafId = 0, running = false, disposed = false, startTs = performance.now();
+  var rafId = 0, running = false, disposed = false, startTs = performance.now(), lastDrawTs = 0;
 
-  // Single continuous sculptural 3D silk ribbon mesh (200 along scroll x 56 across width)
+  // Single continuous sculptural 3D silk ribbon mesh (desktop: 200x56, mobile: lightweight 80x24 -> 6x fewer triangles!)
   // Bounded banking (< 55 deg) -> NEVER flips or twists past 180 deg, zero self-intersection or cutoffs
-  var U_SEGS = 200, V_SEGS = 56;
+  var U_SEGS = isMobileSilk ? 80 : 200, V_SEGS = isMobileSilk ? 24 : 56;
   var verts = new Float32Array((U_SEGS + 1) * (V_SEGS + 1) * 2);
   var vp = 0;
   for (var iu = 0; iu <= U_SEGS; iu++) {
@@ -3347,7 +3414,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   var cw = 1, ch = 1;
   function resize() {
     var rect = cv.getBoundingClientRect();
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    var dpr = Math.min(window.devicePixelRatio || 1, isMobileSilk ? 1.0 : 1.75);
     var nw = Math.max(320, Math.round((rect.width || window.innerWidth) * dpr));
     var nh = Math.max(320, Math.round((rect.height || window.innerHeight) * dpr));
     if (cv.width !== nw || cv.height !== nh) {
@@ -3364,6 +3431,11 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
 
   function drawFrame(now) {
     if (disposed || !cv.isConnected) return cleanup();
+    if (isMobileSilk && lastDrawTs && now - lastDrawTs < 30) {
+      if (running && !(reduced && reduced.matches)) rafId = requestAnimationFrame(drawFrame);
+      return;
+    }
+    lastDrawTs = now;
     var isDark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark-mode');
     var t = (reduced && reduced.matches) ? 0.0 : (now - startTs) * 0.001;
 
@@ -3496,6 +3568,11 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   if (!wrap || !cv) return;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced && reduced.matches) return;
+  // Skip 6-pass mouse fluid trail completely on touch/mobile devices (no hover cursor -> big GPU win!)
+  if (window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
+    cv.style.display = 'none';
+    return;
+  }
 
   // Prefer WebGL2 half-float fluid simulation; gracefully fall back to WebGL1 half-float
   var isWebGL2 = true;
@@ -5211,9 +5288,9 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
 })();
 </script>
-<script src="/js/glass-surface.js?v=20261223a" defer></script>
-<script src="/js/fluid-glass-pills.js?v=20261223c" defer></script>
-<script src="/js/liquid-search.js?v=20261223b" defer></script>
+<script src="/js/glass-surface.js?v=20261223b" defer></script>
+<script src="/js/fluid-glass-pills.js?v=20261223d" defer></script>
+<script src="/js/liquid-search.js?v=20261223c" defer></script>
 <script>
 (function(){
   if (window.__EM_NAV_DRAWER_KEYS__) return;
