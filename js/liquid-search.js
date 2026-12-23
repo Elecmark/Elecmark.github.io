@@ -11,7 +11,8 @@
   let cachedDocs = null;
   let isOpen = false;
   let activeIdx = -1;
-  let glassGroup = null;
+  let barGlass = null;
+  let panelGlass = null;
   let closeTimer = 0;
   let debounceTimer = 0;
   let lastTrigger = null;
@@ -454,52 +455,70 @@
 
   function mountSearchGlass() {
     const gs = window.EMGlassSurface;
-    if (!gs || !dock || !bar || !panel) return;
-    if (!glassGroup) {
-      glassGroup = gs.mountGroup(dock, {
+    if (!gs || !bar || !panel) return;
+    if (!barGlass) {
+      barGlass = gs.mountSurface(bar, {
         look: {
-          merge: 22,
           refraction: 1.04,
-          depth: 22,
+          depth: 20,
           zoom: 1.0,
-          dispersion: 0.14,
+          dispersion: 0.12,
           frost: 14,
           saturation: 1.12,
           brightness: 1.0,
           shine: 1.2,
           lightAngle: 315,
-          shadow: 0.62,
+          shadow: 0.58,
           followPointer: true
-        }
-      });
-      if (glassGroup) {
-        glassGroup.addPiece(bar, {
+        },
+        piece: {
           borderRadius: 9999,
           tint: 'auto',
-          tintOpacity: 0.60,
-          elasticity: 0.45,
+          tintOpacity: 0.62,
+          elasticity: 0.35,
           interactive: false,
           adaptive: false,
           wrapContent: false
-        });
-        glassGroup.addPiece(panel, {
+        }
+      });
+    }
+    if (!panelGlass) {
+      panelGlass = gs.mountSurface(panel, {
+        look: {
+          refraction: 1.0,
+          depth: 22,
+          zoom: 1.0,
+          dispersion: 0.12,
+          frost: 14,
+          saturation: 1.12,
+          brightness: 1.0,
+          shine: 1.16,
+          lightAngle: 315,
+          shadow: 0.62,
+          followPointer: true
+        },
+        piece: {
           borderRadius: 28,
           tint: 'auto',
-          tintOpacity: 0.68,
-          elasticity: 0.25,
+          tintOpacity: 0.70,
+          elasticity: 0,
           interactive: false,
           adaptive: false,
           wrapContent: false
-        });
-      }
+        }
+      });
     }
     gs.wake(850);
   }
 
   function unmountSearchGlass() {
-    if (glassGroup) {
-      glassGroup.destroy();
-      glassGroup = null;
+    if (barGlass) {
+      barGlass.destroy();
+      barGlass = null;
+    }
+    if (panelGlass) {
+      panelGlass.destroy();
+      panelGlass = null;
     }
   }
 
