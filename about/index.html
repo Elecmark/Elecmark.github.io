@@ -773,7 +773,7 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
 })();
 </script>
 
-<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223v">
+<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223y">
 <style id="em-glass-surface-css">
 /* ============================================================================
    React Bits <GlassSurface /> & <GlassGroup /> Core Structural CSS
@@ -866,8 +866,8 @@ body.navbar-shrink .navbar-container .navbar-content {
 
 /* Detached Left Circular Logo Glass Orb */
 body .navbar-container .navbar-content .left {
-  width: 64px !important;
-  height: 64px !important;
+  width: 58px !important;
+  height: 58px !important;
   padding: 0 !important;
   border-radius: 9999px !important;
   display: inline-flex !important;
@@ -895,12 +895,12 @@ body .navbar-container .navbar-content .right .desktop {
   align-items: center !important;
 }
 
-/* Main Liquid Glass Tab Bar Capsule (3-Tier: Icon Top -> Chinese Middle -> English Bottom) */
+/* Main Liquid Glass Tab Bar Capsule (Icon on Top, Pure Chinese Label Below) */
 body .navbar-container .navbar-content .right .desktop .navbar-list {
   display: inline-flex !important;
   align-items: center !important;
   gap: 2px !important;
-  height: 66px !important;
+  height: 60px !important;
   padding: 4px 5px !important;
   margin: 0 !important;
   border-radius: 9999px !important;
@@ -909,7 +909,7 @@ body .navbar-container .navbar-content .right .desktop .navbar-list {
 body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item {
   margin: 0 !important;
   padding: 0 !important;
-  height: 58px !important;
+  height: 52px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -919,9 +919,9 @@ body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 2px !important;
+  gap: 4px !important;
   min-width: 78px !important;
-  height: 58px !important;
+  height: 52px !important;
   padding: 0 13px !important;
   border-radius: 9999px !important;
   text-decoration: none !important;
@@ -933,24 +933,16 @@ body.dark-mode body .navbar-container .navbar-content .right .desktop .navbar-li
   color: rgba(241, 245, 249, 0.74) !important;
 }
 body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a i {
-  font-size: 1.02rem !important;
+  font-size: 1.10rem !important;
   line-height: 1 !important;
-  margin: 0 0 1px !important;
+  margin: 0 !important;
   opacity: 0.94 !important;
 }
-body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-zh {
-  font-size: 0.76rem !important;
-  font-weight: 650 !important;
-  line-height: 1.08 !important;
-  letter-spacing: 0.01em !important;
-  white-space: nowrap !important;
-}
-body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-en {
-  font-size: 0.50rem !important;
-  font-weight: 500 !important;
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-lbl {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
   line-height: 1 !important;
-  letter-spacing: 0.04em !important;
-  opacity: 0.60 !important;
+  letter-spacing: 0.02em !important;
   white-space: nowrap !important;
 }
 html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible),
@@ -978,8 +970,8 @@ body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 64px !important;
-  height: 64px !important;
+  width: 58px !important;
+  height: 58px !important;
   margin: 0 !important;
   padding: 0 !important;
   border-radius: 9999px !important;
@@ -1019,7 +1011,7 @@ body.navbar-drawer-show {
   overflow: visible !important;
 }
 body .navbar-container .navbar-drawer {
-  top: 90px !important;
+  top: 84px !important;
 }
 body .navbar-container .navbar-drawer[data-glass-lite="panel"]::before,
 body .navbar-container .navbar-drawer[data-glass-lite="panel"]::after {
@@ -1936,7 +1928,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/"
-                                         title="首页 Home" aria-label="首页 Home"><i class="fa-regular fa-house fa-fw"></i><span class="em-tab-zh">首页</span><span class="em-tab-en">Home</span></a>
+                                         title="首页" aria-label="首页"><i class="fa-regular fa-house fa-fw"></i><span class="em-tab-lbl">首页</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1949,7 +1941,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class="active"
                                    href="/about"
-                                         title="关于 About" aria-label="关于 About"><i class="fa-regular fa-user fa-fw"></i><span class="em-tab-zh">关于</span><span class="em-tab-en">About</span></a>
+                                         title="关于" aria-label="关于"><i class="fa-regular fa-user fa-fw"></i><span class="em-tab-lbl">关于</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1962,7 +1954,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/portfolio/"
-                                         title="作品集 Portfolio" aria-label="作品集 Portfolio"><i class="fa-regular fa-archive fa-fw"></i><span class="em-tab-zh">作品集</span><span class="em-tab-en">Portfolio</span></a>
+                                         title="作品集" aria-label="作品集"><i class="fa-regular fa-archive fa-fw"></i><span class="em-tab-lbl">作品集</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1975,7 +1967,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/archives"
-                                         title="时间轴 Timeline" aria-label="时间轴 Timeline"><i class="fa-solid fa-timeline fa-fw"></i><span class="em-tab-zh">时间轴</span><span class="em-tab-en">Timeline</span></a>
+                                         title="时间轴" aria-label="时间轴"><i class="fa-solid fa-timeline fa-fw"></i><span class="em-tab-lbl">时间轴</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -2011,9 +2003,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
                            href="/"
                         >
-                            <span>
-                                HOME
-                            </span>
+                            <span>首页</span>
                             
                                 <i class="fa-regular fa-house fa-sm fa-fw"></i>
                             
@@ -2031,9 +2021,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full active"
                            href="/about"
                         >
-                            <span>
-                                关于ABOUT
-                            </span>
+                            <span>关于</span>
                             
                                 <i class="fa-regular fa-user fa-sm fa-fw"></i>
                             
@@ -2051,9 +2039,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
                            href="/portfolio/"
                         >
-                            <span>
-                                作品集PORTFOLIO
-                            </span>
+                            <span>作品集</span>
                             
                                 <i class="fa-regular fa-archive fa-sm fa-fw"></i>
                             
@@ -2071,9 +2057,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
                            href="/archives"
                         >
-                            <span>
-                                时间轴TIMELINE
-                            </span>
+                            <span>时间轴</span>
                             
                                 <i class="fa-solid fa-timeline fa-sm fa-fw"></i>
                             
@@ -2093,7 +2077,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
                            href="/tags"
                         >
-                            <span>标签Tags</span>
+                            <span>标签</span>
                             <i class="fa-regular fa-tags fa-sm fa-fw"></i>
                         </a>
                     </li>
@@ -2103,7 +2087,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
                            href="/categories"
                         >
-                            <span>分类Categories</span>
+                            <span>分类</span>
                             <i class="fa-regular fa-folder fa-sm fa-fw"></i>
                         </a>
                     </li>
@@ -2114,7 +2098,7 @@ body.dark-mode .em-lgs-hints kbd {
                         <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full"
                            href="/links"
                         >
-                            <span>友链FRIENDS</span>
+                            <span>友链</span>
                             <i class="fa-solid fa-link fa-sm fa-fw"></i>
                         </a>
                     </li></ul>

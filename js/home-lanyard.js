@@ -23,7 +23,7 @@
 
   const stats = {
     name: wrap.dataset.name || "ELecmark",
-    start: wrap.dataset.start || "2023/9/24 19:02:20",
+    start: wrap.dataset.start || "2003/01/08 18:06:06",
     tags: wrap.dataset.tags || "33",
     categories: wrap.dataset.categories || "20",
     posts: wrap.dataset.posts || "33",
@@ -32,8 +32,8 @@
   };
 
   function formatUptimeZh(startStr) {
-    let start = new Date(startStr || "2023/9/24 19:02:20");
-    if (isNaN(start.getTime())) start = new Date(2023, 8, 24, 19, 2, 20);
+    let start = new Date(startStr || "2003/01/08 18:06:06");
+    if (isNaN(start.getTime())) start = new Date(2003, 0, 8, 18, 6, 6);
     const now = new Date();
     let years = now.getFullYear() - start.getFullYear();
     const anniv = new Date(start.getTime());
@@ -48,7 +48,7 @@
     const mins = Math.floor(rem / 60);
     const secs = rem - mins * 60;
     const pad2 = (n) => String(n).padStart(2, "0");
-    return `${Math.max(0, years)}年 ${days}天 ${pad2(hrs)}时 ${pad2(mins)}分 ${pad2(secs)}秒`;
+    return `${Math.max(0, years)}岁 ${days}天 ${pad2(hrs)}时 ${pad2(mins)}分 ${pad2(secs)}秒`;
   }
 
   import("/about/three.module.min.js").then((THREE) => {
@@ -399,7 +399,7 @@
     return tex;
   }
 
-  // Custom woven lanyard strap (sleek matte charcoal/obsidian woven strap matching official React Bits aesthetic)
+  // Custom woven lanyard strap (deep cobalt-sapphire + pure-white monochrome PDH logo stamp + ELECMARK)
   function paintCustomStrap(canvasEl, stampImg, dark) {
     const across = 256;
     const along = 768;
@@ -409,20 +409,20 @@
 
     const bg = ctx.createLinearGradient(0, 0, across, 0);
     if (dark) {
-      bg.addColorStop(0.0, "#0b0d12");
-      bg.addColorStop(0.5, "#171b24");
-      bg.addColorStop(1.0, "#0b0d12");
+      bg.addColorStop(0.0, "#0b1a44");
+      bg.addColorStop(0.5, "#112b6e");
+      bg.addColorStop(1.0, "#0b1a44");
     } else {
-      bg.addColorStop(0.0, "#151821");
-      bg.addColorStop(0.5, "#232836");
-      bg.addColorStop(1.0, "#151821");
+      bg.addColorStop(0.0, "#143484");
+      bg.addColorStop(0.5, "#1d4ed8");
+      bg.addColorStop(1.0, "#143484");
     }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, across, along);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
     for (let y = 0; y < along; y += 5) ctx.fillRect(0, y, across, 1);
-    ctx.fillStyle = dark ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.28)";
+    ctx.fillStyle = "rgba(147, 197, 253, 0.44)";
     for (let y = 0; y < along; y += 16) {
       ctx.fillRect(across * 0.075, y, 3, 9);
       ctx.fillRect(across * 0.925 - 3, y, 3, 9);
@@ -432,10 +432,10 @@
     const logoSize = 104;
     ctx.save();
     if (stampImg && stampImg.complete && stampImg.naturalWidth > 0) {
-      ctx.globalAlpha = 0.90;
+      ctx.globalAlpha = 0.92;
       ctx.drawImage(stampImg, (across - logoSize) * 0.5, 72, logoSize, logoSize);
     } else {
-      ctx.fillStyle = "rgba(248, 250, 252, 0.90)";
+      ctx.fillStyle = "rgba(240, 248, 255, 0.92)";
       ctx.font = "700 46px 'Chillax-Variable', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -446,7 +446,7 @@
     ctx.save();
     ctx.translate(across * 0.5, 486);
     ctx.rotate(-Math.PI * 0.5);
-    ctx.fillStyle = "rgba(248, 250, 252, 0.90)";
+    ctx.fillStyle = "rgba(240, 248, 255, 0.92)";
     ctx.font = "600 54px 'Chillax-Variable', 'Inter', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -456,21 +456,8 @@
     return along / across;
   }
 
-  // Offscreen helper to tint white monochrome stamp image into dark ink for Light Mode white card
-  function buildTintedStamp(stampImg, colorHex, size) {
-    const off = document.createElement("canvas");
-    off.width = size;
-    off.height = size;
-    const octx = off.getContext("2d");
-    octx.drawImage(stampImg, 0, 0, size, size);
-    octx.globalCompositeOperation = "source-in";
-    octx.fillStyle = colorHex;
-    octx.fillRect(0, 0, size, size);
-    return off;
-  }
-
-  // Paint static front base layers (without the live ticking uptime line) so 1Hz updates cost <0.2ms!
-  function paintFrontBase(canvasEl, roughCanvasEl, clearcoatCanvasEl, bumpCanvasEl, avatarImg, dark) {
+  // Paint static front base layers (full royal-cobalt to electric-cyan card + matte die-cut sticker avatar & text)
+  function paintFrontBase(canvasEl, roughCanvasEl, clearcoatCanvasEl, bumpCanvasEl, avatarImg) {
     const W = 1024;
     const H = Math.round((W * CARD_H) / CARD_W); // 1440 logical design coords
     const texScale = FACE_WIDTH / W;
@@ -481,51 +468,36 @@
     const ctx = canvasEl.getContext("2d");
     ctx.setTransform(texScale, 0, 0, texScale, 0, 0);
 
-    // Clean glossy PVC card base: Obsidian Black (Dark) vs. Pearl White (Light)
+    // Full royal-cobalt to electric-cyan glossy PVC card base
     const base = ctx.createLinearGradient(0, 0, W, H);
-    if (dark) {
-      base.addColorStop(0.0, "#0b0d12");
-      base.addColorStop(0.52, "#11141c");
-      base.addColorStop(1.0, "#191e2a");
-    } else {
-      base.addColorStop(0.0, "#ffffff");
-      base.addColorStop(0.55, "#f7f8fb");
-      base.addColorStop(1.0, "#edf0f6");
-    }
+    base.addColorStop(0.0, "#051a80");
+    base.addColorStop(0.48, "#07239a");
+    base.addColorStop(0.82, "#0c42d2");
+    base.addColorStop(1.0, "#10a2ff");
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, W, H);
 
-    const bloom = ctx.createRadialGradient(W * 0.88, H * 0.92, 24, W * 0.86, H * 0.88, W * 0.80);
-    if (dark) {
-      bloom.addColorStop(0.0, "rgba(255, 255, 255, 0.08)");
-      bloom.addColorStop(0.55, "rgba(148, 163, 184, 0.03)");
-      bloom.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-    } else {
-      bloom.addColorStop(0.0, "rgba(148, 163, 184, 0.14)");
-      bloom.addColorStop(0.55, "rgba(203, 213, 225, 0.06)");
-      bloom.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
-    }
+    const bloom = ctx.createRadialGradient(W * 0.90, H * 0.93, 24, W * 0.88, H * 0.90, W * 0.82);
+    bloom.addColorStop(0.0, "rgba(32, 206, 255, 0.96)");
+    bloom.addColorStop(0.32, "rgba(20, 140, 255, 0.64)");
+    bloom.addColorStop(0.68, "rgba(10, 56, 205, 0.14)");
+    bloom.addColorStop(1.0, "rgba(5, 22, 120, 0.0)");
     ctx.fillStyle = bloom;
     ctx.fillRect(0, 0, W, H);
 
     const topGlow = ctx.createRadialGradient(W * 0.22, H * 0.14, 10, W * 0.22, H * 0.14, W * 0.72);
-    if (dark) {
-      topGlow.addColorStop(0.0, "rgba(255, 255, 255, 0.07)");
-      topGlow.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
-    } else {
-      topGlow.addColorStop(0.0, "rgba(255, 255, 255, 0.85)");
-      topGlow.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
-    }
+    topGlow.addColorStop(0.0, "rgba(118, 184, 255, 0.22)");
+    topGlow.addColorStop(1.0, "rgba(118, 184, 255, 0.0)");
     ctx.fillStyle = topGlow;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle crisp inner perimeter border
     roundRect2d(ctx, 28, 28, W - 56, H - 56, 62);
-    ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.10)";
+    ctx.strokeStyle = "rgba(175, 220, 255, 0.26)";
     ctx.lineWidth = 3.5;
     ctx.stroke();
 
-    // ── Tactile Die-Cut White Paper/Vinyl Sticker for the EM Avatar (matches React Bits portrait sticker!) ──
+    // ── Tactile Die-Cut White Paper/Vinyl Sticker for the EM Avatar ──
     const avSize = 338;
     const avX = (W - avSize) * 0.5;
     const avY = 236;
@@ -535,18 +507,18 @@
     const stSize = avSize + stickerPad * 2;
 
     ctx.save();
-    ctx.shadowColor = dark ? "rgba(0, 0, 0, 0.65)" : "rgba(15, 23, 42, 0.24)";
-    ctx.shadowBlur = dark ? 16 : 14;
+    ctx.shadowColor = "rgba(2, 8, 36, 0.42)";
+    ctx.shadowBlur = 14;
     ctx.shadowOffsetX = 2;
     ctx.shadowOffsetY = 5;
     traceDieCutRoundedRect(ctx, stX, stY, stSize, stSize, 86, 41);
-    ctx.fillStyle = dark ? "#f5f7fb" : "#ffffff";
+    ctx.fillStyle = "#f5f7fb";
     ctx.fill();
     ctx.restore();
 
     ctx.save();
     traceDieCutRoundedRect(ctx, stX, stY, stSize, stSize, 86, 41);
-    ctx.strokeStyle = dark ? "rgba(15, 23, 42, 0.22)" : "rgba(15, 23, 42, 0.16)";
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.18)";
     ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
@@ -573,30 +545,25 @@
     applyPaperStickerGrain(ctx, avX, avY, avSize, avSize, 97);
     ctx.restore();
 
-    // ── Crisp Matte Vinyl-Cut Sticker Typography ──
-    const primaryInk = dark ? "#f8fafc" : "#11141a";
-    const secondaryInk = dark ? "#cbd5e1" : "#475569";
-    const footerInk = dark ? "rgba(226, 232, 240, 0.78)" : "rgba(51, 65, 85, 0.82)";
-    const textShadowColor = dark ? "rgba(0, 0, 0, 0.45)" : "rgba(15, 23, 42, 0.10)";
-
+    // ── Crisp Matte Vinyl-Cut White Sticker Typography ──
     const drawStickerText = (text, x, y, font, fillColor, liftBlur) => {
       ctx.save();
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = font;
-      ctx.shadowColor = textShadowColor;
+      ctx.shadowColor = "rgba(3, 12, 48, 0.36)";
       ctx.shadowBlur = liftBlur;
       ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = dark ? 2.5 : 1.5;
+      ctx.shadowOffsetY = 2.5;
       ctx.fillStyle = fillColor;
       ctx.fillText(text, x, y);
       ctx.restore();
     };
 
-    drawStickerText(stats.name, W * 0.5, 704, "700 94px 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif", primaryInk, 6);
+    drawStickerText(stats.name, W * 0.5, 704, "700 94px 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif", "#f8fafc", 6);
 
     // Subtle divider
-    ctx.fillStyle = dark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.12)";
+    ctx.fillStyle = "rgba(186, 224, 255, 0.24)";
     ctx.fillRect(110, 902, W - 220, 2.5);
 
     // 3 Stats columns: Tags | Categories | Posts
@@ -606,12 +573,12 @@
       { num: stats.posts, label: "Posts", x: W * 0.80 },
     ];
     for (const col of cols) {
-      drawStickerText(String(col.num), col.x, 1044, "700 84px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif", primaryInk, 5);
-      drawStickerText(col.label, col.x, 1134, "500 44px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif", secondaryInk, 4);
+      drawStickerText(String(col.num), col.x, 1044, "700 84px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif", "#f8fafc", 5);
+      drawStickerText(col.label, col.x, 1134, "500 44px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif", "#e4efff", 4);
     }
 
     // Clean @Elecmark handle footer
-    drawStickerText("@Elecmark", W * 0.5, 1326, "500 32px 'Chillax-Variable', 'Inter', sans-serif", footerInk, 3);
+    drawStickerText("@Elecmark", W * 0.5, 1326, "500 32px 'Chillax-Variable', 'Inter', sans-serif", "rgba(235, 245, 255, 0.88)", 3);
 
     // ── Physical PBR Material Maps: Glossy PVC card vs. Matte Raised Paper/Vinyl Stickers! ──
     const drawStickerMask = (mctx, bgHex, fgHex) => {
@@ -664,9 +631,8 @@
   }
 
   // Blit cached front base + stamp live 1Hz uptime string into the former "VIP" slot (y = 804)
-  function compositeFrontUptime(targetCanvas, baseCanvas, uptimeText, dark) {
+  function compositeFrontUptime(targetCanvas, baseCanvas, uptimeText) {
     const W = 1024;
-    const H = Math.round((W * CARD_H) / CARD_W);
     const texScale = FACE_WIDTH / W;
     const PW = baseCanvas.width;
     const PH = baseCanvas.height;
@@ -681,18 +647,18 @@
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = "600 42px 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    ctx.shadowColor = dark ? "rgba(0, 0, 0, 0.45)" : "rgba(15, 23, 42, 0.10)";
+    ctx.font = "600 40px 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.shadowColor = "rgba(3, 12, 48, 0.36)";
     ctx.shadowBlur = 4;
     ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = dark ? 2 : 1.5;
-    ctx.fillStyle = dark ? "#cbd5e1" : "#475569";
+    ctx.shadowOffsetY = 2.5;
+    ctx.fillStyle = "#e6f0ff";
     ctx.fillText(uptimeText, W * 0.5, 804);
     ctx.restore();
   }
 
-  // Clean glossy back face with subtle monochrome tone-on-tone watermark PDH logo (Black in Dark / White in Light)
-  function paintBackFace(canvasEl, stampImg, dark) {
+  // Full royal-cobalt glossy back face with subtle monochrome tone-on-tone watermark PDH logo
+  function paintBackFace(canvasEl, stampImg) {
     const W = 1024;
     const H = Math.round((W * CARD_H) / CARD_W);
     const texScale = FACE_WIDTH / W;
@@ -702,58 +668,40 @@
     ctx.setTransform(texScale, 0, 0, texScale, 0, 0);
 
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (dark) {
-      bg.addColorStop(0.0, "#0b0d12");
-      bg.addColorStop(0.55, "#11141c");
-      bg.addColorStop(1.0, "#171c26");
-    } else {
-      bg.addColorStop(0.0, "#ffffff");
-      bg.addColorStop(0.55, "#f7f8fb");
-      bg.addColorStop(1.0, "#eef1f7");
-    }
+    bg.addColorStop(0.0, "#051876");
+    bg.addColorStop(0.55, "#072294");
+    bg.addColorStop(1.0, "#0b3ec8");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     const glow = ctx.createRadialGradient(W * 0.5, H * 0.48, 30, W * 0.5, H * 0.48, W * 0.62);
-    if (dark) {
-      glow.addColorStop(0.0, "rgba(255, 255, 255, 0.06)");
-      glow.addColorStop(0.65, "rgba(148, 163, 184, 0.02)");
-      glow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-    } else {
-      glow.addColorStop(0.0, "rgba(255, 255, 255, 0.85)");
-      glow.addColorStop(0.65, "rgba(226, 232, 240, 0.16)");
-      glow.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
-    }
+    glow.addColorStop(0.0, "rgba(56, 168, 255, 0.20)");
+    glow.addColorStop(0.65, "rgba(12, 64, 210, 0.06)");
+    glow.addColorStop(1.0, "rgba(5, 20, 100, 0.0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle tone-on-tone flat monochrome PDH watermark (clean, soft, zero dark halos, matching reactbits.dev back!)
+    // Subtle tone-on-tone flat monochrome PDH watermark
     const stampSize = 500;
     const sx = (W - stampSize) * 0.5;
     const sy = H * 0.46 - stampSize * 0.5;
     if (stampImg && stampImg.complete && stampImg.naturalWidth > 0) {
       ctx.save();
-      if (dark) {
-        ctx.globalAlpha = 0.16;
-        ctx.drawImage(stampImg, sx, sy, stampSize, stampSize);
-      } else {
-        const tinted = buildTintedStamp(stampImg, "#1e293b", stampSize);
-        ctx.globalAlpha = 0.11;
-        ctx.drawImage(tinted, sx, sy, stampSize, stampSize);
-      }
+      ctx.globalAlpha = 0.19;
+      ctx.drawImage(stampImg, sx, sy, stampSize, stampSize);
       ctx.restore();
     } else {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = dark ? "rgba(255, 255, 255, 0.15)" : "rgba(15, 23, 42, 0.10)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
       ctx.font = "700 180px 'Chillax-Variable', sans-serif";
       ctx.fillText("PDH", W * 0.5, H * 0.46);
     }
 
-    // Minimal clean footer handle matching reactbits.dev back typography
+    // Minimal clean footer handle
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = dark ? "rgba(226, 232, 240, 0.68)" : "rgba(51, 65, 85, 0.68)";
+    ctx.fillStyle = "rgba(226, 238, 255, 0.72)";
     ctx.font = "400 40px 'Inter', 'Chillax-Variable', sans-serif";
     ctx.fillText("@Elecmark", W * 0.5, H - 156);
   }
@@ -1055,9 +1003,9 @@
     let lastDark = isDarkMode();
     let lastUptimeStr = formatUptimeZh(stats.start);
 
-    paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, null, lastDark);
-    compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr, lastDark);
-    paintBackFace(backCanvas, null, lastDark);
+    paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, null);
+    compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr);
+    paintBackFace(backCanvas, null);
     let tileRatio = paintCustomStrap(strapCanvas, null, lastDark);
 
     const frontTexture = new THREE.CanvasTexture(frontCanvas);
@@ -1092,10 +1040,9 @@
     avImg.onload = () => {
       if (disposed) return;
       loadedAvatar = avImg;
-      const dark = isDarkMode();
-      paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, loadedAvatar, dark);
+      paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, loadedAvatar);
       lastUptimeStr = formatUptimeZh(stats.start);
-      compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr, dark);
+      compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr);
       frontTexture.needsUpdate = true;
       frontRoughTexture.needsUpdate = true;
       frontCoatTexture.needsUpdate = true;
@@ -1109,7 +1056,7 @@
     stImg.onload = () => {
       if (disposed) return;
       loadedStamp = stImg;
-      paintBackFace(backCanvas, loadedStamp, isDarkMode());
+      paintBackFace(backCanvas, loadedStamp);
       backTexture.needsUpdate = true;
       tileRatio = paintCustomStrap(strapCanvas, loadedStamp, isDarkMode());
       weave.repeat.set(2, 2 * tileRatio);
@@ -1144,8 +1091,9 @@
     });
 
     // Push bodyMesh slightly back in depth buffer via polygonOffset so front/back faces NEVER z-fight!
+    // Keep the outer beveled card casing/rim in the signature deep royal blue (#09257e) in both Light & Dark modes
     const edgeMaterial = new THREE.MeshPhysicalMaterial({
-      color: lastDark ? "#12151d" : "#e5e9f2",
+      color: "#09257e",
       roughness: 0.30,
       metalness: 0.05,
       clearcoat: 1,
@@ -1166,7 +1114,7 @@
       roughness: 0.68,
       sheen: 1,
       sheenRoughness: 0.42,
-      sheenColor: new THREE.Color(0.28, 0.30, 0.36),
+      sheenColor: new THREE.Color(0.32, 0.42, 0.64),
       side: THREE.DoubleSide,
     });
 
@@ -1490,26 +1438,16 @@
     window.addEventListener("resize", resize, { passive: true });
 
     function applyCardTheme(dark) {
-      paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, loadedAvatar, dark);
-      lastUptimeStr = formatUptimeZh(stats.start);
-      compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr, dark);
-      frontTexture.needsUpdate = true;
-      frontRoughTexture.needsUpdate = true;
-      frontCoatTexture.needsUpdate = true;
-      frontBumpTexture.needsUpdate = true;
-      paintBackFace(backCanvas, loadedStamp, dark);
-      backTexture.needsUpdate = true;
       tileRatio = paintCustomStrap(strapCanvas, loadedStamp, dark);
       weave.repeat.set(2, 2 * tileRatio);
       strapTexture.needsUpdate = true;
-      edgeMaterial.color.set(dark ? "#12151d" : "#e5e9f2");
     }
 
-    function refreshLiveUptime(dark) {
+    function refreshLiveUptime() {
       const nextStr = formatUptimeZh(stats.start);
       if (nextStr === lastUptimeStr) return false;
       lastUptimeStr = nextStr;
-      compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr, dark);
+      compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr);
       frontTexture.needsUpdate = true;
       return true;
     }
@@ -1519,9 +1457,8 @@
       if (dark !== lastDark) {
         lastDark = dark;
         applyCardTheme(dark);
-      } else {
-        refreshLiveUptime(dark);
       }
+      refreshLiveUptime();
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
@@ -1585,7 +1522,7 @@
     // 1Hz live uptime ticker (keeps the card's uptime ticking even while auto-sleeping on mobile!)
     const uptimeTimer = setInterval(() => {
       if (disposed || !visible || document.hidden) return;
-      if (refreshLiveUptime(isDarkMode()) && !rafId) {
+      if (refreshLiveUptime() && !rafId) {
         renderer.render(scene, camera);
       }
     }, 1000);

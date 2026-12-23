@@ -426,7 +426,7 @@ body #about-3d-realm a.proj-cover:active {
 /* Sub-Galaxy Floating Bar (generous breathing room cleanly below the Dynamic Island Tab Bar) */
 .realm-sub-bar {
   position: absolute;
-  top: 94px;
+  top: 90px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 12;
