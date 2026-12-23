@@ -165,7 +165,8 @@
   // =========================================================================
   const SHELL_SURFACES = [
     {
-      selector: '.navbar-container .navbar-content',
+      // Main iOS 26 / React Bits Liquid Glass Tab Bar capsule
+      selector: '.navbar-container .navbar-content .right .desktop .navbar-list',
       look: {
         refraction: 1.0,
         depth: 20,
@@ -174,7 +175,7 @@
         frost: 10,
         saturation: 1.08,
         brightness: 1.0,
-        shine: 1.15,
+        shine: 1.18,
         lightAngle: 315,
         shadow: 0.52,
         followPointer: true
@@ -182,9 +183,34 @@
       piece: {
         borderRadius: 9999,
         tint: 'auto',
-        tintOpacity: 0.54,
+        tintOpacity: 0.56,
         elasticity: 0,
         interactive: false,
+        adaptive: false,
+        wrapContent: false
+      }
+    },
+    {
+      // Detached Left Circular Logo Glass Orb
+      selector: '.navbar-container .navbar-content .left',
+      look: {
+        refraction: 1.06,
+        depth: 18,
+        zoom: 1.03,
+        dispersion: 0.12,
+        frost: 10,
+        saturation: 1.08,
+        shine: 1.22,
+        lightAngle: 315,
+        shadow: 0.52,
+        followPointer: true
+      },
+      piece: {
+        borderRadius: 9999,
+        tint: 'auto',
+        tintOpacity: 0.56,
+        elasticity: 1,
+        interactive: true,
         adaptive: false,
         wrapContent: false
       }
@@ -265,23 +291,25 @@
   // =========================================================================
   const BUTTON_SURFACES = [
     {
-      // Navbar Search & Menu circular glass buttons (cutout inside Dynamic Island!)
-      selector: '.navbar-container .navbar-content .navbar-item.search, .navbar-container .navbar-content .mobile .icon-item.search, .navbar-container .navbar-content .mobile .icon-item.navbar-bar',
+      // Detached Circular Liquid Glass Search Orb & 3-bar Menu Orb (exact React Bits Tab Bar + Search Orb layout!)
+      selector: '.navbar-container .navbar-content .mobile .icon-item.search, .navbar-container .navbar-content .mobile .icon-item.navbar-bar',
       look: {
-        refraction: 1.08,
-        depth: 14,
-        zoom: 1.04,
-        dispersion: 0.16,
-        frost: 4,
-        shine: 1.28,
-        shadow: 0.22,
+        refraction: 1.06,
+        depth: 18,
+        zoom: 1.03,
+        dispersion: 0.14,
+        frost: 10,
+        saturation: 1.08,
+        shine: 1.22,
+        lightAngle: 315,
+        shadow: 0.52,
         followPointer: true,
-        cutout: true
+        cutout: false
       },
       piece: {
         borderRadius: 9999,
         tint: 'auto',
-        tintOpacity: 0.34,
+        tintOpacity: 0.56,
         elasticity: 1,
         interactive: true,
         adaptive: false,

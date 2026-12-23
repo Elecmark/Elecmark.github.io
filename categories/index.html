@@ -811,16 +811,15 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
   pointer-events: none;
   will-change: transform;
 }
-[data-glass-managed="1"] > :not(.glass-surface__stage) {
+[data-glass-managed="1"] > :not(.glass-surface__stage):not(.em-gs-pill) {
   position: relative;
   z-index: 2;
 }
 
 /* Strip legacy flat CSS glass backgrounds/shadows on WebGL2 GlassSurface-managed shells & pills
    so ONLY the authentic React Bits WebGL2 shader renders the glass + refraction + rim light! */
-body .navbar-container .navbar-content[data-glass-managed="1"],
-body .navbar-container .navbar-content.has-home-banner[data-glass-managed="1"],
-html.is-animating body .navbar-container .transition-navbar[data-glass-managed="1"],
+body .navbar-container .navbar-content .left[data-glass-managed="1"],
+body .navbar-container .navbar-content .right .desktop .navbar-list[data-glass-managed="1"],
 .realm-dock[data-glass-managed="1"],
 .folio-mode-switch[data-glass-managed="1"],
 .em-pill[data-glass-managed="1"],
@@ -835,6 +834,233 @@ body .navbar-container .navbar-drawer[data-glass-managed="1"] {
 body .navbar-container .navbar-drawer[data-glass-managed="1"]::before,
 body .navbar-container .navbar-drawer[data-glass-managed="1"]::after {
   display: none !important;
+}
+
+/* ============================================================================
+   React Bits / iOS 26 Liquid Glass Tab Bar (Icon Above Label + Detached Orbs!)
+   ============================================================================ */
+body .navbar-container {
+  padding: 14px 12px 0 !important;
+}
+body.navbar-shrink .navbar-container {
+  padding-top: 10px !important;
+}
+body .navbar-container .navbar-content,
+body .navbar-container .navbar-content.has-home-banner,
+html.is-animating body .navbar-container .transition-navbar {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 10px !important;
+  border-radius: 0 !important;
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.navbar-shrink .navbar-container .navbar-content {
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Detached Left Circular Logo Glass Orb */
+body .navbar-container .navbar-content .left {
+  width: 58px !important;
+  height: 58px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+}
+body .navbar-container .navbar-content .left::after {
+  display: none !important;
+}
+body .navbar-container .navbar-content .left .logo-image {
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+}
+
+/* Right flex row holding Main Tab Bar Capsule + Detached Search & Menu Orbs */
+body .navbar-container .navbar-content .right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+body .navbar-container .navbar-content .right .desktop {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Main Liquid Glass Tab Bar Capsule (Icon on Top, Label Below) */
+body .navbar-container .navbar-content .right .desktop .navbar-list {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  height: 60px !important;
+  padding: 4px 5px !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  list-style: none !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 52px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-width: 78px !important;
+  height: 52px !important;
+  padding: 0 12px !important;
+  border-radius: 9999px !important;
+  text-decoration: none !important;
+  color: rgba(15, 23, 42, 0.72) !important;
+  transition: color 180ms ease, transform 140ms ease !important;
+}
+html.dark body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a,
+body.dark-mode body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a {
+  color: rgba(241, 245, 249, 0.74) !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a i {
+  font-size: 1.12rem !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  opacity: 0.92 !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-lbl {
+  font-size: 0.70rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+}
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible),
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:hover > a {
+  color: #2563eb !important;
+}
+html.dark body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible),
+html.dark body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:hover > a,
+body.dark-mode .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible),
+body.dark-mode .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:hover > a {
+  color: #60a5fa !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:active {
+  transform: scale(0.95) !important;
+}
+
+/* Detached Circular Search Orb & Menu Orb (visible on ALL viewports!) */
+body .navbar-container .navbar-content .right .mobile {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item.search,
+body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 58px !important;
+  height: 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  font-size: 1.15rem !important;
+  color: #0f172a !important;
+  cursor: pointer !important;
+  flex-shrink: 0;
+}
+html.dark body .navbar-container .navbar-content .right .mobile .icon-item.search,
+html.dark body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar,
+body.dark-mode body .navbar-container .navbar-content .right .mobile .icon-item.search,
+body.dark-mode body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  color: #f8fafc !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle {
+  width: 18px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: currentColor !important;
+}
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle {
+  background: transparent !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before,
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after {
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: currentColor !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before { top: -6px !important; }
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after { bottom: -6px !important; }
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before { transform: translateY(6px) rotate(45deg) !important; }
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after { transform: translateY(-6px) rotate(-45deg) !important; }
+
+/* Popover drawer sits cleanly under the 60px Tab Bar & shows Tags / Categories / Friends on all viewports */
+body .navbar-container .navbar-drawer {
+  top: 84px !important;
+}
+body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
+  display: none !important;
+}
+
+/* Mobile Portrait Compact iOS 26 Liquid Glass Tab Bar (4 Icon-Above-Label Tabs + Search Orb + Menu Orb!) */
+@media (max-width: 768px) {
+  body .navbar-container {
+    padding: 10px 8px 0 !important;
+  }
+  body .navbar-container .navbar-content,
+  body .navbar-container .navbar-content.has-home-banner {
+    gap: 8px !important;
+  }
+  body .navbar-container .navbar-content .left {
+    display: none !important;
+  }
+  body .navbar-container .navbar-content .right {
+    gap: 8px !important;
+  }
+  body .navbar-container .navbar-content .right .desktop .navbar-list {
+    height: 52px !important;
+    padding: 3px 4px !important;
+    gap: 1px !important;
+  }
+  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item {
+    height: 46px !important;
+  }
+  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a {
+    min-width: 56px !important;
+    height: 46px !important;
+    padding: 0 8px !important;
+    gap: 3px !important;
+  }
+  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a i {
+    font-size: 0.98rem !important;
+  }
+  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-lbl {
+    font-size: 0.62rem !important;
+  }
+  body .navbar-container .navbar-content .right .mobile {
+    gap: 8px !important;
+  }
+  body .navbar-container .navbar-content .right .mobile .icon-item.search,
+  body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.0rem !important;
+  }
+  body .navbar-container .navbar-drawer {
+    top: 72px !important;
+  }
 }
 
 /* Strip legacy flat styles on standalone interactive GlassSurface capsule buttons */
@@ -1659,11 +1885,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/"
-                                        >
-                                    <i class="fa-regular fa-house fa-fw"></i>
-                                    HOME
-                                    
-                                </a>
+                                         title="首页 HOME" aria-label="首页 HOME"><i class="fa-regular fa-house fa-fw"></i><span class="em-tab-lbl">首页</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1676,11 +1898,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/about"
-                                        >
-                                    <i class="fa-regular fa-user fa-fw"></i>
-                                    关于ABOUT
-                                    
-                                </a>
+                                         title="关于 ABOUT" aria-label="关于 ABOUT"><i class="fa-regular fa-user fa-fw"></i><span class="em-tab-lbl">关于</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1693,11 +1911,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/portfolio/"
-                                        >
-                                    <i class="fa-regular fa-archive fa-fw"></i>
-                                    作品集PORTFOLIO
-                                    
-                                </a>
+                                         title="作品集 PORTFOLIO" aria-label="作品集 PORTFOLIO"><i class="fa-regular fa-archive fa-fw"></i><span class="em-tab-lbl">作品集</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1710,27 +1924,21 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/archives"
-                                        >
-                                    <i class="fa-solid fa-timeline fa-fw"></i>
-                                    时间轴TIMELINE
-                                    
-                                </a>
+                                         title="时间轴 TIMELINE" aria-label="时间轴 TIMELINE"><i class="fa-solid fa-timeline fa-fw"></i><span class="em-tab-lbl">时间轴</span></a>
 
                                 <!-- Submenu -->
                                 
                             </li>
                     
                     
-                        <li class="navbar-item search search-popup-trigger">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </li>
+                        
                     
                 </ul>
             </div>
             <!-- Mobile -->
             <div class="mobile">
                 
-                    <div class="icon-item search search-popup-trigger"><i class="fa-solid fa-magnifying-glass"></i>
+                    <div class="icon-item search search-popup-trigger" role="button" tabindex="0" aria-label="站内搜索" title="搜索 (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i>
                     </div>
                 
                 <div class="icon-item navbar-bar" role="button" tabindex="0" aria-label="展开更多菜单" title="标签 · 分类 · 友链">
@@ -2258,7 +2466,7 @@ body.dark-mode .em-lgs-hints kbd {
 })();
 </script>
 <script src="/js/glass-surface.js?v=20261223b" defer></script>
-<script src="/js/fluid-glass-pills.js?v=20261223d" defer></script>
+<script src="/js/fluid-glass-pills.js?v=20261223e" defer></script>
 <script src="/js/liquid-search.js?v=20261223c" defer></script>
 <script>
 (function(){
