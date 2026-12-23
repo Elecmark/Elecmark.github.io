@@ -3729,53 +3729,194 @@
      STARFIELD, ORBITAL TRACKS & SCENE ASSEMBLY
      ========================================================================= */
 
-  const starCount = 2400;
-  const starPos = new Float32Array(starCount * 3);
-  const starColsDark = new Float32Array(starCount * 3);
-  const starColsLight = new Float32Array(starCount * 3);
-  const starPaletteDark = [
-    new THREE.Color(0xffffff),
-    new THREE.Color(0xdbeafe),
-    new THREE.Color(0xfef3c7),
-    new THREE.Color(0xe9d5ff),
-    new THREE.Color(0xccfbf1),
-  ];
-  const starPaletteLight = [
-    new THREE.Color(0x475569),
-    new THREE.Color(0x3b82f6),
-    new THREE.Color(0x6366f1),
-    new THREE.Color(0x64748b),
-    new THREE.Color(0x0ea5e9),
-  ];
-  for (let i = 0; i < starCount; i++) {
-    const r = 26 + Math.random() * 92;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i * 3 + 1] = r * Math.cos(phi) * 0.72;
-    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-    const cd = starPaletteDark[i % starPaletteDark.length];
-    starColsDark[i * 3] = cd.r;
-    starColsDark[i * 3 + 1] = cd.g;
-    starColsDark[i * 3 + 2] = cd.b;
-    const cl = starPaletteLight[i % starPaletteLight.length];
-    starColsLight[i * 3] = cl.r;
-    starColsLight[i * 3 + 1] = cl.g;
-    starColsLight[i * 3 + 2] = cl.b;
+  /* =========================================================================
+     GLIMMER WRAP BACKGROUND — Fine 3D Glints Drifting Past & Catching Light
+     (Tuned to user React Bits Pro Glimmer Wrap specs:
+      Count 800 · Color A #FFFFFF · Color B #0084f0 · Size 1.25px · Var 0.30
+      Spread 1.25 · Hollow 0.06 · Perspective 0.70 · Speed 0.50 · Trail 0.08
+      Glitter 0.50 · Glint Size 1.00 (petite) · Twinkle 0.50 · Focus 0.62 / Ap 0.45)
+     ========================================================================= */
+
+  const glimmerCount = 800;
+  const gPos = new Float32Array(glimmerCount * 3);
+  const gSeed = new Float32Array(glimmerCount * 4);   // x: angle, y: radius, z: depthPhase, w: speed
+  const gSpark = new Float32Array(glimmerCount * 4);  // x: size, y: tumbleFreq, z: tumblePhase, w: tintSeed
+  for (let i = 0; i < glimmerCount; i++) {
+    gPos[i * 3] = 0;
+    gPos[i * 3 + 1] = 0;
+    gPos[i * 3 + 2] = 0;
+
+    const angle = Math.random() * Math.PI * 2;
+    // Spread 1.25 with Hollow 0.06: wider, airy even spatial spread across the viewport
+    const radius = 0.06 + Math.pow(Math.random(), 0.56) * 2.28;
+    const depthPhase = Math.random();
+    // Speed 0.50: calm, serene outward drift
+    const speed = 0.024 + Math.random() * 0.036;
+    gSeed[i * 4] = angle;
+    gSeed[i * 4 + 1] = radius;
+    gSeed[i * 4 + 2] = depthPhase;
+    gSeed[i * 4 + 3] = speed;
+
+    // Size 1.25px with Size Variance 0.30: delicate crisp pinpoint micro-stars
+    const size = 1.25 * (0.70 + Math.random() * 0.60);
+    const tumbleFreq = 1.1 + Math.random() * 2.4;
+    const tumblePhase = Math.random() * Math.PI * 2;
+    const tintSeed = Math.random();
+    gSpark[i * 4] = size;
+    gSpark[i * 4 + 1] = tumbleFreq;
+    gSpark[i * 4 + 2] = tumblePhase;
+    gSpark[i * 4 + 3] = tintSeed;
   }
+
   const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  starGeo.setAttribute("color", new THREE.BufferAttribute(starColsDark.slice(), 3));
-  const starMat = new THREE.PointsMaterial({
-    size: 0.34,
-    map: getGlowTexture("#ffffff"),
-    vertexColors: true,
+  starGeo.setAttribute("position", new THREE.BufferAttribute(gPos, 3));
+  starGeo.setAttribute("aSeed", new THREE.BufferAttribute(gSeed, 4));
+  starGeo.setAttribute("aSpark", new THREE.BufferAttribute(gSpark, 4));
+
+  const glimmerUniforms = {
+    uTime: { value: 0 },
+    uDpr: { value: Math.min(window.devicePixelRatio || 1, 2) },
+    uAspect: { value: 16 / 10 },
+    uDark: { value: 1.0 },
+    uPointer: { value: new THREE.Vector2(99.0, 99.0) },
+    uPointerActive: { value: 0.0 },
+    uCamDrift: { value: new THREE.Vector2(0.0, 0.0) },
+    uReduced: { value: reduceMotion.matches ? 1.0 : 0.0 },
+  };
+
+  const starMat = new THREE.ShaderMaterial({
+    uniforms: glimmerUniforms,
     transparent: true,
-    opacity: 0.88,
-    blending: THREE.AdditiveBlending,
     depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute vec4 aSeed;
+      attribute vec4 aSpark;
+      uniform float uTime;
+      uniform float uDpr;
+      uniform float uAspect;
+      uniform float uDark;
+      uniform vec2 uPointer;
+      uniform float uPointerActive;
+      uniform vec2 uCamDrift;
+      uniform float uReduced;
+      varying float vAlpha;
+      varying float vFlash;
+      varying float vDepth;
+      varying float vBlur;
+      varying float vTint;
+      varying vec2 vDir;
+      varying float vSpin;
+
+      void main() {
+        float angle = aSeed.x;
+        float baseR = aSeed.y;
+        float speed = aSeed.w;
+        float t = uReduced > 0.5 ? 0.0 : uTime;
+
+        // Outward perspective drift (Perspective 0.70, Spread 1.25, Hollow 0.06)
+        float z = fract(aSeed.z + t * speed);
+        float proj = pow(z, 1.42);
+        float r = baseR * (0.14 + proj * 1.38);
+
+        vec2 dir = vec2(cos(angle), sin(angle));
+        vec2 ndc = vec2(dir.x * r / max(0.5, uAspect), dir.y * r);
+        // Parallax 0.50
+        ndc += uCamDrift * (0.04 + proj * 0.22);
+
+        float fadeIn = smoothstep(0.03, 0.30, z);
+        float fadeOut = 1.0 - smoothstep(0.86, 1.0, z);
+        float hollowCalm = mix(0.22, 1.0, smoothstep(0.04, 0.26, length(ndc)));
+        float edgeVis = 1.0 - smoothstep(1.06, 1.24, max(abs(ndc.x), abs(ndc.y)));
+
+        // Depth-of-field bokeh (Focus 0.62, Aperture 0.45): crisp at mid-depth, gentle blur near/far
+        float dof = clamp(abs(z - 0.62) * 1.45, 0.0, 1.0) * 0.45;
+
+        // Twinkle 0.50 + Glitter 0.50: calm shimmer with selective crisp light-catching flashes
+        float tumble = sin(t * aSpark.y + aSpark.z) * 0.5 + 0.5;
+        float ambientFlash = pow(tumble, 26.0);
+        float rarePulse = pow(sin(t * (aSpark.y * 0.36) + aSpark.z * 2.71) * 0.5 + 0.5, 48.0);
+
+        // Subtle cursor light-catch
+        vec2 dp = (ndc - uPointer) * vec2(uAspect, 1.0);
+        float cursorLight = uPointerActive * exp(-dot(dp, dp) * 9.0) * (0.20 + 0.60 * pow(tumble, 2.2));
+
+        float flash = clamp(ambientFlash * 0.68 + rarePulse * 1.22 + cursorLight * 0.55, 0.0, 1.28);
+        float baseAlpha = (0.22 + 0.52 * proj) * (0.48 + 0.52 * tumble);
+
+        vAlpha = clamp((baseAlpha + flash * 0.72) * fadeIn * fadeOut * hollowCalm * edgeVis, 0.0, 1.0);
+        vFlash = flash;
+        vDepth = proj;
+        vBlur = dof;
+        vTint = aSpark.w;
+        vDir = dir;
+        vSpin = aSpark.z + t * 0.12;
+
+        // Size 1.25px fine points + petite glint spikes (smaller & crisper per user request)
+        float basePx = aSpark.x * (1.25 + proj * 1.75 + dof * 2.1);
+        float flashPx = pow(flash, 1.45) * (5.2 + aSpark.x * 3.8);
+        gl_PointSize = clamp((basePx + flashPx) * uDpr, 1.25, 16.5 * uDpr);
+        gl_Position = vec4(ndc, 0.9999, 1.0);
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      uniform float uDark;
+      varying float vAlpha;
+      varying float vFlash;
+      varying float vDepth;
+      varying float vBlur;
+      varying float vTint;
+      varying vec2 vDir;
+      varying float vSpin;
+
+      void main() {
+        if (vAlpha <= 0.004) discard;
+        vec2 p = gl_PointCoord - 0.5;
+
+        // Very subtle Trail 0.08 radial elongation on outer moving stars
+        vec2 radDir = normalize(vDir + vec2(1e-4));
+        vec2 tanDir = vec2(-radDir.y, radDir.x);
+        float stretch = 1.0 + vDepth * 0.24 * (1.0 - clamp(vFlash * 0.85, 0.0, 0.95));
+        vec2 q = vec2(dot(p, radDir) / stretch, dot(p, tanDir));
+        float dist = length(q);
+
+        // Focus/Aperture bokeh: razor pinpoint at focus plane, soft circle when out of focus
+        float coreTight = mix(96.0, 26.0, vBlur);
+        float core = exp(-dist * dist * (coreTight + vFlash * 60.0));
+        float halo = exp(-dist * dist * mix(22.0, 12.0, vBlur)) * (0.10 + 0.18 * vFlash);
+
+        // Petite, ultra-fine 4-point cross sparkle for flashing stars (Glint Size 1.00, toned down)
+        float spAmt = smoothstep(0.46, 1.15, vFlash);
+        float ca = cos(0.05 * sin(vSpin));
+        float sa = sin(0.05 * sin(vSpin));
+        vec2 sp = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
+        float spikeH = exp(-abs(sp.y) * 74.0) * exp(-abs(sp.x) * 7.4);
+        float spikeV = exp(-abs(sp.x) * 74.0) * exp(-abs(sp.y) * 7.4);
+        float spikes = (spikeH + spikeV) * spAmt * 1.15;
+
+        float lum = core + halo + spikes;
+        if (lum <= 0.012) discard;
+
+        // Exact user palette: Color A = #FFFFFF, Color B = #0084f0 (vivid azure-cobalt)
+        vec3 colorA = vec3(1.0, 1.0, 1.0);
+        vec3 colorB = vec3(0.0, 0.5176, 0.9412);
+        // Smooth mix giving both crisp pure-white stars and vivid #0084f0 cobalt stars
+        float mixT = smoothstep(0.18, 0.84, vTint);
+        vec3 col = mix(colorA, colorB, mixT);
+        // Hot specular core & flash spikes flash pure white
+        col = mix(col, vec3(1.0), clamp(core * 0.45 + spAmt * 0.82, 0.0, 1.0));
+
+        float themeGain = uDark > 0.5 ? 0.92 : 0.82;
+        gl_FragColor = vec4(col, clamp(lum * vAlpha * themeGain, 0.0, 1.0));
+      }
+    `,
   });
+
   const starPoints = new THREE.Points(starGeo, starMat);
+  starPoints.frustumCulled = false;
+  starPoints.renderOrder = -10;
   scene.add(starPoints);
 
   function createOrbitTrack(radius, color, opacity, yPos = -0.45) {
@@ -3809,13 +3950,7 @@
     warmAccentLight.intensity = dark ? 0.95 : 1.18;
     coolAccentLight.intensity = dark ? 0.95 : 1.22;
 
-    const colAttr = starGeo.attributes.color;
-    colAttr.array.set(starColsDark);
-    colAttr.needsUpdate = true;
-    starMat.blending = THREE.AdditiveBlending;
-    starMat.opacity = dark ? 0.86 : 0.92;
-    starMat.size = dark ? 0.32 : 0.35;
-    starMat.needsUpdate = true;
+    glimmerUniforms.uDark.value = dark ? 1.0 : 0.0;
 
     for (const mat of orbitTrackMats) {
       mat.color.setHex(dark ? mat.userData.darkColor : 0x93c5fd);
@@ -4823,7 +4958,17 @@
     camera.lookAt(state.cam.tx + rightX, state.cam.ty, state.cam.tz + rightZ);
 
     camera.updateMatrixWorld();
-    starPoints.rotation.y = elapsed * 0.012;
+    glimmerUniforms.uTime.value = elapsed;
+    glimmerUniforms.uAspect.value = camera.aspect || 1.6;
+    glimmerUniforms.uDpr.value = renderer.getPixelRatio();
+    glimmerUniforms.uReduced.value = reduceMotion.matches ? 1.0 : 0.0;
+    const hasPtr = Math.abs(state.pointer.nx) > 1e-4 || Math.abs(state.pointer.ny) > 1e-4;
+    glimmerUniforms.uPointer.value.set(state.pointer.nx, state.pointer.ny);
+    glimmerUniforms.uPointerActive.value += ((hasPtr ? 1.0 : 0.0) - glimmerUniforms.uPointerActive.value) * Math.min(1, dt * 6);
+    glimmerUniforms.uCamDrift.value.set(
+      -Math.sin(pYaw) * 0.24 - hoverYaw * 1.4,
+      (pPitch - 0.32) * 0.22 - hoverPitch * 1.2
+    );
     for (let i = 0; i < shaderUniforms.length; i++) {
       shaderUniforms[i].uTime.value = elapsed;
     }

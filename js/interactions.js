@@ -1,5 +1,5 @@
 const surfaces = [
-  ".home-article-item", ".friends-link-container li > a > div", ".all-category-list > li",
+  ".home-article-item:not(.kr-post)", ".kr-right", ".friends-link-container li > a > div", ".all-category-list > li",
   ".right-bottom-tools", ".paginator a", ".markdown-body a.button", ".r-card",
   ".game-item-card", ".digest-card", ".realm-btn", ".dock-chip", ".proj-action-btn", ".game-filter-btn",
 ].join(",");

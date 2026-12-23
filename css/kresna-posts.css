@@ -1,32 +1,44 @@
 /* ==========================================================================
-   KRESNA BENTO + FORMA LIQUID-GLASS POST CARDS & SEAMLESS BLUE CLOUD AURORA
+   KRESNA BENTO + FORMA 3D VOLUMETRIC SILK RIBBON & STAGGERED SYMMETRIC FEED
    Strictly scoped to homepage / paginated home feed (.kr-aurora-wrap / .kr-post)
    ========================================================================== */
 
-/* ==================== SEAMLESS CLOUD -> AURORA BRIDGE ==================== */
+@property --kr-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes kr-beam-spin {
+  to {
+    --kr-beam-angle: 360deg;
+  }
+}
+
+/* ==================== SEAMLESS CLOUD -> 3D SILK RIBBON BRIDGE ==================== */
 body:not(.orbit-only) .em-orbit::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 142px;
+  height: 120px;
   z-index: 12;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(200, 225, 255, 0) 0%,
-    rgba(56, 136, 255, 0.24) 48%,
-    rgba(200, 225, 255, 0.96) 100%
+    rgba(244, 249, 255, 0) 0%,
+    rgba(196, 224, 255, 0.36) 52%,
+    rgba(244, 249, 255, 0.98) 100%
   );
 }
 html.dark body:not(.orbit-only) .em-orbit::after,
 body.dark-mode:not(.orbit-only) .em-orbit::after {
   background: linear-gradient(
     to bottom,
-    rgba(8, 26, 75, 0) 0%,
-    rgba(24, 78, 224, 0.34) 46%,
-    rgba(8, 26, 75, 0.98) 100%
+    rgba(2, 6, 18, 0) 0%,
+    rgba(12, 42, 134, 0.36) 46%,
+    rgba(1, 2, 5, 0.98) 100%
   );
 }
 
@@ -36,11 +48,11 @@ body.dark-mode:not(.orbit-only) .em-orbit::after {
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
-  background: #edf5ff !important;
+  background: #f4f9ff !important;
 }
 html.dark .main-content-container:has(.kr-aurora-wrap),
 body.dark-mode .main-content-container:has(.kr-aurora-wrap) {
-  background: #010308 !important;
+  background: #010205 !important;
 }
 .main-content-container:has(.kr-aurora-wrap) > .main-content-header {
   z-index: 1005;
@@ -51,7 +63,7 @@ body.dark-mode .main-content-container:has(.kr-aurora-wrap) {
   z-index: 2;
 }
 
-/* Sticky full-viewport flowing cobalt/cyan silk aurora canvas behind entire post feed */
+/* Sticky full-viewport WebGL 3D Twisted Volumetric Silk Ribbon (crisp — ZERO canvas blur!) */
 .kr-aurora-wrap {
   position: absolute;
   inset: 0;
@@ -64,23 +76,23 @@ body.dark-mode .main-content-container:has(.kr-aurora-wrap) {
   top: 0;
   left: 0;
   right: 0;
-  height: 220px;
+  height: 150px;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(200, 225, 255, 0.94) 0%,
-    rgba(59, 130, 246, 0.18) 38%,
-    rgba(59, 130, 246, 0) 100%
+    rgba(244, 249, 255, 0.96) 0%,
+    rgba(220, 236, 255, 0.24) 48%,
+    rgba(244, 249, 255, 0) 100%
   );
 }
 html.dark .kr-aurora-seam,
 body.dark-mode .kr-aurora-seam {
   background: linear-gradient(
     to bottom,
-    rgba(8, 26, 75, 0.96) 0%,
-    rgba(24, 78, 224, 0.24) 38%,
-    rgba(8, 26, 75, 0) 100%
+    rgba(1, 2, 5, 0.96) 0%,
+    rgba(8, 28, 86, 0.22) 48%,
+    rgba(1, 2, 5, 0) 100%
   );
 }
 .kr-aurora-sticky {
@@ -96,42 +108,8 @@ body.dark-mode .kr-aurora-seam {
   display: block;
   width: 100%;
   height: 100%;
-  transform: scale(1.06);
-  filter: blur(9px) saturate(135%);
-  will-change: transform;
 }
 
-/* Matching frosted see-through glass for Homepage Left Sidebar & Footer */
-body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container :is(.sidebar-links, .sidebar-content) {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.60) 0%, rgba(242, 248, 255, 0.44) 100%) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.86) !important;
-  backdrop-filter: blur(22px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 34px rgba(21, 76, 189, 0.10) !important;
-  border-radius: 24px !important;
-  overflow: hidden;
-}
-body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container .sidebar-links .site-info {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-bottom: 1px solid rgba(37, 99, 235, 0.10) !important;
-}
-html.dark body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container :is(.sidebar-links, .sidebar-content),
-body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container :is(.sidebar-links, .sidebar-content) {
-  background: linear-gradient(155deg, rgba(16, 22, 38, 0.44) 0%, rgba(5, 8, 16, 0.58) 100%) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  backdrop-filter: blur(22px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 16px 42px rgba(0, 0, 0, 0.48) !important;
-}
-html.dark body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container .sidebar-links .site-info,
-body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container .sidebar-links .site-info {
-  background: transparent !important;
-  background-color: transparent !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-}
 .main-content-container:has(.kr-aurora-wrap) .footer {
   border-top-color: rgba(37, 99, 235, 0.14) !important;
   background: transparent !important;
@@ -141,20 +119,30 @@ body.dark-mode .main-content-container:has(.kr-aurora-wrap) .footer {
   border-top-color: rgba(147, 197, 253, 0.14) !important;
 }
 
-/* Gently widen home main column so the two-card split breathes alongside Redefine's sidebar */
+/* Centered editorial home feed (sidebar removed) with generous staggered breathing room */
 .page-container .main-content-container .main-content-body .main-content:has(.home-article-list) {
-  max-width: 1150px;
+  max-width: 1180px;
+  width: min(92vw, 1180px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.page-container .main-content-container .main-content-body .main-content:has(.home-article-list) .home-content-container {
+  width: 100%;
+  max-width: 100%;
 }
 
 .home-content-container .home-article-list {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-top: 8px;
+  gap: 24px;
+  padding-top: 12px;
 }
 
-/* Reset Redefine default card chrome & content-visibility clipping on refactored Kresna post items */
+/* Reset Redefine default card chrome & disable outer rectangular hover frame */
 body .home-content-container .home-article-list .home-article-item.kr-post {
+  width: 91%;
+  margin-left: 0;
+  margin-right: auto;
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -169,8 +157,18 @@ body .home-content-container .home-article-list .home-article-item.kr-post {
   transform: none !important;
   font-family: "DM Sans", "InterVar", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-body .home-content-container .home-article-list .home-article-item.kr-post:hover {
+body .home-content-container .home-article-list .home-article-item.kr-post.is-even {
+  margin-left: auto;
+  margin-right: 0;
+}
+body .home-content-container .home-article-list .home-article-item.kr-post:is(:hover, :focus-within) {
+  translate: none !important;
   box-shadow: none !important;
+}
+body .home-content-container .home-article-list .home-article-item.kr-post::before,
+body .home-content-container .home-article-list .home-article-item.kr-post::after {
+  content: none !important;
+  display: none !important;
 }
 body .home-content-container .kr-post a i,
 body .home-content-container .kr-post a span,
@@ -181,44 +179,52 @@ body .home-content-container .kr-post a:active span {
   color: inherit !important;
 }
 
-/* Two-Card Side-by-Side Bento Grid */
+/* Two-Card Side-by-Side Bento Grid (Odd: Photo Left / Text Right; Even: Text Left / Photo Right) */
 .kr-pair {
   display: grid;
-  grid-template-columns: minmax(256px, 320px) 1fr;
-  gap: 15px;
+  grid-template-columns: minmax(256px, 320px) minmax(0, 1fr);
+  gap: 16px;
   align-items: stretch;
   position: relative;
+  min-width: 0;
+}
+.kr-post.is-even .kr-pair {
+  grid-template-columns: minmax(0, 1fr) minmax(256px, 320px);
+}
+.kr-post.is-even .kr-left-wrap {
+  order: 2;
+}
+.kr-post.is-even .kr-right {
+  order: 1;
 }
 
-/* ==================== LEFT VISUAL CARD (Neon Gradient Border + Ambient Halo) ==================== */
+/* ==================== VISUAL PHOTO CARD (Hover-Only Neon Border + Halo!) ==================== */
 .kr-left-wrap {
   position: relative;
   display: flex;
   min-height: 276px;
+  min-width: 0;
 }
 .kr-left-glow {
   position: absolute;
   inset: 6px;
   border-radius: 30px;
   background: var(--kr-neon);
-  filter: blur(32px);
-  opacity: 0.30;
+  filter: blur(34px);
+  opacity: 0;
+  transform: scale(0.95);
   z-index: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
-html.dark .kr-left-glow,
-body.dark-mode .kr-left-glow {
-  opacity: 0.56;
-  filter: blur(36px);
-}
-.kr-post:hover .kr-left-glow {
-  opacity: 0.46;
+.kr-post:is(:hover, :focus-within) .kr-left-glow {
+  opacity: 0.42;
   transform: scale(1.03);
 }
-html.dark .kr-post:hover .kr-left-glow,
-body.dark-mode .kr-post:hover .kr-left-glow {
-  opacity: 0.74;
+html.dark .kr-post:is(:hover, :focus-within) .kr-left-glow,
+body.dark-mode .kr-post:is(:hover, :focus-within) .kr-left-glow {
+  opacity: 0.72;
+  filter: blur(38px);
 }
 
 .kr-left {
@@ -229,33 +235,52 @@ body.dark-mode .kr-post:hover .kr-left-glow {
   border-radius: 28px;
   padding: 20px 22px;
   overflow: hidden;
-  border: 5px solid transparent;
-  background:
-    linear-gradient(#1a1a1c, #1a1a1c) padding-box,
-    var(--kr-neon) border-box;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  background: #141720;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   isolation: isolate;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 .kr-left.is-no-cover {
-  background:
-    var(--kr-fallback, linear-gradient(135deg, #2b6be6 0%, #1e4fc0 55%, #123691 100%)) padding-box,
-    var(--kr-neon) border-box;
+  background: var(--kr-fallback, linear-gradient(135deg, #2b6be6 0%, #1e4fc0 55%, #123691 100%));
 }
 html.dark .kr-left,
 body.dark-mode .kr-left {
+  border-color: rgba(255, 255, 255, 0.16);
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.54);
 }
-.kr-post:hover .kr-left {
+.kr-post:is(:hover, :focus-within) .kr-left {
   transform: translateY(-2px);
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.30);
+  border-color: transparent;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.28);
 }
-html.dark .kr-post:hover .kr-left,
-body.dark-mode .kr-post:hover .kr-left {
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.66);
+html.dark .kr-post:is(:hover, :focus-within) .kr-left,
+body.dark-mode .kr-post:is(:hover, :focus-within) .kr-left {
+  border-color: transparent;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.68);
+}
+
+/* Hover-only multi-color neon gradient ring masked cleanly to the 4.5px photo perimeter */
+.kr-left-neon-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  padding: 4.5px;
+  background: var(--kr-neon);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kr-post:is(:hover, :focus-within) .kr-left-neon-ring {
+  opacity: 1;
 }
 
 .kr-left-media {
@@ -264,7 +289,7 @@ body.dark-mode .kr-post:hover .kr-left {
   z-index: 0;
   display: block;
   overflow: hidden;
-  border-radius: 23px;
+  border-radius: inherit;
 }
 .kr-left-media img {
   position: absolute;
@@ -285,7 +310,7 @@ body.dark-mode .kr-post:hover .kr-left {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  border-radius: 23px;
+  border-radius: inherit;
   background: linear-gradient(
     180deg,
     rgba(6, 12, 28, 0.02) 0%,
@@ -307,6 +332,9 @@ body.dark-mode .kr-post:hover .kr-left {
   justify-content: space-between;
   gap: 12px;
 }
+.kr-post.is-even .kr-left-row {
+  flex-direction: row-reverse;
+}
 .kr-left-tagline {
   position: relative;
   min-width: 0;
@@ -317,6 +345,9 @@ body.dark-mode .kr-post:hover .kr-left {
   letter-spacing: -0.01em;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.52);
   pointer-events: none;
+}
+.kr-post.is-even .kr-left-tagline {
+  text-align: right;
 }
 .kr-left-tagline span {
   display: block;
@@ -332,6 +363,7 @@ body.dark-mode .kr-post:hover .kr-left {
   display: flex;
   align-items: center;
   gap: 7px;
+  flex-shrink: 0;
 }
 .kr-icon-chip {
   width: 34px;
@@ -363,9 +395,10 @@ body.dark-mode .kr-post:hover .kr-left {
   display: none !important;
 }
 
-/* ==================== RIGHT EDITORIAL CARD (Forma See-Through Frosted Glass!) ==================== */
+/* ==================== EDITORIAL TEXT CARD (Forma Glass + NexaCore Rotating Hover Beam) ==================== */
 .kr-right {
   position: relative;
+  min-width: 0;
   border-radius: 28px;
   padding: 32px 36px 28px;
   overflow: visible;
@@ -373,64 +406,149 @@ body.dark-mode .kr-post:hover .kr-left {
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
-  /* Light Mode: Crystalline frosted glass letting flowing cobalt silk waves shimmer through */
+  /* Light Mode: Crisp clear crystal glass (light blur so the 3D ribbon stays sleek & legible behind) */
   background: linear-gradient(
     152deg,
-    rgba(255, 255, 255, 0.60) 0%,
-    rgba(246, 250, 255, 0.44) 56%,
-    rgba(238, 246, 255, 0.54) 100%
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(248, 251, 255, 0.42) 56%,
+    rgba(240, 247, 255, 0.50) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px) saturate(145%);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 0 0 24px rgba(59, 130, 246, 0.04),
-    0 12px 34px rgba(21, 76, 189, 0.10);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.3s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 12px 34px rgba(21, 76, 189, 0.09);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, background 0.3s ease;
 }
 html.dark .kr-right,
 body.dark-mode .kr-right {
-  /* Dark Mode: Signature Forma AI smoked see-through obsidian glass with crisp 1px specular border */
+  /* Dark Mode: Forma AI crisp glossy smoked obsidian glass (light 10px blur, never overly hazy/frosted) */
   background: linear-gradient(
-    152deg,
-    rgba(18, 24, 40, 0.42) 0%,
-    rgba(7, 10, 18, 0.52) 54%,
-    rgba(4, 6, 13, 0.60) 100%
+    158deg,
+    rgba(10, 14, 24, 0.40) 0%,
+    rgba(4, 6, 12, 0.56) 54%,
+    rgba(2, 4, 8, 0.68) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 0 28px rgba(56, 189, 248, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 18px 46px rgba(0, 0, 0, 0.52);
 }
-.kr-post:hover .kr-right {
+.kr-post:is(:hover, :focus-within) .kr-right {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.96);
+  border-color: rgba(255, 255, 255, 0.94);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 0 32px rgba(59, 130, 246, 0.09),
-    0 16px 42px rgba(21, 76, 189, 0.17);
+    0 16px 42px rgba(21, 76, 189, 0.14),
+    0 0 28px var(--kr-beam-glow-light);
 }
-html.dark .kr-post:hover .kr-right,
-body.dark-mode .kr-post:hover .kr-right {
-  border-color: rgba(147, 213, 255, 0.42);
+html.dark .kr-post:is(:hover, :focus-within) .kr-right,
+body.dark-mode .kr-post:is(:hover, :focus-within) .kr-right {
+  border-color: rgba(255, 255, 255, 0.24);
   background: linear-gradient(
-    152deg,
-    rgba(22, 38, 76, 0.54) 0%,
-    rgba(11, 18, 36, 0.44) 54%,
-    rgba(9, 14, 28, 0.58) 100%
+    158deg,
+    rgba(14, 20, 36, 0.46) 0%,
+    rgba(6, 9, 18, 0.54) 54%,
+    rgba(3, 5, 11, 0.68) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 0 38px rgba(56, 189, 248, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 22px 54px rgba(0, 0, 0, 0.56),
-    0 0 28px rgba(56, 189, 248, 0.12);
+    0 0 34px var(--kr-beam-glow-dark);
 }
 
-/* Floating Tilted 3D Cobalt Cube + Hand-Drawn Arrow */
+/* NexaCore Process hover ambient top aura + rotating luminous perimeter beam colored from adjacent photo */
+.kr-right-aura {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    72% 58% at 50% 0%,
+    var(--kr-beam-glow-light) 0%,
+    transparent 74%
+  );
+  transition: opacity 0.36s ease;
+}
+html.dark .kr-right-aura,
+body.dark-mode .kr-right-aura {
+  background: radial-gradient(
+    72% 58% at 50% 0%,
+    var(--kr-beam-glow-dark) 0%,
+    transparent 74%
+  );
+}
+.kr-post:is(:hover, :focus-within) .kr-right-aura {
+  opacity: 1;
+}
+
+.kr-right-beam {
+  position: absolute;
+  inset: -1px;
+  border-radius: 28px;
+  padding: 2px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  --kr-beam-angle: 0deg;
+  background: conic-gradient(
+    from var(--kr-beam-angle) at 50% 50%,
+    transparent 0deg,
+    transparent 52deg,
+    var(--kr-beam-a) 84deg,
+    var(--kr-beam-b) 106deg,
+    var(--kr-beam-c) 128deg,
+    transparent 162deg,
+    transparent 232deg,
+    var(--kr-beam-a) 264deg,
+    var(--kr-beam-b) 288deg,
+    var(--kr-beam-c) 310deg,
+    transparent 344deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: kr-beam-spin 3.8s linear infinite;
+  animation-play-state: paused;
+}
+.kr-post:is(:hover, :focus-within) .kr-right-beam {
+  opacity: 0.96;
+  animation-play-state: running;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-right-beam {
+    animation: none !important;
+  }
+}
+
+.kr-right > .kr-right-top,
+.kr-right > .kr-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.kr-right.glass-lit::before,
+.kr-right.glass-lit::after {
+  border-radius: 28px !important;
+  z-index: 1;
+  pointer-events: none;
+}
+.kr-right.glass-lit::before {
+  opacity: 0.28;
+}
+.kr-right.glass-lit::after {
+  opacity: 0 !important;
+}
+
+/* Floating Tilted 3D Domain Cube (mirrored top-left on even cards!) */
 .kr-lucky {
   position: absolute;
   top: -22px;
@@ -441,6 +559,11 @@ body.dark-mode .kr-post:hover .kr-right {
   align-items: flex-end;
   gap: 4px;
   pointer-events: none;
+}
+.kr-post.is-even .kr-lucky {
+  right: auto;
+  left: 28px;
+  align-items: flex-start;
 }
 .kr-cube {
   width: 68px;
@@ -457,8 +580,14 @@ body.dark-mode .kr-post:hover .kr-right {
     8px 14px 26px rgba(20, 72, 200, 0.38);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.kr-post.is-even .kr-cube {
+  transform: rotate(10deg);
+}
 .kr-post:hover .kr-cube {
   transform: rotate(-6deg) translateY(-2px);
+}
+.kr-post.is-even:hover .kr-cube {
+  transform: rotate(6deg) translateY(-2px);
 }
 .kr-cube.is-regular {
   width: 58px;
@@ -489,13 +618,22 @@ body.dark-mode .kr-cube.is-regular {
   text-shadow: 0 3px 6px rgba(0, 0, 0, 0.26);
   line-height: 1;
 }
+.kr-post.is-even .kr-cube-mark {
+  transform: rotate(-10deg);
+}
 .kr-cube.is-regular .kr-cube-mark {
   font-size: 19px;
 }
 
-/* Right Top: Unified Blog-Font Category Kicker, Bold Title & Excerpt */
+/* Editorial Top Content (mirrored right-aligned on even cards!) */
 .kr-right-top {
   padding-right: 92px;
+  min-width: 0;
+}
+.kr-post.is-even .kr-right-top {
+  padding-right: 0;
+  padding-left: 92px;
+  text-align: right;
 }
 .kr-kicker {
   display: flex;
@@ -510,6 +648,9 @@ body.dark-mode .kr-cube.is-regular {
   letter-spacing: 0.01em;
   color: #4b5d7a;
   line-height: 1.3;
+}
+.kr-post.is-even .kr-kicker {
+  justify-content: flex-end;
 }
 html.dark .kr-kicker,
 body.dark-mode .kr-kicker {
@@ -540,6 +681,8 @@ body.dark-mode .kr-kicker a:hover {
   line-height: 1.32;
   letter-spacing: -0.025em;
   color: #0b162c;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 html.dark .kr-title,
 body.dark-mode .kr-title {
@@ -575,7 +718,7 @@ body.dark-mode .kr-excerpt {
   color: rgba(226, 232, 240, 0.78);
 }
 
-/* Right Bottom: Frosted Glass Tags + Pill CTA Bar */
+/* Editorial Bottom Row (mirrored on even cards: CTA left / tags right!) */
 .kr-bottom {
   display: flex;
   align-items: flex-end;
@@ -584,12 +727,18 @@ body.dark-mode .kr-excerpt {
   margin-top: auto;
   padding-top: 8px;
 }
+.kr-post.is-even .kr-bottom {
+  flex-direction: row-reverse;
+}
 .kr-tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   min-width: 0;
+}
+.kr-post.is-even .kr-tags {
+  justify-content: flex-end;
 }
 .kr-tag {
   display: inline-flex;
@@ -625,7 +774,7 @@ body.dark-mode .kr-tag:hover {
   color: #ffffff !important;
 }
 
-/* Signature Glass-Pill Action Shell + High-Contrast CTA Button (mirrors Forma white pill on dark glass!) */
+/* Signature Glass-Pill Action Shell + High-Contrast CTA Button */
 .kr-cta-shell {
   display: inline-flex;
   align-items: center;
@@ -638,6 +787,10 @@ body.dark-mode .kr-tag:hover {
   border-radius: 12px;
   padding: 4px 4px 4px 13px;
   box-shadow: 0 4px 14px rgba(21, 76, 189, 0.09);
+}
+.kr-post.is-even .kr-cta-shell {
+  flex-direction: row-reverse;
+  padding: 4px 13px 4px 4px;
 }
 html.dark .kr-cta-shell,
 body.dark-mode .kr-cta-shell {
@@ -745,20 +898,39 @@ body.dark-mode .home-content-container .kr-post .kr-cta-btn:hover {
   display: none !important;
 }
 
-/* Paginator pills frosted glass over aurora */
+/* Paginator pills: equal-width tabular buttons across all pages (fixes narrow active "1") */
+.paginator {
+  align-items: center;
+  gap: 8px;
+}
+.paginator :is(a.page-number, span.page-number, a.prev, a.next, .extend) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 40px;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.paginator span.page-number.current {
+  border: 1px solid transparent;
+}
 .main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
 .main-content-container:has(.kr-aurora-wrap) .home-paginator .extend {
   background: rgba(255, 255, 255, 0.62) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 html.dark .main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
 html.dark .main-content-container:has(.kr-aurora-wrap) .home-paginator .extend,
 body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
 body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-paginator .extend {
-  background: rgba(16, 28, 56, 0.48) !important;
-  border: 1px solid rgba(186, 224, 255, 0.22) !important;
+  background: rgba(12, 18, 34, 0.46) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
   color: #e2e8f0 !important;
 }
 
@@ -790,25 +962,80 @@ body.dark-mode .kr-watermark text {
   fill: rgba(147, 213, 255, 0.075);
 }
 
-/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+/* ==================== RESPONSIVE BREAKPOINTS (ZERO HORIZONTAL OVERFLOW) ==================== */
 @media (max-width: 980px) {
-  .kr-pair {
-    grid-template-columns: 1fr;
+  body .home-content-container .home-article-list .home-article-item.kr-post,
+  body .home-content-container .home-article-list .home-article-item.kr-post.is-even {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .kr-pair,
+  .kr-post.is-even .kr-pair {
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+    max-width: 100%;
+  }
+  .kr-post.is-even .kr-left-wrap,
+  .kr-post.is-even .kr-right {
+    order: 0;
+  }
+  .kr-left-wrap,
+  .kr-left,
+  .kr-right {
+    min-width: 0;
+    max-width: 100%;
   }
   .kr-left-wrap,
   .kr-left {
     min-height: 215px;
   }
-  .kr-lucky {
+  .kr-post.is-even .kr-left-row {
+    flex-direction: row;
+  }
+  .kr-post.is-even .kr-left-tagline {
+    text-align: left;
+  }
+  .kr-lucky,
+  .kr-post.is-even .kr-lucky {
     top: -20px;
     right: 22px;
+    left: auto;
+    align-items: flex-end;
+  }
+  .kr-post.is-even .kr-cube {
+    transform: rotate(-10deg);
+  }
+  .kr-post.is-even .kr-cube-mark {
+    transform: rotate(10deg);
+  }
+  .kr-post.is-even .kr-right-top {
+    padding-left: 0;
+    padding-right: 84px;
+    text-align: left;
+  }
+  .kr-post.is-even .kr-kicker,
+  .kr-post.is-even .kr-tags {
+    justify-content: flex-start;
+  }
+  .kr-post.is-even .kr-bottom {
+    flex-direction: row;
+  }
+  .kr-post.is-even .kr-cta-shell {
+    flex-direction: row;
+    padding: 4px 4px 4px 13px;
   }
 }
 
 @media (max-width: 560px) {
+  .page-container .main-content-container .main-content-body .main-content:has(.home-article-list) {
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+    box-sizing: border-box;
+  }
   .home-content-container .home-article-list {
-    gap: 16px;
+    gap: 18px;
   }
   .kr-left-wrap {
     min-height: 196px;
@@ -818,20 +1045,23 @@ body.dark-mode .kr-watermark text {
     padding: 16px 18px;
     min-height: 196px;
   }
-  .kr-left-media,
-  .kr-left-scrim {
-    border-radius: 17px;
-  }
   .kr-right {
     border-radius: 22px;
     padding: 24px 20px 20px;
   }
-  .kr-right-top {
-    padding-right: 72px;
+  .kr-right-beam {
+    border-radius: 22px;
   }
-  .kr-lucky {
+  .kr-right-top,
+  .kr-post.is-even .kr-right-top {
+    padding-right: 72px;
+    padding-left: 0;
+  }
+  .kr-lucky,
+  .kr-post.is-even .kr-lucky {
     top: -18px;
     right: 14px;
+    left: auto;
   }
   .kr-cube {
     width: 56px;
@@ -846,18 +1076,17 @@ body.dark-mode .kr-watermark text {
   .kr-cube-mark {
     font-size: 16px;
   }
-  .kr-lucky-text {
-    font-size: 15px;
-  }
   .kr-title {
     font-size: 19px;
   }
-  .kr-bottom {
+  .kr-bottom,
+  .kr-post.is-even .kr-bottom {
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
   }
-  .kr-cta-shell {
+  .kr-cta-shell,
+  .kr-post.is-even .kr-cta-shell {
     width: 100%;
     justify-content: space-between;
   }

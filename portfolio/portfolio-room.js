@@ -986,6 +986,11 @@
       cleanup();
       return;
     }
+    if (document.hidden) {
+      rafId = 0;
+      lastTs = 0;
+      return;
+    }
     const dt = lastTs ? Math.max(0.001, Math.min(0.033, (ts - lastTs) / 1000)) : 0.016;
     lastTs = ts;
     elapsed += dt;
@@ -1045,6 +1050,19 @@
     if (!root.isConnected) cleanup();
   }
 
+  function onVisibilityChange() {
+    if (disposed || !root.isConnected) return;
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      lastTs = 0;
+    } else if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
   function cleanup() {
     if (disposed) return;
     disposed = true;
@@ -1053,6 +1071,7 @@
     clearTimeout(focusOpenTimer);
     clearTimeout(toastTimer);
     resizeObs.disconnect();
+    document.removeEventListener("visibilitychange", onVisibilityChange);
     document.removeEventListener("swup:content:replace", cleanupIfDetached);
     document.removeEventListener("click", onDocClick);
     window.removeEventListener("keydown", onKeyDown);
