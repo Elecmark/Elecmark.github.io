@@ -771,7 +771,7 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
 })();
 </script>
 
-<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223t">
+<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223u">
 <style id="em-glass-surface-css">
 /* ============================================================================
    React Bits <GlassSurface /> & <GlassGroup /> Core Structural CSS
@@ -2462,7 +2462,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   data-avatar="/images/em-logo.png">
   <canvas id="em-lanyard-cv" data-glass-ignore="1"></canvas>
 </div>
-<script src="/js/home-lanyard.js?v=20261223h" data-swup-reload-script></script>
+<script src="/js/home-lanyard.js?v=20261223i" data-swup-reload-script></script>
 </section>
 <script data-swup-reload-script>
 (() => {
@@ -2999,6 +2999,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
 
   if (!reduced.matches) {
     let startTime = performance.now();
+    let lastHeroTick = 0;
     let orbitRaf = 0;
     let inView = true;
     const stopLoop = () => {
@@ -3020,6 +3021,11 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
         return;
       }
       if (!inView || document.hidden) return;
+      if (isMobilePerf && lastHeroTick && now - lastHeroTick < 32) {
+        orbitRaf = requestAnimationFrame(tick);
+        return;
+      }
+      lastHeroTick = now;
       const tSec = (now - startTime) * 0.001;
       drawStars(tSec);
       updateOrbits(tSec);
@@ -3539,8 +3545,10 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   }
 
   window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('pointermove', onRibbonPointerMove, { passive: true });
-  window.addEventListener('pointerleave', onRibbonPointerLeave, { passive: true });
+  if (!isMobileSilk) {
+    window.addEventListener('pointermove', onRibbonPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onRibbonPointerLeave, { passive: true });
+  }
   document.addEventListener('visibilitychange', onVis);
   var io = typeof IntersectionObserver !== 'undefined'
     ? new IntersectionObserver(function(entries) {

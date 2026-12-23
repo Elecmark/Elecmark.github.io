@@ -479,11 +479,12 @@
      LUXURY WEBGL STUDIO HDR ENVIRONMENT, LIQUID GLASS & FLOWING METAL SHADERS
      ========================================================================= */
 
+  const isMobileAbout = !!(window.matchMedia && window.matchMedia("(max-width: 768px), (pointer: coarse)").matches);
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !isMobileAbout,
     alpha: true,
-    powerPreference: "high-performance",
+    powerPreference: isMobileAbout ? "default" : "high-performance",
   });
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -5014,7 +5015,9 @@
     // The CSS box can change after navigation without a window resize.
     const { width, height } = canvas.getBoundingClientRect();
     if (disposed || !width || !height) return false;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3800000 / (width * height)));
+    const maxDpr = isMobileAbout ? 1.25 : 2;
+    const maxPx = isMobileAbout ? 1200000 : 3800000;
+    const ratio = Math.min(window.devicePixelRatio || 1, maxDpr, Math.sqrt(maxPx / (width * height)));
     const layoutChanged = width !== state.width || height !== state.height;
     if (!layoutChanged && pixelRatio === ratio) return false;
 

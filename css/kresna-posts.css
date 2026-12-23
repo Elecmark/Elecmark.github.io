@@ -1110,3 +1110,37 @@ body.dark-mode .kr-watermark text {
     justify-content: space-between;
   }
 }
+
+
+/* ============================================================================
+   Mobile & Coarse-Pointer Scroll Performance Optimization
+   Eliminates ~80 stacked backdrop-filter blur regions on scrolling post cards
+   ============================================================================ */
+@media (max-width: 768px), (pointer: coarse) {
+  body .home-content-container .kr-right,
+  body .home-content-container .kr-icon-chip,
+  body .home-content-container .kr-tag,
+  body .home-content-container .kr-action-shell,
+  .main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
+  .main-content-container:has(.kr-aurora-wrap) .home-paginator .extend {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html:not(.dark) body .home-content-container .kr-right {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+  html.dark body .home-content-container .kr-right,
+  body.dark-mode body .home-content-container .kr-right {
+    background: rgba(14, 20, 38, 0.88) !important;
+  }
+  html:not(.dark) body .home-content-container .kr-action-shell {
+    background: rgba(248, 251, 255, 0.94) !important;
+  }
+  html.dark body .home-content-container .kr-action-shell,
+  body.dark-mode body .home-content-container .kr-action-shell {
+    background: rgba(16, 23, 42, 0.90) !important;
+  }
+  body .home-content-container .kr-post {
+    contain: layout style;
+  }
+}

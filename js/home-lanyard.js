@@ -1122,9 +1122,9 @@
 
     function frameView() {
       const aspect = view.width / view.height;
-      const mobile = view.width <= 768;
-      // Desktop: refined ~27% of viewport height; Mobile: compact ~17.5% hanging cleanly below the hero headline & above flames
-      const cardHeightFraction = mobile ? 0.175 : 0.27;
+      const portrait = view.width <= 768 || aspect < 0.92;
+      // Desktop: refined ~27% in top-right; Mobile Portrait: centered ~18.5% hanging cleanly below headline & above flames
+      const cardHeightFraction = portrait ? 0.185 : 0.27;
       const viewHeight = layout.height / cardHeightFraction;
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
@@ -1133,10 +1133,10 @@
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 
-      // Anchor in upper-right sky cleanly below Dynamic Island & headline without overlapping
-      const anchorX = (mobile ? 0.28 : 0.35) * viewWidth;
+      // Portrait mobile: centered horizontally (anchorX = 0) straight below Dynamic Island & headline!
+      const anchorX = portrait ? 0 : 0.35 * viewWidth;
       const anchorY = viewHeight / 2 + 0.24;
-      const cardTop = viewHeight / 2 - viewHeight * (mobile ? 0.205 : 0.14);
+      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.225 : 0.14);
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
