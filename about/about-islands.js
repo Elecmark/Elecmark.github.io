@@ -364,7 +364,7 @@
       badge: "全栈能力",
       color: "#10b981",
       icon: "fa-solid fa-microchip",
-      pos: [-5.1, -0.75, 2.75],
+      pos: [-5.42, -0.75, 2.9],
       pinY: -2.05,
       pinBelow: true,
       hitRadius: 1.95,
@@ -377,7 +377,7 @@
       badge: "5100h+",
       color: "#f59e0b",
       icon: "fa-solid fa-gamepad",
-      pos: [5.1, -0.75, 2.75],
+      pos: [5.42, -0.75, 2.9],
       pinY: -2.18,
       pinBelow: true,
       hitRadius: 2.15,
@@ -3741,11 +3741,11 @@
   const starPoints = new THREE.Points(starGeo, starMat);
   scene.add(starPoints);
 
-  function createOrbitTrack(radius, color, opacity) {
+  function createOrbitTrack(radius, color, opacity, yPos = -0.45) {
     const pts = [];
     for (let i = 0; i <= 128; i++) {
       const a = (i / 128) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(a) * radius, -0.45, Math.sin(a) * radius));
+      pts.push(new THREE.Vector3(Math.cos(a) * radius, yPos, Math.sin(a) * radius));
     }
     const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
     mat.userData.darkColor = color;
@@ -3803,8 +3803,10 @@
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   const mainCluster = new THREE.Group();
-  mainCluster.add(createOrbitTrack(6.15, 0x60a5fa, 0.16));
-  mainCluster.add(createOrbitTrack(3.65, 0x818cf8, 0.1));
+  const MAIN_ORBIT_Y = -0.65;
+  // Clean two-ring orbital floor strictly below all planets (outermost framing track + innermost center ring)
+  mainCluster.add(createOrbitTrack(7.35, 0x60a5fa, 0.22, MAIN_ORBIT_Y));
+  mainCluster.add(createOrbitTrack(2.65, 0x818cf8, 0.14, MAIN_ORBIT_Y));
   scene.add(mainCluster);
 
   const projCluster = new THREE.Group();
@@ -4014,12 +4016,15 @@
         </span>
         ${item.badge ? `<span class="island-pin-badge">${item.badge}</span>` : ""}
       `;
-      btn.addEventListener("mouseenter", () => (state.hoveredId = item.id));
-      btn.addEventListener("mouseleave", () => {
+      btn.addEventListener("pointerenter", (ev) => {
+        if (ev.pointerType !== "touch") state.hoveredId = item.id;
+      });
+      btn.addEventListener("pointerleave", () => {
         if (state.hoveredId === item.id) state.hoveredId = null;
       });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        btn.blur();
         handleItemClick(item.id);
       });
       pinsLayer.appendChild(btn);
@@ -4465,6 +4470,9 @@
 
   function closeDrawer(recenter) {
     state.selectedId = null;
+    state.hoveredId = null;
+    pendingHover = null;
+    canvas.classList.remove("is-hovering");
     resetAllInspectYaws();
     drawer.classList.remove("is-open");
     drawer.inert = true;
