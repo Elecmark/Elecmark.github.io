@@ -41,21 +41,51 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const loaderEl = document.getElementById("vhs-loader");
+  const loaderCtl = typeof window.__EM_CREATE_LOADER__ === "function"
+    ? window.__EM_CREATE_LOADER__(loaderEl, {
+        defaultStatus: "正在初始化时间档案馆…",
+        readyStatus: "时间档案馆已就绪",
+        stages: [
+          [1, "正在加载时间轴样式与档案数据…"],
+          [35, "正在加载磁带封面与缩略图…"],
+          [88, "正在装配 3D 弧形档案架…"],
+        ],
+      })
+    : null;
+  if (loaderCtl) {
+    loaderCtl.addTask("css", 15);
+    loaderCtl.addTask("data", 25);
+    loaderCtl.addTask("dom", 15);
+    loaderCtl.addTask("covers", 35);
+    loaderCtl.addTask("frame", 10);
+  }
   const revealArchive = () => {
-    root.classList.add("is-ready");
-    if (loaderEl) loaderEl.classList.add("is-done");
+    if (loaderCtl) {
+      loaderCtl.finish("时间档案馆已就绪", () => {
+        if (root.isConnected) root.classList.add("is-ready");
+      });
+    } else {
+      root.classList.add("is-ready");
+      if (loaderEl) loaderEl.classList.add("is-done");
+    }
   };
 
   let items = [];
   try {
-    const cssWait = typeof window.__EM_WAIT_CSS__ === "function"
+    const cssWait = (typeof window.__EM_WAIT_CSS__ === "function"
       ? window.__EM_WAIT_CSS__("vhs-archive.css", 3200)
-      : Promise.resolve();
-    const [resp] = await Promise.all([
-      fetch(root.dataset.source || "/timeline/data.json"),
-      cssWait,
-    ]);
-    const json = await resp.json();
+      : Promise.resolve()
+    ).then(() => { if (loaderCtl) loaderCtl.setTask("css", 1); });
+    const dataWait = fetch(root.dataset.source || "/timeline/data.json")
+      .then((resp) => {
+        if (loaderCtl) loaderCtl.setTask("data", 0.6);
+        return resp.json();
+      })
+      .then((json) => {
+        if (loaderCtl) loaderCtl.setTask("data", 1);
+        return json;
+      });
+    const [json] = await Promise.all([dataWait, cssWait]);
     items = Array.isArray(json.items) ? json.items : [];
   } catch (err) {
     console.error("[VhsArchive] Failed to load timeline data:", err);
@@ -909,6 +939,7 @@
   function cleanup() {
     if (disposed) return;
     disposed = true;
+    if (loaderCtl) loaderCtl.dispose();
     cancelAnimationFrame(rafId);
     clearTimeout(wheelSnapTimer);
     resizeObs.disconnect();
@@ -921,6 +952,8 @@
   window.__ELECMARK_VHS_CLEANUP__ = cleanup;
   document.addEventListener("swup:content:replace", cleanupIfDetached);
 
+  if (loaderCtl) loaderCtl.setTask("dom", 1);
+
   // Measure & place initial tapes once, wait briefly for visible tape cover thumbnails, then lift veil cleanly!
   measureGeometry();
   tick(performance.now());
@@ -929,21 +962,33 @@
   const visibleImgs = Array.from(stageEl.querySelectorAll(".vhs-tape"))
     .filter((el) => el.style.display !== "none")
     .flatMap((el) => Array.from(el.querySelectorAll("img")));
+  let loadedCovers = 0;
+  const totalCovers = Math.max(1, visibleImgs.length);
+  const bumpCover = () => {
+    loadedCovers++;
+    if (loaderCtl) loaderCtl.setTask("covers", loadedCovers / totalCovers);
+  };
+  if (!visibleImgs.length && loaderCtl) loaderCtl.setTask("covers", 1);
   const waitVisibleCovers = Promise.all(
     visibleImgs.map((img) => {
       img.loading = "eager";
-      return img.complete
-        ? Promise.resolve()
-        : new Promise((res) => {
-            img.addEventListener("load", res, { once: true });
-            img.addEventListener("error", res, { once: true });
-          });
+      if (img.complete) {
+        bumpCover();
+        return Promise.resolve();
+      }
+      return new Promise((res) => {
+        const doneOne = () => { bumpCover(); res(); };
+        img.addEventListener("load", doneOne, { once: true });
+        img.addEventListener("error", doneOne, { once: true });
+      });
     })
   );
   await Promise.race([waitVisibleCovers, new Promise((res) => setTimeout(res, 1800))]);
   if (disposed || !root.isConnected) return;
+  if (loaderCtl) loaderCtl.setTask("covers", 1);
 
   measureGeometry();
+  if (loaderCtl) loaderCtl.setTask("frame", 1);
   rafId = requestAnimationFrame(tick);
   requestAnimationFrame(revealArchive);
 })();

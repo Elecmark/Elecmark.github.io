@@ -105,9 +105,28 @@ body.dark-mode .kr-aurora-seam {
   z-index: 1;
 }
 .kr-aurora-cv {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
+}
+/* Chroma Halo soft fluid-ink cursor bloom (strictly behind post cards, Blur 4px, Opacity 1.00) */
+.kr-halo-cv {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: blur(4px);
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+html.dark .kr-halo-cv,
+body.dark-mode .kr-halo-cv {
+  mix-blend-mode: screen;
 }
 
 .main-content-container:has(.kr-aurora-wrap) .footer {

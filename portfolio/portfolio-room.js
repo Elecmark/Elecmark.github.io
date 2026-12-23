@@ -125,21 +125,51 @@
   }
 
   const loaderEl = document.getElementById("folio-loader");
+  const loaderCtl = typeof window.__EM_CREATE_LOADER__ === "function"
+    ? window.__EM_CREATE_LOADER__(loaderEl, {
+        defaultStatus: "正在初始化作品集空间…",
+        readyStatus: "作品集已就绪",
+        stages: [
+          [1, "正在加载作品集样式与数据…"],
+          [35, "正在加载作品封面与书脊纹理…"],
+          [88, "正在排布 3D 立体书环…"],
+        ],
+      })
+    : null;
+  if (loaderCtl) {
+    loaderCtl.addTask("css", 15);
+    loaderCtl.addTask("data", 25);
+    loaderCtl.addTask("dom", 15);
+    loaderCtl.addTask("covers", 35);
+    loaderCtl.addTask("frame", 10);
+  }
   const revealRoom = () => {
-    root.classList.add("is-ready");
-    if (loaderEl) loaderEl.classList.add("is-done");
+    if (loaderCtl) {
+      loaderCtl.finish("作品集已就绪", () => {
+        if (root.isConnected) root.classList.add("is-ready");
+      });
+    } else {
+      root.classList.add("is-ready");
+      if (loaderEl) loaderEl.classList.add("is-done");
+    }
   };
 
   let rawItems = [];
   try {
-    const cssWait = typeof window.__EM_WAIT_CSS__ === "function"
+    const cssWait = (typeof window.__EM_WAIT_CSS__ === "function"
       ? window.__EM_WAIT_CSS__("portfolio-room.css", 3200)
-      : Promise.resolve();
-    const [resp] = await Promise.all([
-      fetch(root.dataset.source || "/portfolio/data.json"),
-      cssWait,
-    ]);
-    const json = await resp.json();
+      : Promise.resolve()
+    ).then(() => { if (loaderCtl) loaderCtl.setTask("css", 1); });
+    const dataWait = fetch(root.dataset.source || "/portfolio/data.json")
+      .then((resp) => {
+        if (loaderCtl) loaderCtl.setTask("data", 0.6);
+        return resp.json();
+      })
+      .then((json) => {
+        if (loaderCtl) loaderCtl.setTask("data", 1);
+        return json;
+      });
+    const [json] = await Promise.all([dataWait, cssWait]);
     rawItems = Array.isArray(json.items) ? json.items : [];
   } catch (err) {
     console.error("[FolioRoom] Failed to load data:", err);
@@ -1066,6 +1096,7 @@
   function cleanup() {
     if (disposed) return;
     disposed = true;
+    if (loaderCtl) loaderCtl.dispose();
     cancelAnimationFrame(rafId);
     clearInterval(miniTimer);
     clearTimeout(focusOpenTimer);
@@ -1082,20 +1113,33 @@
   window.__ELECMARK_FOLIO_CLEANUP__ = cleanup;
   document.addEventListener("swup:content:replace", cleanupIfDetached);
 
+  if (loaderCtl) loaderCtl.setTask("dom", 1);
+
   // Wait briefly for book cover thumbnails so covers & palettes are crisp before revealing!
   const coverImgs = Array.from(stage.querySelectorAll("img"));
+  let loadedCovers = 0;
+  const totalCovers = Math.max(1, coverImgs.length);
+  const bumpCover = () => {
+    loadedCovers++;
+    if (loaderCtl) loaderCtl.setTask("covers", loadedCovers / totalCovers);
+  };
+  if (!coverImgs.length && loaderCtl) loaderCtl.setTask("covers", 1);
   const waitCovers = Promise.all(
-    coverImgs.map((img) =>
-      img.complete
-        ? Promise.resolve()
-        : new Promise((res) => {
-            img.addEventListener("load", res, { once: true });
-            img.addEventListener("error", res, { once: true });
-          })
-    )
+    coverImgs.map((img) => {
+      if (img.complete) {
+        bumpCover();
+        return Promise.resolve();
+      }
+      return new Promise((res) => {
+        const doneOne = () => { bumpCover(); res(); };
+        img.addEventListener("load", doneOne, { once: true });
+        img.addEventListener("error", doneOne, { once: true });
+      });
+    })
   );
   await Promise.race([waitCovers, new Promise((res) => setTimeout(res, 1800))]);
   if (disposed || !root.isConnected) return;
+  if (loaderCtl) loaderCtl.setTask("covers", 1);
 
   // Paint initial book placements cleanly before lifting the transition veil
   computeMetrics();
@@ -1103,6 +1147,7 @@
   tick(performance.now());
   cancelAnimationFrame(rafId);
   lastTs = 0;
+  if (loaderCtl) loaderCtl.setTask("frame", 1);
   rafId = requestAnimationFrame(tick);
   requestAnimationFrame(revealRoom);
 })();
