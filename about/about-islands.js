@@ -233,8 +233,8 @@
     {
       id: "proj_wuxiang",
       radius: 2.18,
-      name: "《无相》",
-      shortName: "无相",
+      name: "《万相》",
+      shortName: "万相",
       subtitle: "UE5 · 3D ARPG 俯视角",
       badge: "GGJ 40h",
       event: "GlobalGameJam (40小时)",

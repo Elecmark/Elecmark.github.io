@@ -814,27 +814,30 @@ html.dark .em-orbit .em-img-light,body.dark-mode .em-orbit .em-img-light{opacity
   aspect-ratio:460 / 259;
 }
 
-/* Layer 8: Independent Billowing Foreground Cumulus Clouds */
+/* Layer 8: Independent Billowing Foreground Cumulus Clouds (overscanned to prevent parallax/drift edge seams) */
 .em-orbit .em-cloud-l-wrap{z-index:8}
 .em-orbit .em-cloud-r-wrap{z-index:8}
 .em-orbit .em-cloud-b-wrap{z-index:9}
 
-.em-orbit .em-cloud-l-anim{
+.em-orbit .em-cloud-l-anim,
+.em-orbit .em-cloud-r-anim,
+.em-orbit .em-cloud-b-anim{
   position:absolute;
-  inset:0;
-  transform-origin:0% 100%;
+  top:-3%;
+  right:calc(-1 * max(4.5%, 56px));
+  bottom:calc(-1 * max(4%, 44px));
+  left:calc(-1 * max(4.5%, 56px));
+}
+.em-orbit .em-cloud-l-anim{
+  transform-origin:20% 90%;
   animation:em-cloud-left 11.5s ease-in-out infinite alternate;
 }
 .em-orbit .em-cloud-r-anim{
-  position:absolute;
-  inset:0;
-  transform-origin:100% 100%;
+  transform-origin:80% 90%;
   animation:em-cloud-right 13s ease-in-out -3.5s infinite alternate;
 }
 .em-orbit .em-cloud-b-anim{
-  position:absolute;
-  inset:0;
-  transform-origin:50% 100%;
+  transform-origin:50% 90%;
   animation:em-cloud-bottom 9.6s ease-in-out -1.8s infinite alternate;
 }
 @keyframes em-cloud-left{
@@ -2129,7 +2132,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
 
         <div class="statistics flex justify-around my-2.5">
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
         <div class="label text-third-text-color text-sm">Tags</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
@@ -2206,7 +2209,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
 </div>
                 <div class="statistics flex justify-around my-2.5">
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
         <div class="label text-third-text-color text-sm">Tags</div>
     </a>
     <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
@@ -2266,7 +2269,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
         <h3 class="kr-title">
           <a href="/2026/01/07/%E3%80%8A%E7%94%9F%E9%B1%BC%E5%BF%A7%E6%82%A3%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/">Unreal Engine——《生鱼忧患》项目报告</a>
         </h3>
-        <p class="kr-excerpt">在卷薪菜公司，工作能涨薪，也会让摸鱼越来越难。用 UE5 做一款办公室游戏，聊聊压力分档、纸团弹道和同事的巡逻逻辑。</p>
+        <p class="kr-excerpt">卷薪菜工作室 20 天限时开发的 UE5 2.5D 职场反内卷策略游戏《生鱼忧患 X 鱼安乐》：解析 KPI-压力-摸鱼三角循环、五大动物头套与投掷物、办公区生态与九大职场荒诞结局，以及抛物线弹道与行为树 AI 工程实现。</p>
       </div>
 
       <div class="kr-bottom">
@@ -2288,7 +2291,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
     <div class="kr-left-wrap" style="--kr-neon:linear-gradient(137deg, #FFFFFF 0%, #7DD3FC 45%, #06B6D4 100%);--kr-fallback:linear-gradient(135deg, #2563eb 0%, #1d4ed8 52%, #0f172a 100%)">
       <div class="kr-left-glow" aria-hidden="true"></div>
       <div class="kr-left">
-        <a class="kr-left-media" href="/2026/02/01/%E3%80%8A%E6%97%A0%E7%9B%B8%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/" aria-label="Unreal Engine——《无相》项目报告"><img src="/images/%E3%80%8A%E6%97%A0%E7%9B%B8%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/thumbnail.webp" alt="Unreal Engine——《无相》项目报告" loading="lazy" decoding="async"></a>
+        <a class="kr-left-media" href="/2026/02/01/%E3%80%8A%E6%97%A0%E7%9B%B8%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/" aria-label="Unreal Engine——《万相》项目报告"><img src="/images/%E3%80%8A%E6%97%A0%E7%9B%B8%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/thumbnail.webp" alt="Unreal Engine——《万相》项目报告" loading="lazy" decoding="async"></a>
         <div class="kr-left-scrim" aria-hidden="true"></div>
         <div class="kr-left-row">
           <div class="kr-left-tagline">
@@ -2317,9 +2320,9 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       <div class="kr-right-top">
         <div class="kr-kicker"><a href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a><span class="kr-kicker-sep">/</span><a href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/Unreal-Engine/">Unreal Engine</a></div>
         <h3 class="kr-title">
-          <a href="/2026/02/01/%E3%80%8A%E6%97%A0%E7%9B%B8%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/">Unreal Engine——《无相》项目报告</a>
+          <a href="/2026/02/01/%E3%80%8A%E6%97%A0%E7%9B%B8%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/">Unreal Engine——《万相》项目报告</a>
         </h3>
-        <p class="kr-excerpt">在 40 小时的 Global Game Jam 里，怎样让同一副面具既能解谜，又能战斗？从钟馗破墙讲到阎王神像的行为树。</p>
+        <p class="kr-excerpt">以「面具切换阴阳」为核心的中式水墨 3D 动作解谜 RPG《万相》（Manifold）：解析双界水墨美学、Z 轴瞬切架构、三面具数据驱动设计、五段式卷轴关卡与阎王神像行为树。</p>
       </div>
 
       <div class="kr-bottom">
@@ -2376,7 +2379,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       </div>
 
       <div class="kr-bottom">
-        <div class="kr-tags"><a class="kr-tag" href="/tags/%E4%BD%9C%E5%93%81%E9%9B%86/">#作品集</a><a class="kr-tag" href="/tags/C/">#C++</a><a class="kr-tag" href="/tags/Unreal-Engine/">#Unreal Engine</a></div>
+        <div class="kr-tags"><a class="kr-tag" href="/tags/%E4%BD%9C%E5%93%81%E9%9B%86/">#作品集</a><a class="kr-tag" href="/tags/Unreal-Engine/">#Unreal Engine</a><a class="kr-tag" href="/tags/C/">#C++</a></div>
         <div class="kr-cta-shell">
           <span class="kr-cta-meta">2026-03-19</span>
           <a class="kr-cta-btn" href="/2026/03/19/%E3%80%8AGAS-Nexus%E3%80%8B%E6%8A%80%E6%9C%AF%E6%8A%A5%E5%91%8A/">
@@ -2429,7 +2432,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       </div>
 
       <div class="kr-bottom">
-        <div class="kr-tags"><a class="kr-tag" href="/tags/%E4%BD%9C%E5%93%81%E9%9B%86/">#作品集</a><a class="kr-tag" href="/tags/C/">#C++</a><a class="kr-tag" href="/tags/Unreal-Engine/">#Unreal Engine</a></div>
+        <div class="kr-tags"><a class="kr-tag" href="/tags/%E4%BD%9C%E5%93%81%E9%9B%86/">#作品集</a><a class="kr-tag" href="/tags/Unreal-Engine/">#Unreal Engine</a><a class="kr-tag" href="/tags/C/">#C++</a></div>
         <div class="kr-cta-shell">
           <span class="kr-cta-meta">2025-12-09</span>
           <a class="kr-cta-btn" href="/2025/12/09/%E3%80%8AAura%E3%80%8BUE5-Gameplay-Ability-System%E5%AD%A6%E4%B9%A0%E6%8A%A5%E5%91%8A/">
@@ -2535,7 +2538,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       </div>
 
       <div class="kr-bottom">
-        <div class="kr-tags"><a class="kr-tag" href="/tags/C/">#C++</a><a class="kr-tag" href="/tags/Unreal-Engine/">#Unreal Engine</a><a class="kr-tag" href="/tags/GAS/">#GAS</a></div>
+        <div class="kr-tags"><a class="kr-tag" href="/tags/Unreal-Engine/">#Unreal Engine</a><a class="kr-tag" href="/tags/C/">#C++</a><a class="kr-tag" href="/tags/GAS/">#GAS</a></div>
         <div class="kr-cta-shell">
           <span class="kr-cta-meta">2025-12-15</span>
           <a class="kr-cta-btn" href="/2025/12/15/UE5%E6%BA%90%E7%A0%81-AbilitySystemComponent-h/">
@@ -2641,7 +2644,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
       </div>
 
       <div class="kr-bottom">
-        <div class="kr-tags"><a class="kr-tag" href="/tags/%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/">#项目报告</a><a class="kr-tag" href="/tags/%E4%BD%9C%E5%93%81%E9%9B%86/">#作品集</a><a class="kr-tag" href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91%E6%AF%94%E8%B5%9B/">#游戏开发比赛</a></div>
+        <div class="kr-tags"><a class="kr-tag" href="/tags/%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/">#项目报告</a><a class="kr-tag" href="/tags/%E4%BD%9C%E5%93%81%E9%9B%86/">#作品集</a><a class="kr-tag" href="/tags/Unity/">#Unity</a></div>
         <div class="kr-cta-shell">
           <span class="kr-cta-meta">2024-05-15</span>
           <a class="kr-cta-btn" href="/2024/05/15/%E3%80%8ALost-or-Lose%EF%BC%9A%E5%8F%8C%E9%9D%A2%E8%BF%B7%E9%80%94%E3%80%8B%E9%A1%B9%E7%9B%AE%E6%8A%A5%E5%91%8A/">
