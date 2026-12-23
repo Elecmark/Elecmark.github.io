@@ -23,7 +23,7 @@
 
   const stats = {
     name: wrap.dataset.name || "ELecmark",
-    start: wrap.dataset.start || "2003/01/08 18:06:06",
+    birth: wrap.dataset.birth || "2003/01/08 18:06:06",
     tags: wrap.dataset.tags || "33",
     categories: wrap.dataset.categories || "20",
     posts: wrap.dataset.posts || "33",
@@ -31,9 +31,11 @@
     stamp: "/images/pdh-logo-stamp.png",
   };
 
-  function formatUptimeZh(startStr) {
-    let start = new Date(startStr || "2003/01/08 18:06:06");
-    if (isNaN(start.getTime())) start = new Date(2003, 0, 8, 18, 6, 6);
+  function formatAgeZh(birthStr) {
+    const m = String(birthStr || "2003/01/08 18:06:06").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})/);
+    const start = m
+      ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])
+      : new Date(2003, 0, 8, 18, 6, 6);
     const now = new Date();
     let years = now.getFullYear() - start.getFullYear();
     const anniv = new Date(start.getTime());
@@ -592,9 +594,6 @@
       mctx.fillStyle = fgHex;
       mctx.font = "700 94px 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
       mctx.fillText(stats.name, W * 0.5, 704);
-      // Matte band for the live uptime counter at y = 804
-      roundRect2d(mctx, 88, 766, W - 176, 76, 20);
-      mctx.fill();
       for (const col of cols) {
         mctx.font = "700 84px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
         mctx.fillText(String(col.num), col.x, 1044);
@@ -1001,7 +1000,7 @@
     let loadedAvatar = null;
     let loadedStamp = null;
     let lastDark = isDarkMode();
-    let lastUptimeStr = formatUptimeZh(stats.start);
+    let lastUptimeStr = formatAgeZh(stats.birth);
 
     paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, null);
     compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr);
@@ -1041,7 +1040,7 @@
       if (disposed) return;
       loadedAvatar = avImg;
       paintFrontBase(frontBaseCanvas, frontRoughCanvas, frontCoatCanvas, frontBumpCanvas, loadedAvatar);
-      lastUptimeStr = formatUptimeZh(stats.start);
+      lastUptimeStr = formatAgeZh(stats.birth);
       compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr);
       frontTexture.needsUpdate = true;
       frontRoughTexture.needsUpdate = true;
@@ -1444,7 +1443,7 @@
     }
 
     function refreshLiveUptime() {
-      const nextStr = formatUptimeZh(stats.start);
+      const nextStr = formatAgeZh(stats.birth);
       if (nextStr === lastUptimeStr) return false;
       lastUptimeStr = nextStr;
       compositeFrontUptime(frontCanvas, frontBaseCanvas, lastUptimeStr);
