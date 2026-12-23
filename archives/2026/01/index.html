@@ -1004,60 +1004,55 @@ body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-mi
 body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before { transform: translateY(6px) rotate(45deg) !important; }
 body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after { transform: translateY(-6px) rotate(-45deg) !important; }
 
-/* Popover drawer sits cleanly under the 60px Tab Bar & shows Tags / Categories / Friends on all viewports */
+/* Popover drawer sits cleanly under the Tab Bar; on desktop primary 4 links are on the bar, on mobile ALL links live inside the 3-bar drawer! */
 body .navbar-container .navbar-drawer {
   top: 84px !important;
 }
-body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
-  display: none !important;
+@media (min-width: 769px) {
+  body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
+    display: none !important;
+  }
 }
 
-/* Mobile Portrait Compact iOS 26 Liquid Glass Tab Bar (4 Icon-Above-Label Tabs + Search Orb + Menu Orb!) */
+/* Mobile Portrait (<=768px): Keep Circular Avatar Orb + Search Orb + 3-bar Menu Orb; all nav links live inside 3-bar drawer! */
 @media (max-width: 768px) {
   body .navbar-container {
-    padding: 10px 8px 0 !important;
+    padding: 10px 12px 0 !important;
   }
   body .navbar-container .navbar-content,
   body .navbar-container .navbar-content.has-home-banner {
-    gap: 8px !important;
+    gap: 10px !important;
   }
   body .navbar-container .navbar-content .left {
-    display: none !important;
+    display: inline-flex !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+  body .navbar-container .navbar-content .left .logo-image {
+    width: 34px !important;
+    height: 34px !important;
   }
   body .navbar-container .navbar-content .right {
-    gap: 8px !important;
+    gap: 10px !important;
   }
-  body .navbar-container .navbar-content .right .desktop .navbar-list {
-    height: 52px !important;
-    padding: 3px 4px !important;
-    gap: 1px !important;
-  }
-  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item {
-    height: 46px !important;
-  }
-  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a {
-    min-width: 56px !important;
-    height: 46px !important;
-    padding: 0 8px !important;
-    gap: 3px !important;
-  }
-  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a i {
-    font-size: 0.98rem !important;
-  }
-  body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-lbl {
-    font-size: 0.62rem !important;
+  body .navbar-container .navbar-content .right .desktop {
+    display: none !important;
   }
   body .navbar-container .navbar-content .right .mobile {
-    gap: 8px !important;
+    display: inline-flex !important;
+    gap: 10px !important;
   }
   body .navbar-container .navbar-content .right .mobile .icon-item.search,
   body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
     width: 48px !important;
     height: 48px !important;
-    font-size: 1.0rem !important;
+    font-size: 1.02rem !important;
   }
   body .navbar-container .navbar-drawer {
-    top: 72px !important;
+    top: 68px !important;
+  }
+  body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
+    display: flex !important;
   }
 }
 
