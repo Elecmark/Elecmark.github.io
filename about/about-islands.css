@@ -125,8 +125,35 @@ body.dark-mode #about-3d-realm {
   padding-left: 0 !important;
 }
 
-#about-3d-realm a {
-  text-decoration: none;
+.markdown-body #about-3d-realm a,
+.markdown-body #about-3d-realm a:hover,
+.markdown-body #about-3d-realm a:focus,
+.markdown-body #about-3d-realm a:active,
+#about-3d-realm a,
+#about-3d-realm a:hover,
+#about-3d-realm a:focus,
+#about-3d-realm a:active {
+  text-decoration: none !important;
+  padding-bottom: 0;
+}
+
+/* Override Redefine basic.styl global a:hover i / span { color: var(--primary-color) } */
+body #about-3d-realm a i,
+body #about-3d-realm a span,
+body #about-3d-realm a:hover i,
+body #about-3d-realm a:hover span,
+body #about-3d-realm a:active i,
+body #about-3d-realm a:active span,
+body #about-3d-realm a:focus i,
+body #about-3d-realm a:focus span {
+  color: inherit !important;
+}
+
+body #about-3d-realm a.proj-cover,
+body #about-3d-realm a.proj-cover:hover,
+body #about-3d-realm a.proj-cover:focus,
+body #about-3d-realm a.proj-cover:active {
+  color: #ffffff !important;
 }
 
 #about-3d-realm a::after,
@@ -1027,31 +1054,111 @@ body.dark-mode .nda-icon {
   gap: 8px;
 }
 
-.proj-action-btn {
+.markdown-body #about-3d-realm .proj-action-btn,
+#about-3d-realm .proj-action-btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 11px;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 15px !important;
+  border-radius: 12px;
   font-size: 12.5px;
   font-weight: 700;
+  line-height: 1 !important;
   cursor: pointer;
   border: 1px solid var(--realm-card-border);
   background: var(--realm-card);
   color: var(--realm-text) !important;
-  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+  text-decoration: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1.38, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    filter 0.24s ease;
 }
 
-.proj-action-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--drawer-color, var(--realm-accent));
-  background: var(--realm-accent-soft);
+.markdown-body #about-3d-realm .proj-action-btn::before,
+#about-3d-realm .proj-action-btn::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 56%;
+  height: 140%;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 34%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.08) 66%,
+    transparent 100%
+  );
+  transform: skewX(-18deg) translateX(0);
+  pointer-events: none;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.proj-action-btn.is-primary {
+.markdown-body #about-3d-realm .proj-action-btn i,
+#about-3d-realm .proj-action-btn i {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  transition: transform 0.32s cubic-bezier(0.22, 1.38, 0.36, 1);
+}
+
+.markdown-body #about-3d-realm .proj-action-btn:hover,
+#about-3d-realm .proj-action-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--realm-card);
+  color: var(--realm-text) !important;
+  text-decoration: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 10px 24px -6px rgba(0, 0, 0, 0.36);
+}
+
+html:not(.dark) body:not(.dark-mode) #about-3d-realm .proj-action-btn:hover {
+  border-color: rgba(15, 23, 42, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 22px -6px rgba(15, 23, 42, 0.16);
+}
+
+.markdown-body #about-3d-realm .proj-action-btn:hover::before,
+#about-3d-realm .proj-action-btn:hover::before {
+  transform: skewX(-18deg) translateX(420%);
+}
+
+.markdown-body #about-3d-realm .proj-action-btn:hover i,
+#about-3d-realm .proj-action-btn:hover i {
+  transform: translateX(1.5px) scale(1.1);
+}
+
+.markdown-body #about-3d-realm .proj-action-btn:active,
+#about-3d-realm .proj-action-btn:active {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 90ms;
+}
+
+.markdown-body #about-3d-realm .proj-action-btn.is-primary,
+#about-3d-realm .proj-action-btn.is-primary {
   background: var(--drawer-color, #6366f1);
-  border-color: transparent;
-  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -4px color-mix(in srgb, var(--drawer-color, #6366f1) 48%, transparent);
+}
+
+.markdown-body #about-3d-realm .proj-action-btn.is-primary:hover,
+#about-3d-realm .proj-action-btn.is-primary:hover {
+  background: var(--drawer-color, #6366f1);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff !important;
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 12px 28px -5px color-mix(in srgb, var(--drawer-color, #6366f1) 66%, transparent);
 }
 
 .proj-nav-row {
@@ -1533,7 +1640,7 @@ body.dark-mode .game-item-cat {
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  #about-3d-realm :is(.realm-btn, .dock-chip, .proj-action-btn, .game-filter-btn):hover:not(:active) {
+  #about-3d-realm :is(.realm-btn, .dock-chip, .game-filter-btn):hover:not(:active) {
     scale: 1.04;
     box-shadow: var(--glass-lift);
   }

@@ -81,8 +81,26 @@ body.dark-mode #folio-room {
   padding: 0;
   border: none;
 }
-#folio-room a {
-  text-decoration: none;
+.markdown-body #folio-room a,
+.markdown-body #folio-room a:hover,
+.markdown-body #folio-room a:focus,
+.markdown-body #folio-room a:active,
+#folio-room a,
+#folio-room a:hover,
+#folio-room a:focus,
+#folio-room a:active {
+  text-decoration: none !important;
+  padding-bottom: 0;
+}
+body #folio-room a i,
+body #folio-room a span,
+body #folio-room a:hover i,
+body #folio-room a:hover span,
+body #folio-room a:active i,
+body #folio-room a:active span,
+body #folio-room a:focus i,
+body #folio-room a:focus span {
+  color: inherit !important;
 }
 #folio-room a::after,
 #folio-room a i.fa-arrow-up-right-from-square {
@@ -814,27 +832,72 @@ body.dark-mode #folio-room::before {
   flex-direction: column;
   gap: calc(var(--w) * 0.055);
 }
-.f-p1-read {
+.markdown-body #folio-room .f-p1-read,
+#folio-room .f-p1-read {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   align-self: flex-start;
-  padding: calc(var(--w) * 0.044) calc(var(--w) * 0.095);
+  padding: calc(var(--w) * 0.048) calc(var(--w) * 0.10) !important;
   border-radius: 999px;
   background: #141414;
   color: #ffffff !important;
   font-family: "Inter Tight", "PingFang SC", sans-serif;
   font-size: calc(var(--w) * 0.062);
   font-weight: 600;
+  line-height: 1 !important;
   letter-spacing: -0.01em;
+  text-decoration: none !important;
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 6px 14px -6px rgba(20, 20, 20, 0.45);
-  transition: transform 0.24s var(--spring), background-color 0.18s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 6px 16px -6px rgba(14, 16, 24, 0.50);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1.38, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease;
 }
-.f-p1-read:hover {
-  background: #004098;
-  transform: translateY(-1px) scale(1.03);
+.markdown-body #folio-room .f-p1-read::before,
+#folio-room .f-p1-read::before {
+  content: "";
+  position: absolute;
+  top: -22%;
+  left: -75%;
+  width: 54%;
+  height: 144%;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 32%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.08) 68%,
+    transparent 100%
+  );
+  transform: skewX(-18deg) translateX(0);
+  pointer-events: none;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.markdown-body #folio-room .f-p1-read:hover,
+#folio-room .f-p1-read:hover {
+  background: #1d1f26;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  transform: translateY(-2.5px) scale(1.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 12px 26px -6px rgba(14, 16, 24, 0.60);
+}
+.markdown-body #folio-room .f-p1-read:hover::before,
+#folio-room .f-p1-read:hover::before {
+  transform: skewX(-18deg) translateX(420%);
+}
+.markdown-body #folio-room .f-p1-read:active,
+#folio-room .f-p1-read:active {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 90ms;
 }
 .f-p1-foot {
   display: flex;
@@ -1047,18 +1110,49 @@ body.dark-mode #folio-room::before {
 }
 #folio-room .folio-btn-primary,
 #folio-room .folio-btn-ghost {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   height: 42px;
-  padding: 0 20px;
+  padding: 0 20px !important;
   border-radius: 999px;
   font-family: "Inter Tight", "PingFang SC", sans-serif;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 1 !important;
   cursor: pointer;
-  transition: transform 0.28s var(--spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1.38, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+#folio-room .folio-btn-primary::before,
+#folio-room .folio-btn-ghost::before {
+  content: "";
+  position: absolute;
+  top: -22%;
+  left: -75%;
+  width: 54%;
+  height: 144%;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 34%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.06) 66%,
+    transparent 100%
+  );
+  transform: skewX(-18deg) translateX(0);
+  pointer-events: none;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#folio-room .folio-btn-primary:hover::before,
+#folio-room .folio-btn-ghost:hover::before {
+  transform: skewX(-18deg) translateX(420%);
 }
 .folio-btn-primary {
   background: var(--ink);
@@ -1066,7 +1160,8 @@ body.dark-mode #folio-room::before {
   border: 1px solid var(--ink);
 }
 .folio-btn-primary:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.035);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.42);
 }
 .folio-btn-ghost {
   background: transparent;
@@ -1075,7 +1170,13 @@ body.dark-mode #folio-room::before {
 }
 .folio-btn-ghost:hover {
   border-color: var(--ink);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.28);
+}
+#folio-room .folio-btn-primary:active,
+#folio-room .folio-btn-ghost:active {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 90ms;
 }
 .folio-btn-ghost.is-saved {
   background: #16a34a;
