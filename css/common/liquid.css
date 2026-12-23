@@ -169,13 +169,15 @@ box-shadow:inset 0 1.5px 0 rgba(255, 255, 255, 0.96),inset 0 -1px 0 rgba(20, 3
 -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
 backdrop-filter: blur(32px) saturate(190%) !important;
 transform-origin: top center !important;
-transform: translateX(-50%) translateY(-18px) scale(0.92) !important;
+transform: translateX(-50%) translateY(-14px) scale(0.95) !important;
 opacity: 0;
-filter: blur(10px);
 visibility: hidden;
 pointer-events: none;
 overscroll-behavior: contain;
-transition:transform 360ms cubic-bezier(0.22, 1.24, 0.36, 1),opacity 200ms ease,filter 240ms ease,visibility 0s 320ms !important;
+transition:transform 300ms cubic-bezier(0.22, 1.2, 0.36, 1),opacity 190ms ease,visibility 0s 280ms !important;
+}
+body.navbar-drawer-show {
+overflow: visible !important;
 }
 body .navbar-container .navbar-drawer::-webkit-scrollbar {
 display: none;
@@ -207,14 +209,13 @@ z-index: 1;
 pointer-events: none;
 background: linear-gradient(90deg, transparent, rgba(137, 170, 204, 0.78), rgba(255, 255, 255, 0.7), rgba(78, 133, 191, 0.78), transparent);
 }
-body .navbar-container .navbar-drawer > * {
+body .navbar-container .navbar-drawer > :not(.glass-surface__stage) {
 position: relative;
 z-index: 2;
 }
 body.navbar-drawer-show .navbar-container .navbar-drawer {
 transform: translateX(-50%) translateY(0) scale(1) !important;
 opacity: 1;
-filter: blur(0);
 visibility: visible;
 pointer-events: auto;
 transition-delay: 0s !important;
@@ -728,7 +729,8 @@ background-image: var(--glass-wash);
 box-shadow: var(--glass-shadow);
 }
 body .home-banner-container .social-contact-item a { display: flex; }
-body .side-tools-container .right-bottom-tools,body .post-tools-container .article-tools-list li,body .paginator :is(a, .current) { border-radius: 15px; }
+body .side-tools-container .right-bottom-tools { border-radius: 9999px !important; }
+body .post-tools-container .article-tools-list li,body .paginator :is(a, .current) { border-radius: 15px; }
 body .paginator .current { box-shadow: var(--glass-shadow); }
 body .sidebar-links .links:hover { background-color: var(--glass-hover) !important; }
 body :is(.side-tools-container .right-bottom-tools,.article-tools-list li,.paginator a):hover {

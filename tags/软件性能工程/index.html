@@ -771,7 +771,7 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
 })();
 </script>
 
-<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223u">
+<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223v">
 <style id="em-glass-surface-css">
 /* ============================================================================
    React Bits <GlassSurface /> & <GlassGroup /> Core Structural CSS
@@ -783,9 +783,9 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
   overflow: visible !important;
 }
 .glass-surface__stage {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
   contain: layout;
   pointer-events: none;
 }
@@ -864,8 +864,8 @@ body.navbar-shrink .navbar-container .navbar-content {
 
 /* Detached Left Circular Logo Glass Orb */
 body .navbar-container .navbar-content .left {
-  width: 58px !important;
-  height: 58px !important;
+  width: 64px !important;
+  height: 64px !important;
   padding: 0 !important;
   border-radius: 9999px !important;
   display: inline-flex !important;
@@ -893,12 +893,12 @@ body .navbar-container .navbar-content .right .desktop {
   align-items: center !important;
 }
 
-/* Main Liquid Glass Tab Bar Capsule (Icon on Top, Label Below) */
+/* Main Liquid Glass Tab Bar Capsule (3-Tier: Icon Top -> Chinese Middle -> English Bottom) */
 body .navbar-container .navbar-content .right .desktop .navbar-list {
   display: inline-flex !important;
   align-items: center !important;
   gap: 2px !important;
-  height: 60px !important;
+  height: 66px !important;
   padding: 4px 5px !important;
   margin: 0 !important;
   border-radius: 9999px !important;
@@ -907,7 +907,7 @@ body .navbar-container .navbar-content .right .desktop .navbar-list {
 body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item {
   margin: 0 !important;
   padding: 0 !important;
-  height: 52px !important;
+  height: 58px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -917,10 +917,10 @@ body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 4px !important;
+  gap: 2px !important;
   min-width: 78px !important;
-  height: 52px !important;
-  padding: 0 12px !important;
+  height: 58px !important;
+  padding: 0 13px !important;
   border-radius: 9999px !important;
   text-decoration: none !important;
   color: rgba(15, 23, 42, 0.72) !important;
@@ -931,16 +931,24 @@ body.dark-mode body .navbar-container .navbar-content .right .desktop .navbar-li
   color: rgba(241, 245, 249, 0.74) !important;
 }
 body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a i {
-  font-size: 1.12rem !important;
+  font-size: 1.02rem !important;
   line-height: 1 !important;
-  margin: 0 !important;
-  opacity: 0.92 !important;
+  margin: 0 0 1px !important;
+  opacity: 0.94 !important;
 }
-body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-lbl {
-  font-size: 0.70rem !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-zh {
+  font-size: 0.76rem !important;
+  font-weight: 650 !important;
+  line-height: 1.08 !important;
   letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-en {
+  font-size: 0.50rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em !important;
+  opacity: 0.60 !important;
   white-space: nowrap !important;
 }
 html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible),
@@ -968,8 +976,8 @@ body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 58px !important;
-  height: 58px !important;
+  width: 64px !important;
+  height: 64px !important;
   margin: 0 !important;
   padding: 0 !important;
   border-radius: 9999px !important;
@@ -1004,9 +1012,38 @@ body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-mi
 body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before { transform: translateY(6px) rotate(45deg) !important; }
 body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after { transform: translateY(-6px) rotate(-45deg) !important; }
 
-/* Popover drawer sits cleanly under the Tab Bar; on desktop primary 4 links are on the bar, on mobile ALL links live inside the 3-bar drawer! */
+/* Popover drawer sits cleanly under the Tab Bar without locking body scroll (ZERO scrollbar shift!) */
+body.navbar-drawer-show {
+  overflow: visible !important;
+}
 body .navbar-container .navbar-drawer {
-  top: 84px !important;
+  top: 90px !important;
+}
+body .navbar-container .navbar-drawer[data-glass-lite="panel"]::before,
+body .navbar-container .navbar-drawer[data-glass-lite="panel"]::after {
+  display: none !important;
+}
+body .navbar-container .navbar-drawer .drawer-navbar-list {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 2px 2px 6px !important;
+}
+/* Separate bottom-right floating tools into distinct circular Liquid Glass orbs */
+body .side-tools-container .visible-tools-list,
+body .side-tools-container .hidden-tools-list {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+body .side-tools-container .hidden-tools-list {
+  margin-bottom: 10px !important;
+}
+body .side-tools-container .right-bottom-tools {
+  border-radius: 9999px !important;
+  margin: 0 !important;
+  width: 44px !important;
+  height: 44px !important;
 }
 @media (min-width: 769px) {
   body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
@@ -1238,8 +1275,27 @@ body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pil
   color: #f8fafc !important;
   stroke: #f8fafc !important;
 }
-body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"]::before {
+body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"]::before,
+#folio-room .folio-btn-primary[data-glass-lite="pill"]::before,
+#folio-room .folio-btn-ghost[data-glass-lite="pill"]::before,
+#folio-room .folio-btn-primary[data-glass-managed="1"]::before,
+#folio-room .folio-btn-ghost[data-glass-managed="1"]::before {
   display: none !important;
+}
+html:not(.dark) #folio-room .folio-btn-primary[data-glass-lite="pill"],
+html:not(.dark) #folio-room .folio-btn-ghost[data-glass-lite="pill"] {
+  color: #0f172a !important;
+}
+html.dark #folio-room .folio-btn-primary[data-glass-lite="pill"],
+html.dark #folio-room .folio-btn-ghost[data-glass-lite="pill"],
+body.dark-mode #folio-room .folio-btn-primary[data-glass-lite="pill"],
+body.dark-mode #folio-room .folio-btn-ghost[data-glass-lite="pill"] {
+  color: #f8fafc !important;
+}
+#folio-room .folio-btn-ghost.is-saved[data-glass-lite="pill"] {
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.88), rgba(21, 128, 61, 0.82)) !important;
+  border-color: rgba(134, 239, 172, 0.55) !important;
+  color: #ffffff !important;
 }
 
 /* ============================================================================
@@ -1878,7 +1934,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/"
-                                         title="首页 HOME" aria-label="首页 HOME"><i class="fa-regular fa-house fa-fw"></i><span class="em-tab-lbl">首页</span></a>
+                                         title="首页 Home" aria-label="首页 Home"><i class="fa-regular fa-house fa-fw"></i><span class="em-tab-zh">首页</span><span class="em-tab-en">Home</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1891,7 +1947,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/about"
-                                         title="关于 ABOUT" aria-label="关于 ABOUT"><i class="fa-regular fa-user fa-fw"></i><span class="em-tab-lbl">关于</span></a>
+                                         title="关于 About" aria-label="关于 About"><i class="fa-regular fa-user fa-fw"></i><span class="em-tab-zh">关于</span><span class="em-tab-en">About</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1904,7 +1960,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/portfolio/"
-                                         title="作品集 PORTFOLIO" aria-label="作品集 PORTFOLIO"><i class="fa-regular fa-archive fa-fw"></i><span class="em-tab-lbl">作品集</span></a>
+                                         title="作品集 Portfolio" aria-label="作品集 Portfolio"><i class="fa-regular fa-archive fa-fw"></i><span class="em-tab-zh">作品集</span><span class="em-tab-en">Portfolio</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -1917,7 +1973,7 @@ body.dark-mode .em-lgs-hints kbd {
                                 <!-- Menu -->
                                 <a class=""
                                    href="/archives"
-                                         title="时间轴 TIMELINE" aria-label="时间轴 TIMELINE"><i class="fa-solid fa-timeline fa-fw"></i><span class="em-tab-lbl">时间轴</span></a>
+                                         title="时间轴 Timeline" aria-label="时间轴 Timeline"><i class="fa-solid fa-timeline fa-fw"></i><span class="em-tab-zh">时间轴</span><span class="em-tab-en">Timeline</span></a>
 
                                 <!-- Submenu -->
                                 
@@ -2060,21 +2116,6 @@ body.dark-mode .em-lgs-hints kbd {
                             <i class="fa-solid fa-link fa-sm fa-fw"></i>
                         </a>
                     </li></ul>
-
-        <div class="statistics flex justify-around my-2.5">
-    <div class="item tag-count-item flex flex-col justify-center items-center w-20 pointer-events-none select-none cursor-default" >
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
-        <div class="label text-third-text-color text-sm">Tags</div>
-    </div>
-    <div class="item tag-count-item flex flex-col justify-center items-center w-20 pointer-events-none select-none cursor-default" >
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">20</div>
-        <div class="label text-third-text-color text-sm">Categories</div>
-    </div>
-    <div class="item tag-count-item flex flex-col justify-center items-center w-20 pointer-events-none select-none cursor-default" >
-        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">33</div>
-        <div class="label text-third-text-color text-sm">Posts</div>
-    </div>
-</div>
     </div>
 
     <div class="window-mask"></div>
@@ -2213,9 +2254,7 @@ body.dark-mode .em-lgs-hints kbd {
         </div>
         
         
-            <div>
-                Blog up for <span class="odometer" id="runtime_days" ></span> days <span class="odometer" id="runtime_hours"></span> hrs <span class="odometer" id="runtime_minutes"></span> Min <span class="odometer" id="runtime_seconds"></span> Sec
-            </div>
+            <div id="em-footer-runtime" data-start="2023/9/24 19:02:20" style="font-variant-numeric:tabular-nums">Blog up for <span id="em_rt_years">0</span> yrs <span id="em_rt_days">0</span> days <span id="em_rt_hours">0</span> hrs <span id="em_rt_minutes">0</span> Min <span id="em_rt_seconds">0</span> Sec</div>
         
         
             <script data-swup-reload-script>
@@ -2504,9 +2543,9 @@ body.dark-mode .em-lgs-hints kbd {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
 })();
 </script>
-<script src="/js/glass-surface.js?v=20261223b" defer></script>
-<script src="/js/fluid-glass-pills.js?v=20261223e" defer></script>
-<script src="/js/liquid-search.js?v=20261223c" defer></script>
+<script src="/js/glass-surface.js?v=20261223c" defer></script>
+<script src="/js/fluid-glass-pills.js?v=20261223g" defer></script>
+<script src="/js/liquid-search.js?v=20261223d" defer></script>
 <script>
 (function(){
   if (window.__EM_NAV_DRAWER_KEYS__) return;
@@ -2519,6 +2558,39 @@ body.dark-mode .em-lgs-hints kbd {
       document.body.classList.toggle('navbar-drawer-show');
     }
   });
+  function updateFooterRuntime() {
+    var box = document.getElementById('em-footer-runtime');
+    if (!box) return;
+    var startStr = box.getAttribute('data-start') || '2023/9/24 19:02:20';
+    var start = new Date(startStr);
+    if (isNaN(start.getTime())) start = new Date(2023, 8, 24, 19, 2, 20);
+    var now = new Date();
+    var years = now.getFullYear() - start.getFullYear();
+    var anniv = new Date(start.getTime());
+    anniv.setFullYear(start.getFullYear() + years);
+    if (anniv > now) {
+      years--;
+      anniv.setFullYear(start.getFullYear() + years);
+    }
+    var rem = Math.max(0, Math.floor((now.getTime() - anniv.getTime()) / 1000));
+    var days = Math.floor(rem / 86400); rem -= days * 86400;
+    var hrs = Math.floor(rem / 3600); rem -= hrs * 3600;
+    var mins = Math.floor(rem / 60);
+    var secs = rem - mins * 60;
+    var yEl = document.getElementById('em_rt_years');
+    var dEl = document.getElementById('em_rt_days');
+    var hEl = document.getElementById('em_rt_hours');
+    var mEl = document.getElementById('em_rt_minutes');
+    var sEl = document.getElementById('em_rt_seconds');
+    if (yEl) yEl.textContent = String(Math.max(0, years));
+    if (dEl) dEl.textContent = String(days);
+    if (hEl) hEl.textContent = String(hrs);
+    if (mEl) mEl.textContent = String(mins);
+    if (sEl) sEl.textContent = String(secs);
+  }
+  updateFooterRuntime();
+  setInterval(updateFooterRuntime, 1000);
+  document.addEventListener('swup:content:replace', updateFooterRuntime);
 })();
 </script>
 </body>

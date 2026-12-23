@@ -300,10 +300,10 @@ body #about-3d-realm a.proj-cover:active {
   border: 1px solid color-mix(in srgb, var(--pin-color, #80b5ff) 38%, transparent);
 }
 
-/* Top Floating HUD — aligned on the exact same row as the centered Dynamic Island navbar */
+/* Top Floating HUD — vertically centered alongside the 60px Dynamic Island Tab Bar */
 .realm-hud-top {
   position: absolute;
-  top: 17px;
+  top: 25px;
   left: clamp(12px, 2vw, 24px);
   right: clamp(12px, 2vw, 24px);
   z-index: 12;
@@ -423,17 +423,17 @@ body #about-3d-realm a.proj-cover:active {
   display: none;
 }
 
-/* Sub-Galaxy Floating Bar (Back Button + Purple Hint Pill side-by-side) */
+/* Sub-Galaxy Floating Bar (generous breathing room cleanly below the Dynamic Island Tab Bar) */
 .realm-sub-bar {
   position: absolute;
-  top: 72px;
+  top: 94px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 12;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   pointer-events: none;
   max-width: calc(100vw - 24px);
   flex-wrap: wrap;
@@ -1461,7 +1461,7 @@ body.dark-mode .game-item-cat {
   }
 
   .realm-hud-top {
-    top: 9px;
+    top: 14px;
     left: 10px;
     right: 10px;
     flex-wrap: nowrap;
@@ -1469,8 +1469,8 @@ body.dark-mode .game-item-cat {
   }
 
   .realm-sub-bar {
-    top: 58px;
-    gap: 6px;
+    top: 72px;
+    gap: 8px;
   }
 
   .realm-sub-bar .realm-btn {

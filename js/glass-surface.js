@@ -1317,7 +1317,7 @@ const paintsOf = style =>
 
 const maskOf = style => vendor(style, 'mask-image') || 'none';
 
-const inStage = node => node.closest('[data-glass-stage]') !== null || node.hasAttribute('data-glass-ignore');
+const inStage = node => node.closest('[data-glass-stage],[data-glass-ignore]') !== null;
 
 const isRaised = node =>
   node === document.fullscreenElement ||
@@ -1548,6 +1548,7 @@ const readPage = (root, areas, glasses) => {
       return;
     }
     if (!(node instanceof Element) || SKIPPED.test(node.tagName)) return;
+    if (node.getAttribute('data-glass-ignore') === 'subtree') return;
     const element = node;
     const style = getComputedStyle(element);
     if (style.display === 'none' || style.opacity === '0') return;
@@ -2400,7 +2401,7 @@ const motionsOf = ({ root }) => root.getAnimations?.({ subtree: true }) || [];
 const animated = page =>
   motionsOf(page).flatMap(({ playState, effect, timeline }) => {
     const target = effect instanceof KeyframeEffect ? effect.target : null;
-    return playState === 'running' && target && timeline === document.timeline ? [target] : [];
+    return playState === 'running' && target && !inStage(target) && timeline === document.timeline ? [target] : [];
   });
 
 const openPage = root => {

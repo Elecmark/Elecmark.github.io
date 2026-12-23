@@ -193,7 +193,6 @@
           <button type="button" class="em-lgs-clear" id="em-lgs-clear" aria-label="清空输入" hidden>
             <i class="fa-solid fa-circle-xmark"></i>
           </button>
-          <kbd class="em-lgs-kbd" aria-hidden="true">ESC</kbd>
           <button type="button" class="em-lgs-close" id="em-lgs-close" aria-label="关闭搜索">
             <i class="fa-solid fa-xmark"></i>
           </button>
@@ -209,7 +208,6 @@
                 <span class="em-lgs-dot">·</span>
                 <kbd>ESC</kbd> 收起
               </span>
-              <span class="em-lgs-brand">LIQUID GLASS SEARCH</span>
             </div>
           </div>
         </div>

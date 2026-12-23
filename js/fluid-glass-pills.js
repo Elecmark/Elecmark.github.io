@@ -1,6 +1,8 @@
-// Site-wide React Bits <GlassSurface /> & <GlassGroup /> Capsule UI Binder
-// Upgrades the Dynamic Island navbar, gliding selection capsules, and all capsule buttons
-// across Homepage, /about/, /portfolio/, /archives/, and article pages to real WebGL2 Liquid Glass.
+// Site-wide React Bits <GlassSurface /> Capsule UI Binder
+// Applies authentic WebGL2 Liquid Glass strictly to:
+// - Top Dynamic Island navbar (Logo Orb, Icon-Above-Label Tab Bar + Gliding Pill, Search & Menu Orbs, Drawer)
+// - Bottom-right standalone circular Liquid Glass tool orbs
+// All other page content buttons keep their original colorful dynamic styles!
 (function () {
   if (window.__EM_GLASS_UI_INIT__) {
     if (typeof window.__EM_GLASS_UI_SCAN__ === 'function') window.__EM_GLASS_UI_SCAN__();
@@ -20,7 +22,7 @@
   }
 
   // =========================================================================
-  // 1) Segmented Capsule Bars with Real WebGL2 Gliding <GlassSurface /> Pill
+  // 1) Top Navbar Gliding <GlassSurface /> Selection Pill
   // =========================================================================
   const GLIDE_BARS = [
     {
@@ -49,119 +51,11 @@
         interactive: false,
         adaptive: false
       }
-    },
-    {
-      container: '.realm-dock',
-      item: '.dock-chip',
-      active: '.dock-chip.is-active',
-      padX: 1,
-      padY: 1,
-      cutout: true,
-      look: {
-        refraction: 1.15,
-        depth: 16,
-        zoom: 1.06,
-        dispersion: 0.22,
-        frost: 2,
-        shine: 1.35,
-        shadow: 0.22,
-        followPointer: true,
-        cutout: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.24,
-        elasticity: 1,
-        interactive: false,
-        adaptive: false
-      }
-    },
-    {
-      container: '.folio-mode-switch',
-      item: '.folio-mode-btn',
-      active: '.folio-mode-btn.is-active',
-      padX: 1,
-      padY: 1,
-      cutout: true,
-      look: {
-        refraction: 1.15,
-        depth: 15,
-        zoom: 1.06,
-        dispersion: 0.2,
-        frost: 2,
-        shine: 1.35,
-        shadow: 0.22,
-        followPointer: true,
-        cutout: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.24,
-        elasticity: 1,
-        interactive: false,
-        adaptive: false
-      }
-    },
-    {
-      container: '.folio-chips',
-      item: '.folio-chip',
-      active: '.folio-chip.is-active',
-      padX: 1,
-      padY: 1,
-      cutout: false,
-      look: {
-        refraction: 1.12,
-        depth: 15,
-        zoom: 1.05,
-        dispersion: 0.2,
-        frost: 3,
-        shine: 1.3,
-        shadow: 0.34,
-        followPointer: true,
-        cutout: false
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.36,
-        elasticity: 1,
-        interactive: false,
-        adaptive: false
-      }
-    },
-    {
-      container: '.paginator',
-      item: '.page-number',
-      active: '.page-number.current',
-      padX: 1,
-      padY: 1,
-      cutout: false,
-      look: {
-        refraction: 1.12,
-        depth: 15,
-        zoom: 1.06,
-        dispersion: 0.2,
-        frost: 3,
-        shine: 1.32,
-        shadow: 0.34,
-        followPointer: true,
-        cutout: false
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.34,
-        elasticity: 1,
-        interactive: false,
-        adaptive: false
-      }
     }
   ];
 
   // =========================================================================
-  // 2) Outer Container Capsule Bars (mounted as WebGL2 <GlassSurface />)
+  // 2) Top Navbar Outer Shells (mounted as WebGL2 <GlassSurface />)
   // =========================================================================
   const SHELL_SURFACES = [
     {
@@ -214,84 +108,15 @@
         adaptive: false,
         wrapContent: false
       }
-    },
-    {
-      selector: '.realm-dock',
-      look: {
-        refraction: 1.0,
-        depth: 18,
-        zoom: 1.0,
-        dispersion: 0.08,
-        frost: 10,
-        saturation: 1.08,
-        shine: 1.15,
-        shadow: 0.48,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.52,
-        elasticity: 0,
-        interactive: false,
-        adaptive: false,
-        wrapContent: false
-      }
-    },
-    {
-      selector: '.folio-mode-switch',
-      look: {
-        refraction: 1.0,
-        depth: 18,
-        zoom: 1.0,
-        dispersion: 0.08,
-        frost: 10,
-        saturation: 1.08,
-        shine: 1.15,
-        shadow: 0.48,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.52,
-        elasticity: 0,
-        interactive: false,
-        adaptive: false,
-        wrapContent: false
-      }
-    },
-    {
-      selector: '.em-pill',
-      look: {
-        refraction: 1.0,
-        depth: 18,
-        zoom: 1.0,
-        dispersion: 0.08,
-        frost: 10,
-        saturation: 1.08,
-        shine: 1.15,
-        shadow: 0.48,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.52,
-        elasticity: 0,
-        interactive: false,
-        adaptive: false,
-        wrapContent: false
-      }
     }
   ];
 
   // =========================================================================
-  // 3) Standalone Interactive Capsule Buttons (press-stretch + refraction!)
+  // 3) Standalone Circular Liquid Glass Orbs (Top Search/Menu + Bottom-Right Tools)
   // =========================================================================
   const BUTTON_SURFACES = [
     {
-      // Detached Circular Liquid Glass Search Orb & 3-bar Menu Orb (exact React Bits Tab Bar + Search Orb layout!)
+      // Detached Circular Liquid Glass Search Orb & 3-bar Menu Orb
       selector: '.navbar-container .navbar-content .mobile .icon-item.search, .navbar-container .navbar-content .mobile .icon-item.navbar-bar',
       look: {
         refraction: 1.06,
@@ -317,88 +142,16 @@
       }
     },
     {
-      // /about/, /portfolio/, /archives/ and article action capsule buttons
-      selector: [
-        '.realm-btn',
-        '.proj-action-btn',
-        '.game-filter-btn',
-        '.folio-shelf-pill',
-        '.folio-nav-btn',
-        '.folio-btn-primary',
-        '.folio-btn-ghost',
-        '.vhs-index-btn',
-        '.vhs-d-btn',
-        '#vhs-index-close',
-        '#vhs-detail-close',
-        '.category-toggle',
-        '.markdown-body a.button',
-        '.article-tools-list li'
-      ].join(', '),
+      // Bottom-right floating tool buttons as independent circular Liquid Glass orbs (NEVER fused/melted!)
+      selector: '.side-tools-container .right-bottom-tools',
       look: {
-        refraction: 1.04,
+        refraction: 1.05,
         depth: 16,
         zoom: 1.03,
         dispersion: 0.12,
         frost: 8,
         saturation: 1.08,
         shine: 1.22,
-        shadow: 0.44,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.54,
-        elasticity: 1,
-        interactive: true,
-        adaptive: false,
-        wrapContent: true
-      }
-    }
-  ];
-
-  // Repeating feed pills use crisp GPU-composited native CSS Liquid Glass so long-feed scroll stays 60fps
-  const LITE_ALWAYS_SELECTOR = '.kr-cta-btn, .paginator a.page-number, .paginator .extend';
-
-  // =========================================================================
-  // 4) Liquid Metaball <GlassGroup /> Collections (buttons melt when close!)
-  // =========================================================================
-  const GLASS_GROUPS = [
-    {
-      container: '.side-tools-container .visible-tools-list',
-      items: '.right-bottom-tools',
-      look: {
-        merge: 12,
-        refraction: 1.04,
-        depth: 15,
-        zoom: 1.03,
-        dispersion: 0.12,
-        frost: 8,
-        shine: 1.22,
-        shadow: 0.46,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 9999,
-        tint: 'auto',
-        tintOpacity: 0.56,
-        elasticity: 1,
-        interactive: true,
-        adaptive: false,
-        wrapContent: true
-      }
-    },
-    {
-      container: '.side-tools-container .hidden-tools-list',
-      items: '.right-bottom-tools',
-      look: {
-        merge: 12,
-        refraction: 1.04,
-        depth: 15,
-        zoom: 1.03,
-        dispersion: 0.12,
-        frost: 8,
-        shine: 1.22,
         shadow: 0.46,
         followPointer: true
       },
@@ -413,6 +166,9 @@
       }
     }
   ];
+
+  const LITE_ALWAYS_SELECTOR = '';
+  const GLASS_GROUPS = [];
 
   const glideMounted = new WeakMap();
 
@@ -537,41 +293,13 @@
     setTimeout(() => sync(true), 240);
   }
 
-  // Mount / unmount Liquid Glass on .navbar-drawer dynamically when opened
+  // Mount crisp native GPU Liquid Glass on .navbar-drawer when opened (zero transform/scale offset bugs!)
   function syncNavbarDrawer() {
     const drawer = document.querySelector('.navbar-container .navbar-drawer');
     if (!drawer) return;
-    const open = document.body.classList.contains('navbar-drawer-show');
-    if (!open) return;
-    if (isLiteDevice()) {
+    if (!drawer.hasAttribute('data-glass-lite')) {
       applyLite(drawer, 'panel');
-      return;
     }
-    const gs = api();
-    if (!gs) return;
-    gs.mountSurface(drawer, {
-      look: {
-        refraction: 0.95,
-        depth: 22,
-        zoom: 1.0,
-        dispersion: 0.08,
-        frost: 14,
-        saturation: 1.1,
-        shine: 1.12,
-        shadow: 0.62,
-        followPointer: true
-      },
-      piece: {
-        borderRadius: 28,
-        tint: 'auto',
-        tintOpacity: 0.72,
-        elasticity: 0,
-        interactive: false,
-        adaptive: false,
-        wrapContent: false
-      }
-    });
-    gs.wake(500);
   }
 
   let scanTimer = 0;
@@ -580,10 +308,11 @@
     const gs = api();
     if (gs) gs.prune();
 
-    // Always style repeating feed pills with crisp zero-cost CSS Liquid Glass
-    document.querySelectorAll(LITE_ALWAYS_SELECTOR).forEach(el => {
-      if (el.isConnected) applyLite(el, 'pill');
-    });
+    if (LITE_ALWAYS_SELECTOR) {
+      document.querySelectorAll(LITE_ALWAYS_SELECTOR).forEach(el => {
+        if (el.isConnected) applyLite(el, 'pill');
+      });
+    }
 
     if (lite) {
       // Mobile / Touch Lite Mode: native GPU-composited CSS Liquid Glass (60fps, zero WebGL2 DOM readbacks!)
@@ -680,8 +409,8 @@
           if (n.hasAttribute && (n.hasAttribute('data-glass-stage') || n.classList.contains('em-gs-inner'))) continue;
           if (
             n.matches &&
-            (n.matches('.dock-chip,.folio-chip,.folio-mode-btn,.page-number,.kr-cta-btn,.realm-btn,.folio-shelf-pill,.vhs-index-btn,.vhs-d-btn,.right-bottom-tools') ||
-              (n.querySelector && n.querySelector('.realm-dock,.folio-mode-switch,.folio-chips,.paginator,.kr-cta-btn,.realm-btn,.vhs-index-btn,.navbar-content')))
+            (n.matches('.right-bottom-tools,.navbar-content') ||
+              (n.querySelector && n.querySelector('.navbar-content,.right-bottom-tools')))
           ) {
             scheduleScan(50);
             return;

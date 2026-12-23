@@ -223,6 +223,7 @@ body .home-content-container .kr-post a:active span {
   display: flex;
   min-height: 276px;
   min-width: 0;
+  overflow: visible;
 }
 .kr-left-glow {
   position: absolute;
@@ -567,22 +568,24 @@ body.dark-mode .kr-right-aura {
   opacity: 0 !important;
 }
 
-/* Floating Tilted 3D Domain Cube (mirrored top-left on even cards!) */
+/* Floating Tilted 3D Domain Cube pinned to the cover image's outer top corner!
+   Odd cards (image left): top-left corner of cover image; Even cards (image right): top-right corner of cover image */
 .kr-lucky {
   position: absolute;
-  top: -22px;
-  right: 28px;
-  z-index: 10;
+  top: -18px;
+  left: -16px;
+  right: auto;
+  z-index: 12;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 4px;
   pointer-events: none;
 }
 .kr-post.is-even .kr-lucky {
-  right: auto;
-  left: 28px;
-  align-items: flex-start;
+  left: auto;
+  right: -16px;
+  align-items: flex-end;
 }
 .kr-cube {
   width: 68px;
@@ -644,14 +647,14 @@ body.dark-mode .kr-cube.is-regular {
   font-size: 19px;
 }
 
-/* Editorial Top Content (mirrored right-aligned on even cards!) */
+/* Editorial Top Content (mirrored right-aligned on even cards, full width now that cube lives on cover!) */
 .kr-right-top {
-  padding-right: 92px;
+  padding-right: 0;
   min-width: 0;
 }
 .kr-post.is-even .kr-right-top {
   padding-right: 0;
-  padding-left: 92px;
+  padding-left: 0;
   text-align: right;
 }
 .kr-kicker {
@@ -1017,10 +1020,10 @@ body.dark-mode .kr-watermark text {
   }
   .kr-lucky,
   .kr-post.is-even .kr-lucky {
-    top: -20px;
-    right: 22px;
-    left: auto;
-    align-items: flex-end;
+    top: -16px;
+    left: 12px;
+    right: auto;
+    align-items: flex-start;
   }
   .kr-post.is-even .kr-cube {
     transform: rotate(-10deg);
@@ -1030,7 +1033,7 @@ body.dark-mode .kr-watermark text {
   }
   .kr-post.is-even .kr-right-top {
     padding-left: 0;
-    padding-right: 84px;
+    padding-right: 0;
     text-align: left;
   }
   .kr-post.is-even .kr-kicker,
@@ -1073,14 +1076,14 @@ body.dark-mode .kr-watermark text {
   }
   .kr-right-top,
   .kr-post.is-even .kr-right-top {
-    padding-right: 72px;
+    padding-right: 0;
     padding-left: 0;
   }
   .kr-lucky,
   .kr-post.is-even .kr-lucky {
-    top: -18px;
-    right: 14px;
-    left: auto;
+    top: -14px;
+    left: 10px;
+    right: auto;
   }
   .kr-cube {
     width: 56px;

@@ -301,10 +301,13 @@
   let W = root.clientWidth || window.innerWidth;
   let H = root.clientHeight || window.innerHeight;
   let BW = 170, BH = 225, BD = 15;
+  let stageRect = { left: 0, top: 0 };
+  let bookStates = [];
 
   function computeMetrics() {
     W = root.clientWidth || window.innerWidth;
     H = root.clientHeight || window.innerHeight;
+    stageRect = stage.getBoundingClientRect();
     if (W < 760) {
       BW = Math.min(W * 0.27, H * 0.19, 128);
     } else {
@@ -315,6 +318,12 @@
     root.style.setProperty("--w", BW.toFixed(1) + "px");
     root.style.setProperty("--h", BH.toFixed(1) + "px");
     root.style.setProperty("--d", BD.toFixed(1) + "px");
+    const shW = (BW * 1.18).toFixed(1) + "px";
+    const shH = (BH * 1.18).toFixed(1) + "px";
+    for (let i = 0; i < bookStates.length; i++) {
+      bookStates[i].sh.style.width = shW;
+      bookStates[i].sh.style.height = shH;
+    }
   }
   computeMetrics();
 
@@ -361,9 +370,11 @@
     return { x: p0.x + (p1.x - p0.x) * frac, y: p0.y + (p1.y - p0.y) * frac };
   }
 
-  const bookStates = BOOKS.map((b, i) => {
+  bookStates = BOOKS.map((b, i) => {
     const sh = document.createElement("div");
     sh.className = "f-shadow";
+    sh.style.width = (BW * 1.18).toFixed(1) + "px";
+    sh.style.height = (BH * 1.18).toFixed(1) + "px";
     stage.appendChild(sh);
 
     const el = document.createElement("div");
@@ -449,6 +460,12 @@
       p: { x: startX, y: startY, z: -80, rx: 0, ry: 0, rz: b.tilt, s: reduceMotion.matches ? 1 : 0.15, o: reduceMotion.matches ? 1 : 0, open: 0 },
       v: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0, o: 0, open: 0 },
       target: { x: startX, y: startY, z: 0, rx: 0, ry: 0, rz: b.tilt, s: 1, o: 1, open: 0 },
+      _lastO: "",
+      _lastZ: "",
+      _lastOpen: "",
+      _lastGx: "",
+      _lastShO: "",
+      _lastShZ: "",
     };
   });
 
@@ -655,9 +672,8 @@
   }
 
   function onStagePointerMove(e) {
-    const rect = stage.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
+    const px = e.clientX - stageRect.left;
+    const py = e.clientY - stageRect.top;
     mx = Math.max(0, Math.min(1, px / Math.max(1, W)));
     my = Math.max(0, Math.min(1, py / Math.max(1, H)));
     ptrX = px;
@@ -1056,21 +1072,53 @@
       }
 
       const p = st.p;
-      st.el.style.opacity = Math.max(0, Math.min(1, p.o)).toFixed(3);
-      st.el.style.zIndex = String(Math.round(500 + p.z + (i === focusIndex ? 600 : 0)));
-      st.el.style.transform = `translate3d(${(p.x - BW * 0.5).toFixed(2)}px, ${(p.y - BH * 0.5).toFixed(2)}px, ${p.z.toFixed(1)}px) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
-      st.frontEl.style.setProperty("--open", Math.max(0, Math.min(1, p.open)).toFixed(4));
-      st.sheenEl.style.setProperty("--gx", ((p.ry + p.rz * 0.4) * 1.4).toFixed(1));
+      const oClamped = Math.max(0, Math.min(1, p.o));
+      const oStr = oClamped < 0.002 ? "0" : oClamped > 0.998 ? "1" : oClamped.toFixed(3);
+      if (oStr !== st._lastO) {
+        st.el.style.opacity = oStr;
+        st._lastO = oStr;
+      }
+      if (oClamped < 0.002) {
+        if (st._lastShO !== "0") {
+          st.sh.style.opacity = "0";
+          st._lastShO = "0";
+        }
+        continue;
+      }
+      const zStr = String(Math.round(500 + p.z + (i === focusIndex ? 600 : 0)));
+      if (zStr !== st._lastZ) {
+        st.el.style.zIndex = zStr;
+        st._lastZ = zStr;
+      }
+      st.el.style.transform = `translate3d(${(p.x - BW * 0.5).toFixed(1)}px,${(p.y - BH * 0.5).toFixed(1)}px,${p.z.toFixed(1)}px) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
 
-      // Floor shadow moves further and softens as book lifts in z
+      const openClamped = Math.max(0, Math.min(1, p.open));
+      const openStr = openClamped < 0.001 ? "0" : openClamped.toFixed(3);
+      if (openStr !== st._lastOpen) {
+        st.frontEl.style.setProperty("--open", openStr);
+        st._lastOpen = openStr;
+      }
+      const gxStr = ((p.ry + p.rz * 0.4) * 1.4).toFixed(0);
+      if (gxStr !== st._lastGx) {
+        st.sheenEl.style.setProperty("--gx", gxStr);
+        st._lastGx = gxStr;
+      }
+
+      // Pre-feathered radial floor shadow (zero per-frame width/height layout writes!)
       const lift = Math.max(0, (p.z + 60) / 180);
-      const sx = p.x - BW * 0.45 + 10 + lift * 22;
-      const sy = p.y - BH * 0.45 + 16 + lift * 28;
-      st.sh.style.width = (BW * 0.9).toFixed(1) + "px";
-      st.sh.style.height = (BH * 0.9).toFixed(1) + "px";
-      st.sh.style.opacity = (Math.max(0, Math.min(1, p.o)) * Math.max(0.18, 0.85 - lift * 0.42)).toFixed(3);
-      st.sh.style.zIndex = String(Math.round(100 + p.z));
-      st.sh.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) rotateZ(${p.rz.toFixed(2)}deg) scale(${(p.s * (0.94 + lift * 0.08)).toFixed(3)})`;
+      const sx = p.x - BW * 0.59 + 10 + lift * 22;
+      const sy = p.y - BH * 0.59 + 16 + lift * 28;
+      const shO = (oClamped * Math.max(0.18, 0.85 - lift * 0.42)).toFixed(2);
+      if (shO !== st._lastShO) {
+        st.sh.style.opacity = shO;
+        st._lastShO = shO;
+      }
+      const shZ = String(Math.round(100 + p.z));
+      if (shZ !== st._lastShZ) {
+        st.sh.style.zIndex = shZ;
+        st._lastShZ = shZ;
+      }
+      st.sh.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) rotateZ(${p.rz.toFixed(2)}deg) scale(${(p.s * (0.94 + lift * 0.08)).toFixed(3)})`;
     }
 
     rafId = requestAnimationFrame(tick);

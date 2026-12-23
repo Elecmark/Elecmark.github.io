@@ -2377,16 +2377,8 @@
     dGeo.translate(0, 0, 0.02);
     logoPivot.add(new THREE.Mesh(dGeo, [blueDFaceMat, blueDSideMat]));
 
-    // Smoothly rounded thin square crystal glass slab encasing the 3D PDH monogram (welded normals -> zero gray seams!)
-    {
-      const slabGeo = createSmoothCrystalSlabGeo(2.44, 2.44, 0.70, 0.22, 18);
-      slabGeo.translate(0, 0, 0.04);
-
-      pdhGlassMesh = new THREE.Mesh(slabGeo, pdhGlassFrontMat);
-      pdhGlassMesh.layers.set(2);
-      pdhGlassMesh.frustumCulled = false;
-      logoPivot.add(pdhGlassMesh);
-    }
+    // Central PDH monogram renders cleanly without outer glass casing (removed per user request)
+    pdhGlassMesh = null;
 
     // Dedicated local studio lights so silver stem, pearl P/H, and sapphire D gleam realistically
     const pdhKey = new THREE.PointLight(0xffffff, 7.2, 6.0, 1.5);
