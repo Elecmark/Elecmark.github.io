@@ -396,15 +396,38 @@ body.dark-mode #about-3d-realm {
   display: none;
 }
 
-/* Sub-Galaxy Mode Banner */
-.realm-sub-banner {
+/* Sub-Galaxy Floating Bar (Back Button + Purple Hint Pill side-by-side) */
+.realm-sub-bar {
   position: absolute;
   top: 72px;
   left: 50%;
-  transform: translateX(-50%) translateY(-10px);
-  z-index: 10;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+}
+
+.realm-sub-bar .realm-btn {
+  pointer-events: auto;
+  padding: 6px 14px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Sub-Galaxy Mode Banner */
+.realm-sub-banner {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 6px;
   pointer-events: none;
   opacity: 0;
+  transform: translateY(-6px);
   transition: opacity 0.3s ease, transform 0.3s ease;
   padding: 6px 15px;
   border-radius: 999px;
@@ -412,14 +435,17 @@ body.dark-mode #about-3d-realm {
   color: #fff;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.35;
   box-shadow: 0 10px 28px rgba(99, 102, 241, 0.42);
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   white-space: nowrap;
 }
 
 .realm-sub-banner.is-visible {
+  display: inline-flex;
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translateY(0);
 }
 
 /* Bottom Floating Navigation Dock & Hint */
@@ -1335,13 +1361,25 @@ body.dark-mode .game-item-cat {
     gap: 6px;
   }
 
-  .realm-sub-banner {
-    top: 60px;
+  .realm-sub-bar {
+    top: 58px;
+    gap: 6px;
   }
 
-  /* On narrow mobile screens, keep strictly 1 button on top-left so it never overlaps the centered Dynamic Island */
-  #about-3d-realm.in-projects #btn-reset-cam {
-    display: none;
+  .realm-sub-bar .realm-btn {
+    padding: 5px 12px;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 30px;
+    font-size: 11.5px;
+  }
+
+  .realm-sub-banner {
+    padding: 5px 12px;
+    font-size: 11px;
+    white-space: normal;
+    text-align: center;
   }
 
   .realm-hud-side {

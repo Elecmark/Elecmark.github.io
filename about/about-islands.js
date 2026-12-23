@@ -78,23 +78,78 @@
     renderLoaderUi(loaderShownPct, msg);
     loaderRaf = requestAnimationFrame(tickLoaderUi);
   }
-  addProgressTask("css", 5);
+  const GLB_VER = "?v=20261223opt4";
+  const GLB_WEIGHTS = {
+    "xbox-elite-2.glb": 34,
+    "nexus-hero.glb": 18,
+    "office-projectiles.glb": 7,
+    "guardian-masks.glb": 5,
+    "genie-player.glb": 4,
+    "wuxiang-mask.glb": 4,
+  };
+  const glbBufCache = (window.__ELECMARK_GLB_BUF_V2__ = window.__ELECMARK_GLB_BUF_V2__ || new Map());
+  function fetchGlbWithProgress(url, taskId) {
+    return fetch(url).then(async (r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
+      const total = parseInt(r.headers.get("content-length") || "0", 10);
+      if (!r.body || !total) {
+        const buf = await r.arrayBuffer();
+        setProgressTask(taskId, 0.85);
+        return buf;
+      }
+      const reader = r.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          chunks.push(value);
+          received += value.byteLength;
+          setProgressTask(taskId, Math.min(0.85, (received / total) * 0.85));
+        }
+      }
+      const out = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return out.buffer;
+    });
+  }
+  function prefetchGlbRaw(baseName) {
+    const url = "/about/assets/" + baseName + GLB_VER;
+    const taskId = "glb:" + baseName;
+    addProgressTask(taskId, GLB_WEIGHTS[baseName] || 4);
+    if (!glbBufCache.has(url)) {
+      glbBufCache.set(url, fetchGlbWithProgress(url, taskId));
+    } else {
+      setProgressTask(taskId, 0.85);
+    }
+    return url;
+  }
+
+  addProgressTask("css", 4);
   addProgressTask("three", 6);
   addProgressTask("gltf", 3);
+  addProgressTask("meshopt", 2);
   addProgressTask("utils", 2);
   addProgressTask("nePaths", 2);
-  addProgressTask("compile", 4);
+  addProgressTask("compile", 5);
+  // Kick off all 6 compressed GLB downloads at t=0ms in parallel with Three.js module imports (eliminates 950ms waterfall!)
+  Object.keys(GLB_WEIGHTS).forEach(prefetchGlbRaw);
   if (loaderEl) loaderRaf = requestAnimationFrame(tickLoaderUi);
 
-  // Load stylesheet, local Three.js, local GLTFLoader, and smooth NetEase 3D paths in parallel
+  // Load stylesheet, local Three.js, local GLTFLoader, local MeshoptDecoder, and smooth NetEase 3D paths in parallel
   let THREE;
-  let GLTFLoader, mergeGeometries;
+  let GLTFLoader, MeshoptDecoder, mergeGeometries;
   let neteasePaths = [];
   try {
     const cssWait = typeof window.__EM_WAIT_CSS__ === "function"
       ? window.__EM_WAIT_CSS__("about-islands.css", 3500).then(() => setProgressTask("css", 1))
       : Promise.resolve().then(() => setProgressTask("css", 1));
-    const [threeMod, gltfMod, geometryUtils, neResp] = await Promise.all([
+    const [threeMod, gltfMod, meshoptMod, geometryUtils, neResp] = await Promise.all([
       (window.__ELECMARK_THREE__
         ? Promise.resolve(window.__ELECMARK_THREE__)
         : import("/about/three.module.min.js").then((m) => (window.__ELECMARK_THREE__ = m))
@@ -103,7 +158,17 @@
         ? Promise.resolve(window.__ELECMARK_GLTFLOADER__)
         : import("/about/GLTFLoader.js").then((m) => (window.__ELECMARK_GLTFLOADER__ = m))
       ).then((m) => { setProgressTask("gltf", 1); return m; }),
-      import("/about/BufferGeometryUtils.js").then((m) => { setProgressTask("utils", 1); return m; }),
+      (window.__ELECMARK_MESHOPT__
+        ? Promise.resolve(window.__ELECMARK_MESHOPT__)
+        : import("/about/meshopt_decoder.module.js").then(async (m) => {
+            await m.MeshoptDecoder.ready;
+            return (window.__ELECMARK_MESHOPT__ = m.MeshoptDecoder);
+          })
+      ).then((d) => { setProgressTask("meshopt", 1); return d; }),
+      (window.__ELECMARK_GEOUTILS__
+        ? Promise.resolve(window.__ELECMARK_GEOUTILS__)
+        : import("/about/BufferGeometryUtils.js").then((m) => (window.__ELECMARK_GEOUTILS__ = m))
+      ).then((m) => { setProgressTask("utils", 1); return m; }),
       (window.__ELECMARK_NE_PATHS_V2__
         ? Promise.resolve(window.__ELECMARK_NE_PATHS_V2__)
         : fetch("/about/assets/netease-logo-paths.json?v=2")
@@ -115,6 +180,7 @@
     ]);
     THREE = threeMod;
     GLTFLoader = gltfMod.GLTFLoader;
+    MeshoptDecoder = meshoptMod;
     mergeGeometries = geometryUtils.mergeGeometries;
     neteasePaths = Array.isArray(neResp) ? neResp : [];
   } catch (err) {
@@ -149,7 +215,7 @@
       period: "2025.12 - 2026.01",
       color: "#fbbf24",
       grad: "linear-gradient(135deg, #78350f 0%, #b45309 55%, #fbbf24 100%)",
-      cover: "/about/assets/cover-shengyu.jpg",
+      cover: "/about/assets/cover-shengyu.webp",
       icon: "fa-solid fa-fish-fins",
       videoUrl: "https://b23.tv/Vjseive",
       videoLabel: "Bilibili 演示视频",
@@ -176,7 +242,7 @@
       period: "2026.02",
       color: "#ef4444",
       grad: "linear-gradient(135deg, #18181b 0%, #7f1d1d 55%, #b45309 100%)",
-      cover: "/about/assets/cover-wuxiang.jpg",
+      cover: "/about/assets/cover-wuxiang.webp",
       icon: "fa-solid fa-masks-theater",
       videoUrl: "https://youtu.be/F1VMsL0cdOQ?si=n7AcUVCkRC4w4jAe",
       videoLabel: "YouTube 演示视频",
@@ -1210,6 +1276,7 @@
 
   // Load once per scene & cache raw GLB ArrayBuffers across Swup navigations (with streaming byte progress!)
   const projectLoader = new GLTFLoader();
+  if (MeshoptDecoder) projectLoader.setMeshoptDecoder(MeshoptDecoder);
   const sharedTexLoader = new THREE.TextureLoader();
   function loadTrackedTexture(url, weight = 1.0) {
     const taskId = "tex:" + url;
@@ -1251,58 +1318,18 @@
   }
   // Preload drawer & digest images so opening any card or scrolling digest is instant
   preloadImageAsset("/about/assets/netease-logo-white.png", 0.8);
-  preloadImageAsset("/about/assets/cover-shengyu.jpg", 1.2);
-  preloadImageAsset("/about/assets/cover-wuxiang.jpg", 1.0);
+  preloadImageAsset("/about/assets/cover-shengyu.webp", 0.8);
+  preloadImageAsset("/about/assets/cover-wuxiang.webp", 0.8);
 
-  const GLB_WEIGHTS = {
-    "xbox-elite-2.glb": 42,
-    "nexus-hero.glb": 10,
-    "office-projectiles.glb": 3,
-    "genie-player.glb": 3,
-    "guardian-masks.glb": 3,
-    "wuxiang-mask.glb": 2,
-  };
-  const glbBufCache = (window.__ELECMARK_GLB_BUF__ = window.__ELECMARK_GLB_BUF__ || new Map());
-  function fetchGlbWithProgress(url, taskId) {
-    return fetch(url).then(async (r) => {
-      if (!r.ok) throw new Error("HTTP " + r.status + " for " + url);
-      const total = parseInt(r.headers.get("content-length") || "0", 10);
-      if (!r.body || !total) {
-        const buf = await r.arrayBuffer();
-        setProgressTask(taskId, 0.85);
-        return buf;
-      }
-      const reader = r.body.getReader();
-      const chunks = [];
-      let received = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) {
-          chunks.push(value);
-          received += value.byteLength;
-          setProgressTask(taskId, Math.min(0.85, (received / total) * 0.85));
-        }
-      }
-      const out = new Uint8Array(received);
-      let offset = 0;
-      for (const chunk of chunks) {
-        out.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      return out.buffer;
-    });
-  }
   function fetchGlbCached(url) {
     const base = url.split("/").pop().split("?")[0];
+    const verUrl = url.includes("?") ? url : (url + GLB_VER);
     const taskId = "glb:" + base;
-    addProgressTask(taskId, GLB_WEIGHTS[base] || 3);
-    if (!glbBufCache.has(url)) {
-      glbBufCache.set(url, fetchGlbWithProgress(url, taskId));
-    } else {
-      setProgressTask(taskId, 0.85);
+    addProgressTask(taskId, GLB_WEIGHTS[base] || 4);
+    if (!glbBufCache.has(verUrl)) {
+      glbBufCache.set(verUrl, fetchGlbWithProgress(verUrl, taskId));
     }
-    const p = glbBufCache.get(url)
+    const p = glbBufCache.get(verUrl)
       .then((buf) => projectLoader.parseAsync(buf.slice(0), ""))
       .then((gltf) => { setProgressTask(taskId, 1); return gltf; })
       .catch((err) => { setProgressTask(taskId, 1); throw err; });
@@ -1571,8 +1598,11 @@
     boss.add(players);
     const button = new THREE.SphereGeometry(1, 16, 12);
     loadProjectModel("genie-player", scene => {
+      scene.updateMatrixWorld(true);
+      const src = scene.getObjectByName("Player");
+      const bakedGeo = src.geometry.clone().applyMatrix4(src.matrixWorld);
       for (const sign of [-1, 1]) {
-        const actor = part(players, scene.getObjectByName("Player").geometry,
+        const actor = part(players, bakedGeo,
           sign < 0 ? dark : light, sign * 0.416, 0.26, 0.366);
         actor.scale.set(-sign * 1.06, 1.06, 1);
         for (const x of [0.024, 0.102]) {
@@ -1632,7 +1662,7 @@
     const rig = new THREE.Group();
     group.add(rig, createGlowSprite("#0ea5ff", 5.5, 0.49));
     if (!oceanMap) {
-      oceanMap = loadTrackedTexture("/about/assets/ocean-earth.jpg", 1.8);
+      oceanMap = loadTrackedTexture("/about/assets/ocean-earth.webp", 1.5);
       oceanMap.colorSpace = THREE.SRGBColorSpace;
     }
     const globe = part(rig, new THREE.SphereGeometry(1.47, 64, 40), new THREE.MeshStandardMaterial({
@@ -2144,25 +2174,25 @@
     // Hover or focus reveals a single left-to-right pulse.
     const schoolMilestones = [
       {
-        img: "/about/assets/school-szsy.jpg",
+        img: "/about/assets/school-szsy.webp",
         restPos: [-0.84, -1.36, 0.04],
         focusPos: [-1.65, -1.28, 0.04],
         emissive: 0x1d4ed8,
       },
       {
-        img: "/about/assets/school-hongling.jpg",
+        img: "/about/assets/school-hongling.webp",
         restPos: [-0.28, -1.41, 0.08],
         focusPos: [-0.55, -1.38, 0.14],
         emissive: 0x991b1b,
       },
       {
-        img: "/about/assets/school-ouc.jpg",
+        img: "/about/assets/school-ouc.webp",
         restPos: [0.28, -1.41, 0.08],
         focusPos: [0.55, -1.38, 0.14],
         emissive: 0x0369a1,
       },
       {
-        img: "/about/assets/school-polyu.jpg",
+        img: "/about/assets/school-polyu.webp",
         restPos: [0.84, -1.36, 0.04],
         focusPos: [1.65, -1.28, 0.04],
         emissive: 0x9f1239,
@@ -2302,38 +2332,45 @@
     });
 
     if (neteasePaths.length > 0) {
-      const extrudeSettings = {
-        depth: 0.28,
-        bevelEnabled: true,
-        bevelThickness: 0.075,
-        bevelSize: 0.042,
-        bevelSegments: 12,
-        curveSegments: 24,
-      };
       const logoMeshes = new THREE.Group();
+      let cachedGeos = window.__ELECMARK_NE_GEOS_V3__;
+      if (!cachedGeos || !cachedGeos.length) {
+        const extrudeSettings = {
+          depth: 0.28,
+          bevelEnabled: true,
+          bevelThickness: 0.075,
+          bevelSize: 0.042,
+          bevelSegments: 5,
+          curveSegments: 8,
+        };
+        cachedGeos = [];
+        neteasePaths.forEach((item) => {
+          if (!item.outer || item.outer.length < 4) return;
+          const vecs = item.outer.map((pt) => new THREE.Vector2(pt[0], pt[1]));
+          const shape = new THREE.Shape();
+          shape.moveTo(vecs[0].x, vecs[0].y);
+          shape.splineThru([...vecs.slice(1), vecs[0]]);
 
-      neteasePaths.forEach((item) => {
-        if (!item.outer || item.outer.length < 4) return;
-        const vecs = item.outer.map((pt) => new THREE.Vector2(pt[0], pt[1]));
-        const shape = new THREE.Shape();
-        shape.moveTo(vecs[0].x, vecs[0].y);
-        // Smooth Catmull-Rom spline through all sub-pixel smoothed control points!
-        shape.splineThru([...vecs.slice(1), vecs[0]]);
+          if (item.holes && item.holes.length) {
+            item.holes.forEach((hl) => {
+              if (hl.length < 4) return;
+              const hVecs = hl.map((pt) => new THREE.Vector2(pt[0], pt[1]));
+              const holePath = new THREE.Path();
+              holePath.moveTo(hVecs[0].x, hVecs[0].y);
+              holePath.splineThru([...hVecs.slice(1), hVecs[0]]);
+              shape.holes.push(holePath);
+            });
+          }
 
-        if (item.holes && item.holes.length) {
-          item.holes.forEach((hl) => {
-            if (hl.length < 4) return;
-            const hVecs = hl.map((pt) => new THREE.Vector2(pt[0], pt[1]));
-            const holePath = new THREE.Path();
-            holePath.moveTo(hVecs[0].x, hVecs[0].y);
-            holePath.splineThru([...hVecs.slice(1), hVecs[0]]);
-            shape.holes.push(holePath);
-          });
-        }
-
-        const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
-        geo.translate(0, 0, -extrudeSettings.depth / 2);
-        geo.computeVertexNormals();
+          const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+          geo.translate(0, 0, -extrudeSettings.depth / 2);
+          geo.computeVertexNormals();
+          geo.userData.keepAlive = true;
+          cachedGeos.push(geo);
+        });
+        window.__ELECMARK_NE_GEOS_V3__ = cachedGeos;
+      }
+      cachedGeos.forEach((geo) => {
         logoMeshes.add(new THREE.Mesh(geo, liquidCrimsonMat));
       });
 
@@ -4112,7 +4149,7 @@
         <div class="r-section-label"><i class="fa-solid fa-graduation-cap"></i> 教育经历 · Education</div>
         <div class="r-timeline">
           <div class="r-edu-item">
-            <img class="r-school-badge" src="/about/assets/school-polyu.jpg" alt="香港理工大学校徽">
+            <img class="r-school-badge" src="/about/assets/school-polyu.webp" alt="香港理工大学校徽">
             <div class="r-edu-body">
               <div class="r-edu-top">
                 <div class="r-edu-school">香港理工大学 (QS 前 50)</div>
@@ -4124,7 +4161,7 @@
           </div>
 
           <div class="r-edu-item">
-            <img class="r-school-badge" src="/about/assets/school-ouc.jpg" alt="中国海洋大学校徽">
+            <img class="r-school-badge" src="/about/assets/school-ouc.webp" alt="中国海洋大学校徽">
             <div class="r-edu-body">
               <div class="r-edu-top">
                 <div class="r-edu-school">中国海洋大学 (985 &amp; 211)</div>
@@ -4137,7 +4174,7 @@
           </div>
 
           <div class="r-edu-item">
-            <img class="r-school-badge" src="/about/assets/school-hongling.jpg" alt="深圳红岭中学校徽">
+            <img class="r-school-badge" src="/about/assets/school-hongling.webp" alt="深圳红岭中学校徽">
             <div class="r-edu-body">
               <div class="r-edu-top">
                 <div class="r-edu-school">深圳红岭中学</div>
@@ -4148,7 +4185,7 @@
           </div>
 
           <div class="r-edu-item">
-            <img class="r-school-badge" src="/about/assets/school-szsy.jpg" alt="深圳实验学校校徽">
+            <img class="r-school-badge" src="/about/assets/school-szsy.webp" alt="深圳实验学校校徽">
             <div class="r-edu-body">
               <div class="r-edu-top">
                 <div class="r-edu-school">深圳实验学校</div>
@@ -5086,7 +5123,7 @@
     window.removeEventListener("resize", resize);
     scene.traverse((obj) => {
       if (obj.isSkinnedMesh) obj.skeleton.dispose();
-      if (obj.geometry) obj.geometry.dispose();
+      if (obj.geometry && !(obj.geometry.userData && obj.geometry.userData.keepAlive)) obj.geometry.dispose();
       if (obj.material) {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         mats.forEach((m) => {
@@ -5114,7 +5151,6 @@
   rebuildPins();
   resetCamera(true);
   updateHudChrome();
-  renderDigest();
   digestEl.classList.add("is-visible");
 
   await Promise.race([
@@ -5123,14 +5159,11 @@
   ]);
   if (disposed || !document.body.contains(root)) return;
 
-  // Warm up GPU shaders & paint two clean initial frames before lifting the loader veil
+  // Warm up GPU shaders & paint clean initial frame before lifting the loader veil
   resize();
   try { renderer.compile(scene, camera); } catch (_) {}
   setProgressTask("compile", 1);
   tick(performance.now());
-  cancelAnimationFrame(rafId);
-  rafId = 0;
-  tick(performance.now() + 16);
   cancelAnimationFrame(rafId);
   rafId = 0;
   lastTs = 0;
@@ -5138,11 +5171,15 @@
   loaderDone = true;
   cancelAnimationFrame(loaderRaf);
   renderLoaderUi(100, "星系就绪");
-  await new Promise((res) => setTimeout(res, reduceMotion.matches ? 20 : 180));
+  await new Promise((res) => setTimeout(res, reduceMotion.matches ? 20 : 60));
   if (disposed || !document.body.contains(root)) return;
 
   root.classList.add("is-ready");
   if (loaderEl) loaderEl.classList.add("is-done");
   stageObserver.observe(stage);
   rafId = requestAnimationFrame(tick);
+  // Populate below-the-fold digest right after the 3D scene reveals so its images never block startup
+  setTimeout(() => {
+    if (!disposed && document.body.contains(root) && !digestEl.children.length) renderDigest();
+  }, 40);
 })();

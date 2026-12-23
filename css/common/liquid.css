@@ -435,6 +435,13 @@ margin: 0 4px 0 8px;
 flex-shrink: 0;
 }
 
+/* Right container holds desktop nav + always-accessible 3-bar drawer button */
+body .navbar-container .navbar-content .right {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+}
+
 /* Center Nav Links */
 body .navbar-container .navbar-content .right .desktop .navbar-list {
 display: flex;
@@ -560,6 +567,74 @@ body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item
 background:linear-gradient(var(--island-bg), var(--island-bg)) padding-box,linear-gradient(90deg, #89AACC, #4E85BF, #89AACC) border-box;
 background-size: 100% 100%, 220% 220%;
 animation: island-gradient-shift 4s ease infinite;
+}
+
+/* Desktop 3-bar Menu Pill (beside Search inside Dynamic Island) + Desktop Drawer Filter */
+@media (min-width: 769px) {
+body .navbar-container .navbar-content .right .mobile {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item.search {
+  display: none !important;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 34px !important;
+  height: 34px !important;
+  margin-left: 0 !important;
+  border-radius: 9999px !important;
+  background: var(--island-active);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: var(--control-motion), border-color 220ms ease, background 220ms ease;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar:hover,body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  background:linear-gradient(var(--island-bg), var(--island-bg)) padding-box,linear-gradient(90deg, #89AACC, #4E85BF, #89AACC) border-box;
+  background-size: 100% 100%, 220% 220%;
+  animation: island-gradient-shift 4s ease infinite;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle {
+  width: 15px;
+  height: 1.8px;
+  border-radius: 999px;
+  background: var(--first-text-color);
+}
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle {
+  background: transparent;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before,body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after {
+  height: 1.8px;
+  border-radius: 999px;
+  background: var(--first-text-color);
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before {
+  top: -5px;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after {
+  bottom: -5px;
+}
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before {
+  transform: translateY(5px) rotate(45deg);
+}
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* On desktop, primary 4 links already show on the island; 3-bar popover shows only Tags / Categories / Friends */
+body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
+  display: none !important;
+}
+}
+
+@media (min-width: 769px) and (max-width: 960px) {
+body .navbar-container .navbar-list .navbar-item > a {
+  padding: 7px 10px !important;
+  font-size: 0.8rem;
+}
 }
 
 /* Compact Mobile Dynamic Island */

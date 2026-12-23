@@ -1,0 +1,848 @@
+/* ==========================================================================
+   KRESNA BENTO + FORMA LIQUID-GLASS POST CARDS & SEAMLESS BLUE CLOUD AURORA
+   Strictly scoped to homepage / paginated home feed (.kr-aurora-wrap / .kr-post)
+   ========================================================================== */
+
+/* ==================== SEAMLESS CLOUD -> AURORA BRIDGE ==================== */
+body:not(.orbit-only) .em-orbit::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 142px;
+  z-index: 12;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(200, 225, 255, 0) 0%,
+    rgba(56, 136, 255, 0.24) 48%,
+    rgba(200, 225, 255, 0.96) 100%
+  );
+}
+html.dark body:not(.orbit-only) .em-orbit::after,
+body.dark-mode:not(.orbit-only) .em-orbit::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 26, 75, 0) 0%,
+    rgba(24, 78, 224, 0.34) 46%,
+    rgba(8, 26, 75, 0.98) 100%
+  );
+}
+
+.main-content-container:has(.kr-aurora-wrap) {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background: #edf5ff !important;
+}
+html.dark .main-content-container:has(.kr-aurora-wrap),
+body.dark-mode .main-content-container:has(.kr-aurora-wrap) {
+  background: #010308 !important;
+}
+.main-content-container:has(.kr-aurora-wrap) > .main-content-header {
+  z-index: 1005;
+}
+.main-content-container:has(.kr-aurora-wrap) > .main-content-body,
+.main-content-container:has(.kr-aurora-wrap) > .main-content-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Sticky full-viewport flowing cobalt/cyan silk aurora canvas behind entire post feed */
+.kr-aurora-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: clip;
+}
+.kr-aurora-seam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(200, 225, 255, 0.94) 0%,
+    rgba(59, 130, 246, 0.18) 38%,
+    rgba(59, 130, 246, 0) 100%
+  );
+}
+html.dark .kr-aurora-seam,
+body.dark-mode .kr-aurora-seam {
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 26, 75, 0.96) 0%,
+    rgba(24, 78, 224, 0.24) 38%,
+    rgba(8, 26, 75, 0) 100%
+  );
+}
+.kr-aurora-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  z-index: 1;
+}
+.kr-aurora-cv {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.06);
+  filter: blur(9px) saturate(135%);
+  will-change: transform;
+}
+
+/* Matching frosted see-through glass for Homepage Left Sidebar & Footer */
+body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container :is(.sidebar-links, .sidebar-content) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.60) 0%, rgba(242, 248, 255, 0.44) 100%) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 34px rgba(21, 76, 189, 0.10) !important;
+  border-radius: 24px !important;
+  overflow: hidden;
+}
+body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container .sidebar-links .site-info {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid rgba(37, 99, 235, 0.10) !important;
+}
+html.dark body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container :is(.sidebar-links, .sidebar-content),
+body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container :is(.sidebar-links, .sidebar-content) {
+  background: linear-gradient(155deg, rgba(16, 22, 38, 0.44) 0%, rgba(5, 8, 16, 0.58) 100%) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 16px 42px rgba(0, 0, 0, 0.48) !important;
+}
+html.dark body .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container .sidebar-links .site-info,
+body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-sidebar-container .sidebar-links .site-info {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+.main-content-container:has(.kr-aurora-wrap) .footer {
+  border-top-color: rgba(37, 99, 235, 0.14) !important;
+  background: transparent !important;
+}
+html.dark .main-content-container:has(.kr-aurora-wrap) .footer,
+body.dark-mode .main-content-container:has(.kr-aurora-wrap) .footer {
+  border-top-color: rgba(147, 197, 253, 0.14) !important;
+}
+
+/* Gently widen home main column so the two-card split breathes alongside Redefine's sidebar */
+.page-container .main-content-container .main-content-body .main-content:has(.home-article-list) {
+  max-width: 1150px;
+}
+
+.home-content-container .home-article-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+/* Reset Redefine default card chrome & content-visibility clipping on refactored Kresna post items */
+body .home-content-container .home-article-list .home-article-item.kr-post {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 20px 0 0 !important;
+  margin-bottom: 0 !important;
+  overflow: visible !important;
+  content-visibility: visible !important;
+  contain: none !important;
+  transform: none !important;
+  font-family: "DM Sans", "InterVar", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+body .home-content-container .home-article-list .home-article-item.kr-post:hover {
+  box-shadow: none !important;
+}
+
+/* Two-Card Side-by-Side Bento Grid */
+.kr-pair {
+  display: grid;
+  grid-template-columns: minmax(256px, 320px) 1fr;
+  gap: 15px;
+  align-items: stretch;
+  position: relative;
+}
+
+/* ==================== LEFT VISUAL CARD (Glass-Rimmed Cover Monolith) ==================== */
+.kr-left {
+  position: relative;
+  min-height: 276px;
+  border-radius: 28px;
+  padding: 24px 26px;
+  overflow: hidden;
+  background: var(--kr-fallback, linear-gradient(135deg, #2b6be6 0%, #1e4fc0 55%, #123691 100%));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 36px rgba(21, 76, 189, 0.24);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  isolation: isolate;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+html.dark .kr-left,
+body.dark-mode .kr-left {
+  border-color: rgba(186, 224, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 42px rgba(0, 0, 0, 0.52);
+}
+.kr-post:hover .kr-left {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 18px 46px rgba(21, 76, 189, 0.32);
+}
+html.dark .kr-post:hover .kr-left,
+body.dark-mode .kr-post:hover .kr-left {
+  border-color: rgba(147, 213, 255, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.14);
+}
+
+.kr-left-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+}
+.kr-left-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+.kr-post:hover .kr-left-media img {
+  transform: scale(1.05);
+}
+.kr-left-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 16, 40, 0.50) 0%,
+    rgba(8, 16, 40, 0.12) 44%,
+    rgba(6, 12, 32, 0.78) 100%
+  );
+}
+.kr-left.is-no-cover .kr-left-scrim {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(125, 211, 252, 0.36), transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(56, 189, 248, 0.24), transparent 55%);
+}
+
+/* Top Brand Mark + Category Name */
+.kr-brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.kr-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  flex-shrink: 0;
+}
+.kr-brand-name {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kr-left-tagline {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: 18px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
+.kr-left-tagline span {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.72);
+  margin-top: 2px;
+}
+
+.kr-left-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kr-hand-label {
+  font-family: "Caveat", "Segoe Script", "Bradley Hand", "PingFang SC", cursive;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.kr-icon-chips {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.kr-icon-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(12, 16, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.kr-icon-chip:hover {
+  background: #000000;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48), 0 3px 8px rgba(0, 0, 0, 0.28);
+}
+.kr-icon-chip svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.kr-icon-chip::after {
+  display: none !important;
+}
+
+/* ==================== RIGHT EDITORIAL CARD (Forma See-Through Frosted Glass!) ==================== */
+.kr-right {
+  position: relative;
+  border-radius: 28px;
+  padding: 32px 36px 28px;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  /* Light Mode: Crystalline frosted glass letting flowing cobalt silk waves shimmer through */
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.60) 0%,
+    rgba(246, 250, 255, 0.44) 56%,
+    rgba(238, 246, 255, 0.54) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 24px rgba(59, 130, 246, 0.04),
+    0 12px 34px rgba(21, 76, 189, 0.10);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.3s ease;
+}
+html.dark .kr-right,
+body.dark-mode .kr-right {
+  /* Dark Mode: Signature Forma AI smoked see-through obsidian glass with crisp 1px specular border */
+  background: linear-gradient(
+    152deg,
+    rgba(18, 24, 40, 0.42) 0%,
+    rgba(7, 10, 18, 0.52) 54%,
+    rgba(4, 6, 13, 0.60) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 28px rgba(56, 189, 248, 0.05),
+    0 18px 46px rgba(0, 0, 0, 0.52);
+}
+.kr-post:hover .kr-right {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 32px rgba(59, 130, 246, 0.09),
+    0 16px 42px rgba(21, 76, 189, 0.17);
+}
+html.dark .kr-post:hover .kr-right,
+body.dark-mode .kr-post:hover .kr-right {
+  border-color: rgba(147, 213, 255, 0.42);
+  background: linear-gradient(
+    152deg,
+    rgba(22, 38, 76, 0.54) 0%,
+    rgba(11, 18, 36, 0.44) 54%,
+    rgba(9, 14, 28, 0.58) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 38px rgba(56, 189, 248, 0.11),
+    0 22px 54px rgba(0, 0, 0, 0.56),
+    0 0 28px rgba(56, 189, 248, 0.12);
+}
+
+/* Floating Tilted 3D Cobalt Cube + Hand-Drawn Arrow */
+.kr-lucky {
+  position: absolute;
+  top: -22px;
+  right: 28px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+.kr-cube {
+  width: 68px;
+  height: 68px;
+  border-radius: 17px;
+  transform: rotate(-10deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #5b9ffb 0%, #1e5dd7 55%, #1448be 100%);
+  box-shadow:
+    inset 3px 3px 8px rgba(255, 255, 255, 0.35),
+    inset -3px -3px 12px rgba(0, 0, 0, 0.18),
+    8px 14px 26px rgba(20, 72, 200, 0.38);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kr-post:hover .kr-cube {
+  transform: rotate(-6deg) translateY(-2px);
+}
+.kr-cube.is-regular {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(100, 116, 139, 0.92) 0%, rgba(51, 65, 85, 0.92) 58%, rgba(30, 41, 59, 0.95) 100%);
+  box-shadow:
+    inset 2.5px 2.5px 7px rgba(255, 255, 255, 0.28),
+    inset -2.5px -2.5px 10px rgba(0, 0, 0, 0.22),
+    6px 12px 22px rgba(15, 23, 42, 0.26);
+}
+html.dark .kr-cube.is-regular,
+body.dark-mode .kr-cube.is-regular {
+  background: linear-gradient(135deg, rgba(56, 128, 224, 0.55) 0%, rgba(28, 44, 82, 0.78) 58%, rgba(14, 22, 44, 0.92) 100%);
+  border: 1px solid rgba(186, 224, 255, 0.28);
+  box-shadow:
+    inset 2px 2px 7px rgba(255, 255, 255, 0.24),
+    inset -2px -2px 10px rgba(0, 0, 0, 0.35),
+    6px 12px 24px rgba(0, 0, 0, 0.55);
+}
+.kr-cube-mark {
+  font-family: "DM Sans", "InterVar", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.04em;
+  transform: rotate(10deg);
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.26);
+  line-height: 1;
+}
+.kr-cube.is-regular .kr-cube-mark {
+  font-size: 18px;
+}
+.kr-lucky-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transform: rotate(-4deg);
+  margin-top: 3px;
+  color: #64748b;
+}
+html.dark .kr-lucky-note,
+body.dark-mode .kr-lucky-note {
+  color: rgba(186, 224, 255, 0.62);
+}
+.kr-lucky-arrow {
+  width: 19px;
+  height: 19px;
+  display: block;
+  flex-shrink: 0;
+}
+.kr-lucky-arrow path {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kr-lucky-text {
+  font-family: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Right Top: Handwritten Category Kicker, Bold Title & Excerpt */
+.kr-right-top {
+  padding-right: 92px;
+}
+.kr-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: "Caveat", "Segoe Script", "PingFang SC", cursive;
+  font-size: 21px;
+  font-weight: 600;
+  font-style: italic;
+  color: #5b6b88;
+  line-height: 1.15;
+}
+html.dark .kr-kicker,
+body.dark-mode .kr-kicker {
+  color: rgba(186, 224, 255, 0.78);
+}
+.kr-kicker a {
+  color: inherit !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+.kr-kicker a:hover {
+  color: #1f65d6 !important;
+}
+html.dark .kr-kicker a:hover,
+body.dark-mode .kr-kicker a:hover {
+  color: #7dd3fc !important;
+}
+.kr-kicker-sep {
+  opacity: 0.45;
+  font-style: normal;
+  font-size: 14px;
+}
+
+.kr-title {
+  margin: 0 0 12px !important;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  color: #0b162c;
+}
+html.dark .kr-title,
+body.dark-mode .kr-title {
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+}
+.kr-title a {
+  color: inherit !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease;
+}
+.kr-title a:hover {
+  color: #1f65d6 !important;
+}
+html.dark .kr-title a:hover,
+body.dark-mode .kr-title a:hover {
+  color: #7dd3fc !important;
+}
+
+.kr-excerpt {
+  margin: 0 !important;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.68;
+  color: #334155;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html.dark .kr-excerpt,
+body.dark-mode .kr-excerpt {
+  color: rgba(226, 232, 240, 0.78);
+}
+
+/* Right Bottom: Frosted Glass Tags + Pill CTA Bar */
+.kr-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.kr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.kr-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b !important;
+  text-decoration: none !important;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+.kr-tag:hover {
+  color: #1f65d6 !important;
+  border-color: rgba(31, 101, 214, 0.34);
+  background: rgba(255, 255, 255, 0.92);
+  transform: translateY(-1px);
+}
+html.dark .kr-tag,
+body.dark-mode .kr-tag {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(186, 224, 255, 0.16);
+  color: rgba(241, 245, 249, 0.88) !important;
+}
+html.dark .kr-tag:hover,
+body.dark-mode .kr-tag:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(125, 211, 252, 0.42);
+  color: #ffffff !important;
+}
+
+/* Signature Glass-Pill Action Shell + High-Contrast CTA Button (mirrors Forma white pill on dark glass!) */
+.kr-cta-shell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 12px;
+  padding: 4px 4px 4px 13px;
+  box-shadow: 0 4px 14px rgba(21, 76, 189, 0.09);
+}
+html.dark .kr-cta-shell,
+body.dark-mode .kr-cta-shell {
+  background: rgba(8, 13, 26, 0.56);
+  border-color: rgba(186, 224, 255, 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px rgba(0, 0, 0, 0.38);
+}
+.kr-cta-meta {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748b;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .kr-cta-meta,
+body.dark-mode .kr-cta-meta {
+  color: rgba(186, 224, 255, 0.68);
+}
+body .home-content-container .kr-post .kr-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: #111214;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26), 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+body .home-content-container .kr-post .kr-cta-btn span,
+body .home-content-container .kr-post .kr-cta-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff;
+}
+body .home-content-container .kr-post .kr-cta-btn:hover {
+  background: #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.36), 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn {
+  background: #ffffff;
+  color: #0b1220 !important;
+  box-shadow: 0 6px 22px rgba(56, 189, 248, 0.22), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn span,
+html.dark body .home-content-container .kr-post .kr-cta-btn svg,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn span,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn svg {
+  color: #0b1220 !important;
+  stroke: #0b1220;
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn:hover,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn:hover {
+  background: #f0f9ff;
+  box-shadow: 0 8px 28px rgba(56, 189, 248, 0.36), 0 3px 12px rgba(0, 0, 0, 0.42);
+}
+.kr-cta-btn::after,
+.kr-tag::after,
+.kr-title a::after,
+.kr-kicker a::after,
+.kr-left-media::after {
+  display: none !important;
+}
+
+/* Paginator pills frosted glass over aurora */
+.main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
+.main-content-container:has(.kr-aurora-wrap) .home-paginator .extend {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+html.dark .main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
+html.dark .main-content-container:has(.kr-aurora-wrap) .home-paginator .extend,
+body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-paginator .page-number:not(.current),
+body.dark-mode .main-content-container:has(.kr-aurora-wrap) .home-paginator .extend {
+  background: rgba(16, 28, 56, 0.48) !important;
+  border: 1px solid rgba(186, 224, 255, 0.22) !important;
+  color: #e2e8f0 !important;
+}
+
+/* ==================== MASSIVE FADED FLUID SVG WATERMARK ==================== */
+.kr-watermark {
+  width: 100%;
+  margin: 10px auto -10px;
+  pointer-events: none;
+  user-select: none;
+  position: relative;
+  z-index: 0;
+  line-height: 0;
+  overflow: hidden;
+}
+.kr-watermark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.kr-watermark text {
+  font-family: "DM Sans", "InterVar", "Inter", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  fill: rgba(29, 78, 216, 0.065);
+}
+html.dark .kr-watermark text,
+body.dark-mode .kr-watermark text {
+  fill: rgba(147, 213, 255, 0.075);
+}
+
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+@media (max-width: 980px) {
+  .kr-pair {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .kr-left {
+    min-height: 215px;
+    gap: 24px;
+  }
+  .kr-lucky {
+    top: -20px;
+    right: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-content-container .home-article-list {
+    gap: 16px;
+  }
+  .kr-left {
+    border-radius: 22px;
+    padding: 20px;
+    min-height: 196px;
+  }
+  .kr-right {
+    border-radius: 22px;
+    padding: 24px 20px 20px;
+  }
+  .kr-right-top {
+    padding-right: 72px;
+  }
+  .kr-lucky {
+    top: -18px;
+    right: 14px;
+  }
+  .kr-cube {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+  .kr-cube.is-regular {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  .kr-cube-mark {
+    font-size: 16px;
+  }
+  .kr-lucky-text {
+    font-size: 15px;
+  }
+  .kr-title {
+    font-size: 19px;
+  }
+  .kr-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .kr-cta-shell {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
