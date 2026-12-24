@@ -83,7 +83,7 @@
   const EYELET_RADIUS = 0.036;
   const CLAMP_BODY = 0.15;
   const isCompactViewport = () => window.innerWidth <= 768 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-  const FACE_WIDTH = isCompactViewport() ? 640 : 1024;
+  const FACE_WIDTH = 1024;
   const BAND_COLUMNS = [0, 0.07, 0.93, 1];
   const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
   const FLIP_SPIN = 9;
@@ -738,7 +738,7 @@
     const compactInit = isCompactViewport();
     const renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: !compactInit,
+      antialias: true,
       alpha: true,
       powerPreference: compactInit ? "default" : "high-performance",
     });
@@ -747,7 +747,7 @@
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
 
-    const anisotropy = Math.min(compactInit ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
+    const anisotropy = Math.min(compactInit ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     const environment = buildEnvironment(THREE, renderer);
     scene.environment = environment.texture;
@@ -1168,8 +1168,8 @@
     function frameView() {
       const aspect = view.width / view.height;
       const portrait = view.width <= 768 || aspect < 0.92;
-      // Desktop: refined ~27% in top-right; Mobile Portrait: centered ~18.5% hanging cleanly below headline & above flames
-      const cardHeightFraction = portrait ? 0.185 : 0.27;
+      // Desktop: refined ~27% in top-right; Mobile Portrait: 1.5x larger (~27.8% height) centered for crisp legible text!
+      const cardHeightFraction = portrait ? 0.278 : 0.27;
       const viewHeight = layout.height / cardHeightFraction;
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
@@ -1181,7 +1181,7 @@
       // Portrait mobile: centered horizontally (anchorX = 0) straight below Dynamic Island & headline!
       const anchorX = portrait ? 0 : 0.35 * viewWidth;
       const anchorY = viewHeight / 2 + 0.24;
-      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.225 : 0.14);
+      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.23 : 0.14);
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -1426,7 +1426,7 @@
     function resize() {
       view.width = Math.max(120, Math.round(wrap.clientWidth));
       view.height = Math.max(120, Math.round(wrap.clientHeight));
-      const dprCap = view.width <= 768 ? 1.5 : 2;
+      const dprCap = 2;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
       renderer.setSize(view.width, view.height, false);
       physCfg.breeze = view.width <= 768 ? 0 : 0.42;
