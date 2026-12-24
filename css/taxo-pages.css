@@ -517,8 +517,83 @@ body.dark-mode .em-tx-page {
 .em-c1-chips {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 20px;
+}
+
+.em-c1-cnt {
+  opacity: 0.58;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.em-c1-crumb-sep {
+  opacity: 0.4;
+  font-weight: 400;
+  margin: 0 2px;
+}
+
+/* Joined Parent › Child Pill Cluster — physically binds Lv2 & Lv3 so they NEVER split across lines */
+.em-c1-cluster {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--tx-soft);
+  border: 1px solid var(--tx-line);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.em-c1-cluster.has-active {
+  border-color: var(--tx-line-strong);
+  background: var(--tx-soft-2);
+}
+
+.em-c1-parent-pill,
+.em-c1-sub-pill {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--tx-ink);
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.em-c1-sub-pill {
+  font-weight: 500;
+  color: var(--tx-ink-2);
+}
+
+.em-c1-parent-pill:hover,
+.em-c1-sub-pill:hover {
+  background: var(--tx-soft-2);
+  color: var(--tx-ink);
+}
+
+.em-c1-parent-pill.is-active,
+.em-c1-sub-pill.is-active {
+  background: var(--tx-inv-bg);
+  color: var(--tx-inv-ink);
+}
+
+.em-c1-sep {
+  font-size: 13px;
+  line-height: 1;
+  color: var(--tx-ink-3);
+  padding: 0 1px;
+  user-select: none;
 }
 
 @keyframes emTxRise {
@@ -779,6 +854,17 @@ body.dark-mode .em-tx-page {
     padding: 0 10px;
     font-size: 11.5px;
   }
+  .em-c1-parent-pill,
+  .em-c1-sub-pill {
+    height: 25px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+  .em-c1-sub {
+    font-size: 10px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
   .em-tx-search {
     width: 100%;
     min-width: 0;
@@ -786,8 +872,17 @@ body.dark-mode .em-tx-page {
 }
 
 @media (max-width: 640px) {
+  .em-tx-stat-pill {
+    font-size: 10px;
+    padding: 0 10px;
+    height: 28px;
+    letter-spacing: 0.03em;
+  }
+  .em-tx-brand-line {
+    width: 14px;
+  }
   .em-t1-arena {
-    height: clamp(480px, 64dvh, 580px);
+    height: clamp(350px, 46dvh, 420px);
     border-radius: 20px;
   }
   .em-t1-pill {

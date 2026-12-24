@@ -162,7 +162,7 @@
             })
             .join('');
 
-          const subCount = flattenCatTree(rNode).length - 1;
+          const subCount = (rNode.children || []).length;
           return `<article class="em-c1-card${idx === openRootIdx ? ' is-open' : ''}" data-idx="${idx}" tabindex="0" role="button">
             <div class="em-c1-stage">
               <div class="em-c1-back"></div>
@@ -175,7 +175,7 @@
                 </div>
               </div>
             </div>
-            <div class="em-c1-sub">${subCount} 个子分类 · 共 ${rNode.count} 篇文章</div>
+            <div class="em-c1-sub">${subCount} 子类 · ${rNode.count} 篇</div>
           </article>`;
         })
         .join('');
@@ -215,23 +215,52 @@
       const rNode = roots[openRootIdx];
       if (!rNode) return;
       const flat = flattenCatTree(rNode);
-      const chipsHtml = flat
-        .map(({ node, depth }) => {
-          const isAct = activeNode && activeNode.id === node.id;
-          const prefix = depth === 0 ? '全部' : depth === 1 ? node.name : `↳ ${node.name}`;
-          return `<button type="button" class="em-tx-btn-pill${isAct ? ' is-active' : ''}" data-cat-id="${esc(node.id)}">
-            ${esc(prefix)} <span style="opacity:.62">${node.count}</span>
-          </button>`;
+      const shown = activeNode || rNode;
+
+      // Build clear breadcrumb path (e.g. 本科项目 / 软件工程 / 云去噪)
+      let crumbParts = [rNode.name];
+      if (shown.id !== rNode.id) {
+        const parentLv2 = (rNode.children || []).find(
+          (ch) => ch.id === shown.id || (ch.children || []).some((g) => g.id === shown.id)
+        );
+        if (parentLv2 && parentLv2.id !== shown.id) {
+          crumbParts.push(parentLv2.name, shown.name);
+        } else {
+          crumbParts.push(shown.name);
+        }
+      }
+
+      // Render clear grouped hierarchy:
+      // Standalone Lv2 pills stay crisp; Lv2 with Lv3 children are physically joined inside a single rounded cluster:
+      // [ 软件工程 6 › 云去噪 6 ] so parent-child ownership NEVER breaks across wrapped lines!
+      const allBtn = `<button type="button" class="em-tx-btn-pill${shown.id === rNode.id ? ' is-active' : ''}" data-cat-id="${esc(rNode.id)}">全部 <span class="em-c1-cnt">${rNode.count}</span></button>`;
+
+      const branchesHtml = (rNode.children || [])
+        .map((lv2) => {
+          const lv3List = lv2.children || [];
+          const lv2Active = shown.id === lv2.id;
+          if (!lv3List.length) {
+            return `<button type="button" class="em-tx-btn-pill${lv2Active ? ' is-active' : ''}" data-cat-id="${esc(lv2.id)}">${esc(lv2.name)} <span class="em-c1-cnt">${lv2.count}</span></button>`;
+          }
+          const anyChildActive = lv3List.some((g) => shown.id === g.id);
+          const childrenHtml = lv3List
+            .map(
+              (lv3) =>
+                `<span class="em-c1-sep" aria-hidden="true">›</span><button type="button" class="em-c1-sub-pill${shown.id === lv3.id ? ' is-active' : ''}" data-cat-id="${esc(lv3.id)}">${esc(lv3.name)} <span class="em-c1-cnt">${lv3.count}</span></button>`
+            )
+            .join('');
+          return `<div class="em-c1-cluster${lv2Active || anyChildActive ? ' has-active' : ''}">
+            <button type="button" class="em-c1-parent-pill${lv2Active ? ' is-active' : ''}" data-cat-id="${esc(lv2.id)}">${esc(lv2.name)} <span class="em-c1-cnt">${lv2.count}</span></button>${childrenHtml}
+          </div>`;
         })
         .join('');
 
-      const shown = activeNode || rNode;
       drawerEl.innerHTML = `
         <div class="em-tx-drawer-top">
-          <h2 class="em-tx-drawer-title">${esc(rNode.name)}${shown.id !== rNode.id ? ' / ' + esc(shown.name) : ''}</h2>
+          <h2 class="em-tx-drawer-title">${crumbParts.map((s) => esc(s)).join(' <span class="em-c1-crumb-sep">/</span> ')}</h2>
           <a class="em-tx-btn-pill" href="${esc(shown.url)}">查看分类归档 ↗</a>
         </div>
-        <div class="em-c1-chips">${chipsHtml}</div>
+        <div class="em-c1-chips">${allBtn}${branchesHtml}</div>
         ${renderPostCards(shown.posts || [])}
       `;
 
@@ -287,9 +316,15 @@
     const maxCnt = Math.max(1, ...tags.map((t) => t.count));
 
     const bodies = [];
-    let W = arena.clientWidth || 960;
-    let H = arena.clientHeight || 500;
+    const getArenaW = () => arena.clientWidth || Math.max(280, (window.innerWidth || 390) - 28);
+    const getArenaH = () => arena.clientHeight || 480;
+    let W = getArenaW();
+    let H = getArenaH();
     let dragging = null;
+
+    function isNarrowMobile() {
+      return Math.min(window.innerWidth || 960, W) < 640;
+    }
 
     function renderPreview(tag) {
       if (!tag) return;
@@ -328,47 +363,79 @@
       });
     }
 
-    const isMobileArena = W < 640;
-    tags.forEach((tag, idx) => {
-      const ratio = tag.count / maxCnt;
-      const fs = isMobileArena
-        ? +(9.5 + ratio * 2.5).toFixed(1)
-        : Math.round(13 + ratio * 9);
-      const px = isMobileArena
-        ? Math.round(7 + ratio * 3)
-        : Math.round(14 + ratio * 10);
-      const py = isMobileArena
-        ? +(3.5 + ratio * 1.5).toFixed(1)
-        : Math.round(8 + ratio * 5);
+    function sizePills() {
+      W = getArenaW();
+      H = getArenaH();
+      const narrow = isNarrowMobile();
+      const ultraNarrow = Math.min(window.innerWidth || 960, W) < 365;
+      bodies.forEach((b) => {
+        const ratio = b.tag.count / maxCnt;
+        const fs = ultraNarrow
+          ? +(8.5 + ratio * 2.2).toFixed(1)
+          : narrow
+            ? +(9.2 + ratio * 2.4).toFixed(1)
+            : Math.round(13 + ratio * 9);
+        const px = ultraNarrow
+          ? Math.round(5.5 + ratio * 2.5)
+          : narrow
+            ? Math.round(6.5 + ratio * 3)
+            : Math.round(14 + ratio * 10);
+        const py = ultraNarrow
+          ? +(2.8 + ratio * 1.2).toFixed(1)
+          : narrow
+            ? +(3.2 + ratio * 1.4).toFixed(1)
+            : Math.round(8 + ratio * 5);
+        b.el.style.fontSize = fs + 'px';
+        b.el.style.padding = `${py}px ${px}px`;
+      });
+      // Measure real pill dimensions after styling
+      bodies.forEach((b) => {
+        const rect = b.el.getBoundingClientRect();
+        b.w = Math.max(28, rect.width || 72);
+        b.h = Math.max(18, rect.height || 24);
+        b.mass = Math.max(1, (b.w * b.h) / 2800);
+      });
+    }
 
+    function wakeAll() {
+      for (let i = 0; i < bodies.length; i++) {
+        bodies[i].sleeping = false;
+        bodies[i].sleepFrames = 0;
+      }
+    }
+
+    tags.forEach((tag, idx) => {
       const el = document.createElement('div');
       el.className = 'em-t1-pill' + (tag.count >= 4 ? ' is-hero' : '');
-      el.style.fontSize = fs + 'px';
-      el.style.padding = `${py}px ${px}px`;
       el.innerHTML = `<span>#${esc(tag.name)}</span><span class="em-t1-pill-cnt">${tag.count}</span>`;
       arena.appendChild(el);
 
-      const rect = el.getBoundingClientRect();
       const body = {
         tag,
         el,
-        w: rect.width || 110,
-        h: rect.height || 38,
+        w: 80,
+        h: 26,
         x: 0,
         y: 0,
+        prevX: 0,
+        prevY: 0,
         vx: 0,
         vy: 0,
         ang: 0,
         vang: 0,
-        mass: Math.max(1, (rect.width * rect.height) / 3800),
-        delay: idx * 20,
+        mass: 1,
+        delay: idx * 14,
         active: false,
+        sleeping: false,
+        sleepFrames: 0,
+        supported: false,
       };
       bodies.push(body);
 
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         el.setPointerCapture(e.pointerId);
+        wakeAll();
         const ar = arena.getBoundingClientRect();
         const mx = e.clientX - ar.left;
         const my = e.clientY - ar.top;
@@ -398,63 +465,80 @@
         const mx = e.clientX - ar.left;
         const my = e.clientY - ar.top;
         dragging.moved = Math.hypot(e.clientX - dragging.startX, e.clientY - dragging.startY);
-        dragging.vx = (mx - dragging.lastX) * 0.9;
-        dragging.vy = (my - dragging.lastY) * 0.9;
+        dragging.vx = (mx - dragging.lastX) * 0.78;
+        dragging.vy = (my - dragging.lastY) * 0.78;
         dragging.lastX = mx;
         dragging.lastY = my;
-        body.x = Math.max(body.w * 0.5, Math.min(W - body.w * 0.5, mx + dragging.offX));
-        body.y = Math.max(body.h * 0.5, Math.min(H - body.h * 0.5, my + dragging.offY));
-        body.ang *= 0.88;
+        body.x = Math.max(body.w * 0.5 + 3, Math.min(W - body.w * 0.5 - 3, mx + dragging.offX));
+        body.y = Math.max(body.h * 0.5 + 3, Math.min(H - body.h * 0.5 - 3, my + dragging.offY));
+        body.prevX = body.x;
+        body.prevY = body.y;
+        body.ang *= 0.85;
       });
 
       const endDrag = (e) => {
         if (!dragging || dragging.body !== body || dragging.pointerId !== e.pointerId) return;
         el.classList.remove('is-dragging');
         const wasClick = dragging.moved < 6;
-        body.vx = Math.max(-28, Math.min(28, dragging.vx));
-        body.vy = Math.max(-28, Math.min(28, dragging.vy));
-        body.vang = Math.max(-0.14, Math.min(0.14, dragging.vx * 0.0045));
+        body.vx = Math.max(-22, Math.min(22, dragging.vx));
+        body.vy = Math.max(-22, Math.min(22, dragging.vy));
+        body.vang = Math.max(-0.08, Math.min(0.08, dragging.vx * 0.003));
         dragging = null;
+        wakeAll();
         if (wasClick) renderPreview(body.tag);
       };
       el.addEventListener('pointerup', endDrag);
       el.addEventListener('pointercancel', endDrag);
     });
 
+    sizePills();
+
     let dropStart = performance.now();
     function resetDrop() {
-      W = arena.clientWidth || 960;
-      H = arena.clientHeight || 500;
+      sizePills();
       dropStart = performance.now();
-      const cols = W < 640 ? 4 : Math.max(3, Math.floor(W / 145));
-      const rowStep = W < 640 ? 34 : 56;
-      const jitterSpan = W < 640 ? 22 : 44;
+      const narrow = isNarrowMobile();
+      // Evenly spread across full arena width so pills never pile lopsidedly on one side!
+      const lanes = narrow ? 4 : Math.max(4, Math.floor(W / 150));
+      const rowStep = narrow ? 28 : 52;
       bodies.forEach((b, i) => {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const jitter = (Math.random() - 0.5) * jitterSpan;
-        b.x = Math.max(b.w * 0.5 + 8, Math.min(W - b.w * 0.5 - 8, ((col + 0.5) / cols) * W + jitter));
-        b.y = -32 - row * rowStep - Math.random() * 14;
-        b.vx = (Math.random() - 0.5) * 2.2;
-        b.vy = 1.4 + Math.random() * 1.6;
-        b.ang = (Math.random() - 0.5) * 0.24;
-        b.vang = (Math.random() - 0.5) * 0.022;
-        b.delay = i * (W < 640 ? 12 : 18);
+        // Serpentine lane order (0,1,2,3, 3,2,1,0) balances wide/narrow pills left-to-right
+        const row = Math.floor(i / lanes);
+        const colRaw = i % lanes;
+        const col = row % 2 === 0 ? colRaw : lanes - 1 - colRaw;
+        const padX = b.w * 0.5 + 6;
+        const targetX = ((col + 0.5) / lanes) * W + (Math.random() - 0.5) * (narrow ? 14 : 32);
+        b.x = Math.max(padX, Math.min(W - padX, targetX));
+        b.y = -24 - row * rowStep - Math.random() * 10;
+        b.prevX = b.x;
+        b.prevY = b.y;
+        b.vx = (Math.random() - 0.5) * 1.1;
+        b.vy = 1.6 + Math.random() * 1.2;
+        b.ang = (Math.random() - 0.5) * (narrow ? 0.14 : 0.22);
+        b.vang = (Math.random() - 0.5) * 0.014;
+        b.delay = i * (narrow ? 11 : 16);
         b.active = false;
+        b.sleeping = false;
+        b.sleepFrames = 0;
+        b.supported = false;
       });
     }
 
     function shakeAll() {
+      wakeAll();
+      const narrow = isNarrowMobile();
       bodies.forEach((b) => {
         b.active = true;
-        b.vx += (Math.random() - 0.5) * 18;
-        b.vy -= 9 + Math.random() * 11;
-        b.vang += (Math.random() - 0.5) * 0.12;
+        b.vx += (Math.random() - 0.5) * (narrow ? 11 : 16);
+        b.vy -= (narrow ? 7 : 10) + Math.random() * 7;
+        b.vang += (Math.random() - 0.5) * 0.08;
       });
     }
 
     resetDrop();
 
+    // Pure Position-Based Dynamics (PBD) solver with auto-sleep:
+    // ZERO impulse feedback inside relaxation iterations -> 100% jitter-free ("不鬼畜") resting pile!
     let lastTime = performance.now();
     function stepPhysics(now) {
       if (disposed) return;
@@ -463,124 +547,166 @@
         lastTime = now;
         return;
       }
-      const dt = Math.min(0.032, (now - lastTime) / 1000);
+      const dt = Math.min(0.025, Math.max(0.004, (now - lastTime) / 1000));
       lastTime = now;
       const scale = dt * 60;
       const elapsed = now - dropStart;
+      const narrow = isNarrowMobile();
+      const pad = narrow ? 2.5 : 4.5;
+      const maxAng = narrow ? 0.11 : 0.22;
 
+      let anyAwake = !!dragging;
+
+      // 1) Predict positions for active awake bodies
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
         if (!b.active) {
-          if (elapsed >= b.delay) b.active = true;
-          else {
+          anyAwake = true;
+          if (elapsed >= b.delay) {
+            b.active = true;
+            b.prevX = b.x;
+            b.prevY = b.y;
+          } else {
             b.el.style.transform = `translate3d(${(b.x - b.w * 0.5).toFixed(1)}px, -120px, 0)`;
             continue;
           }
         }
-        if (dragging && dragging.body === b) continue;
+        if (dragging && dragging.body === b) {
+          b.sleeping = false;
+          b.sleepFrames = 0;
+          continue;
+        }
+        if (b.sleeping) continue;
+        anyAwake = true;
 
-        b.vy += 0.52 * scale;
-        b.vx *= Math.pow(0.991, scale);
-        b.vy *= Math.pow(0.993, scale);
-        b.vang *= Math.pow(0.94, scale);
+        b.prevX = b.x;
+        b.prevY = b.y;
+        b.supported = false;
 
+        b.vy += 0.48 * scale;
+        b.vx *= Math.pow(0.985, scale);
+        b.vy *= Math.pow(0.992, scale);
         b.x += b.vx * scale;
         b.y += b.vy * scale;
-        b.ang += b.vang * scale;
 
-        if (Math.abs(b.vy) < 0.5 && Math.abs(b.vx) < 0.5) {
+        b.vang *= Math.pow(0.86, scale);
+        b.ang += b.vang * scale;
+        if (Math.abs(b.vy) < 0.7 && Math.abs(b.vx) < 0.7) {
           b.ang *= Math.pow(0.92, scale);
         }
-        const maxAng = W < 640 ? 0.14 : 0.32;
         b.ang = Math.max(-maxAng, Math.min(maxAng, b.ang));
-
-        const ca = Math.abs(Math.cos(b.ang));
-        const sa = Math.abs(Math.sin(b.ang));
-        const hw = (b.w * ca + b.h * sa) * 0.5 + 4;
-        const hh = (b.w * sa + b.h * ca) * 0.5 + 4;
-        if (b.x < hw) {
-          b.x = hw;
-          b.vx = Math.abs(b.vx) * 0.45;
-        } else if (b.x > W - hw) {
-          b.x = W - hw;
-          b.vx = -Math.abs(b.vx) * 0.45;
-        }
-        if (b.y > H - hh) {
-          b.y = H - hh;
-          if (Math.abs(b.vy) > 1.2) b.vy = -b.vy * 0.34;
-          else b.vy = 0;
-          b.vx *= Math.pow(0.84, scale);
-        }
-        if (b.y < hh && b.vy < 0 && b.y > -20) {
-          b.y = hh;
-          b.vy = Math.abs(b.vy) * 0.28;
-        }
       }
 
-      const padSep = W < 640 ? 2 : 6;
-      for (let iter = 0; iter < 5; iter++) {
+      if (!anyAwake) return;
+
+      // 2) Pure positional relaxation (8 passes, fixed static capsule boxes, sleeping pills act as solid bricks!)
+      for (let iter = 0; iter < 8; iter++) {
         for (let i = 0; i < bodies.length; i++) {
           const a = bodies[i];
           if (!a.active) continue;
-          const aca = Math.abs(Math.cos(a.ang));
-          const asa = Math.abs(Math.sin(a.ang));
-          const aw = a.w * aca + a.h * asa + padSep;
-          const ah = a.w * asa + a.h * aca + padSep;
+          const ahw = a.w * 0.5 + pad;
+          const ahh = a.h * 0.5 + pad;
+
+          // Wall constraints
+          if (a.x < ahw) a.x = ahw;
+          else if (a.x > W - ahw) a.x = W - ahw;
+          if (a.y > H - ahh) {
+            a.y = H - ahh;
+            a.supported = true;
+          } else if (a.y < ahh && a.prevY >= ahh) {
+            a.y = ahh;
+          }
+
           for (let j = i + 1; j < bodies.length; j++) {
             const b = bodies[j];
             if (!b.active) continue;
-            const bca = Math.abs(Math.cos(b.ang));
-            const bsa = Math.abs(Math.sin(b.ang));
-            const bw = b.w * bca + b.h * bsa + padSep;
-            const bh = b.w * bsa + b.h * bca + padSep;
+            if (a.sleeping && b.sleeping) continue;
 
             const dx = b.x - a.x;
             const dy = b.y - a.y;
-            const ox = (aw + bw) * 0.5 - Math.abs(dx);
-            const oy = (ah + bh) * 0.5 - Math.abs(dy);
-            if (ox > 0 && oy > 0) {
-              const aDrag = dragging && dragging.body === a;
-              const bDrag = dragging && dragging.body === b;
-              const invA = aDrag ? 0 : 1 / a.mass;
-              const invB = bDrag ? 0 : 1 / b.mass;
-              const invSum = invA + invB || 1;
+            const minX = (a.w + b.w) * 0.5 + pad;
+            const minY = (a.h + b.h) * 0.5 + pad;
+            const ox = minX - Math.abs(dx);
+            const oy = minY - Math.abs(dy);
+
+            if (ox > 0.35 && oy > 0.35) {
+              const aFixed = (dragging && dragging.body === a);
+              const bFixed = (dragging && dragging.body === b);
+              // Wake sleeping neighbor if bumped significantly
+              if (a.sleeping && (Math.abs(b.vx) + Math.abs(b.vy) > 1.2 || bFixed)) {
+                a.sleeping = false;
+                a.sleepFrames = 0;
+              }
+              if (b.sleeping && (Math.abs(a.vx) + Math.abs(a.vy) > 1.2 || aFixed)) {
+                b.sleeping = false;
+                b.sleepFrames = 0;
+              }
+              const invA = (aFixed || a.sleeping) ? 0 : 1 / a.mass;
+              const invB = (bFixed || b.sleeping) ? 0 : 1 / b.mass;
+              const invSum = invA + invB;
+              if (!invSum) continue;
 
               if (ox < oy) {
                 const sign = dx >= 0 ? 1 : -1;
-                const push = ox * 0.72;
+                const push = (ox - 0.25) * 0.56;
                 a.x -= sign * push * (invA / invSum);
                 b.x += sign * push * (invB / invSum);
-                const rvx = b.vx - a.vx;
-                if (rvx * sign < 0) {
-                  const imp = -(1.2 * rvx) / invSum;
-                  a.vx -= imp * invA;
-                  b.vx += imp * invB;
-                }
               } else {
                 const sign = dy >= 0 ? 1 : -1;
-                const push = oy * 0.72;
+                const push = (oy - 0.25) * 0.56;
                 a.y -= sign * push * (invA / invSum);
                 b.y += sign * push * (invB / invSum);
-                const rvy = b.vy - a.vy;
-                if (rvy * sign < 0) {
-                  const imp = -(1.18 * rvy) / invSum;
-                  a.vy -= imp * invA;
-                  b.vy += imp * invB;
-                  const spin = (dx / ((aw + bw) * 0.5)) * 0.01;
-                  if (!aDrag) a.vang -= spin;
-                  if (!bDrag) b.vang += spin;
-                }
+                if (sign > 0) a.supported = true;
+                else b.supported = true;
               }
             }
           }
-          const rhw = aw * 0.5;
-          const rhh = ah * 0.5;
-          if (a.x < rhw) a.x = rhw;
-          else if (a.x > W - rhw) a.x = W - rhw;
-          if (a.y > H - rhh) a.y = H - rhh;
+
+          // Re-clamp inside walls after pairwise separation
+          if (a.x < ahw) a.x = ahw;
+          else if (a.x > W - ahw) a.x = W - ahw;
+          if (a.y > H - ahh) {
+            a.y = H - ahh;
+            a.supported = true;
+          }
         }
       }
 
+      // 3) Derive post-solve velocities ONCE per frame, apply friction & auto-sleep
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        if (!b.active || b.sleeping || (dragging && dragging.body === b)) continue;
+
+        const nextVx = (b.x - b.prevX) / Math.max(0.25, scale);
+        const nextVy = (b.y - b.prevY) / Math.max(0.25, scale);
+
+        // Soft bounce ONLY on genuinely fast floor/impact hits; completely dead inelastic when resting!
+        if (b.supported && b.vy > 3.2 && nextVy < 0.2) {
+          b.vy = -b.vy * 0.22;
+        } else {
+          b.vy = nextVy;
+        }
+        b.vx = b.supported ? nextVx * Math.pow(0.76, scale) : nextVx;
+
+        // Clamp max speed to keep simulation rock-steady
+        b.vx = Math.max(-24, Math.min(24, b.vx));
+        b.vy = Math.max(-24, Math.min(24, b.vy));
+
+        const speed = Math.hypot(b.vx, b.vy);
+        if (b.supported && speed < 0.45 && Math.abs(b.vang) < 0.01) {
+          b.sleepFrames++;
+          if (b.sleepFrames >= 8) {
+            b.vx = 0;
+            b.vy = 0;
+            b.vang = 0;
+            b.sleeping = true;
+          }
+        } else {
+          b.sleepFrames = 0;
+        }
+      }
+
+      // 4) Paint transforms
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
         if (!b.active) continue;
@@ -592,16 +718,30 @@
 
     rafId = requestAnimationFrame(stepPhysics);
 
+    let lastResizeW = W;
     const onResize = () => {
-      W = arena.clientWidth || 960;
-      H = arena.clientHeight || 500;
+      const nextW = getArenaW();
+      H = getArenaH();
+      if (Math.abs(nextW - lastResizeW) > 12) {
+        lastResizeW = nextW;
+        W = nextW;
+        sizePills();
+        wakeAll();
+      }
     };
     window.addEventListener('resize', onResize);
+
+    let ro = null;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(onResize);
+      ro.observe(arena);
+    }
 
     cleanups.push(() => {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
+      if (ro) ro.disconnect();
     });
 
     document.getElementById('em-t1-drop').addEventListener('click', resetDrop);
