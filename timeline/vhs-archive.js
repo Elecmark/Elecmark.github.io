@@ -804,21 +804,30 @@
   detailCloseBtn.addEventListener("click", closeDetail);
   timelineEl.addEventListener("click", onTimelineClick);
 
-  indexBtn.addEventListener("click", () => {
-    const open = !indexDrawer.classList.contains("is-open");
+  const indexWrap = document.getElementById("vhs-index-wrap");
+  function setIndexOpen(open) {
     indexDrawer.classList.toggle("is-open", open);
     indexBtn.setAttribute("aria-expanded", String(open));
+    indexDrawer.setAttribute("aria-hidden", String(!open));
+  }
+  function onDocClick(e) {
+    if (!indexDrawer.classList.contains("is-open")) return;
+    if (indexWrap && !indexWrap.contains(e.target)) {
+      setIndexOpen(false);
+    }
+  }
+  document.addEventListener("click", onDocClick);
+
+  indexBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setIndexOpen(!indexDrawer.classList.contains("is-open"));
   });
-  indexCloseBtn.addEventListener("click", () => {
-    indexDrawer.classList.remove("is-open");
-    indexBtn.setAttribute("aria-expanded", "false");
-  });
+  indexCloseBtn.addEventListener("click", () => setIndexOpen(false));
   indexListEl.addEventListener("click", (e) => {
     const row = e.target.closest(".vhs-idx-row");
     if (!row) return;
     jumpToPostIdx(Number(row.dataset.jump));
-    indexDrawer.classList.remove("is-open");
-    indexBtn.setAttribute("aria-expanded", "false");
+    setIndexOpen(false);
   });
 
   const resizeObs = new ResizeObserver(measureGeometry);
@@ -961,6 +970,7 @@
     clearTimeout(wheelSnapTimer);
     resizeObs.disconnect();
     document.removeEventListener("swup:content:replace", cleanupIfDetached);
+    document.removeEventListener("click", onDocClick);
     window.removeEventListener("keydown", onKeyDown);
     detailAnims.forEach((a) => { try { a.cancel(); } catch {} });
     window.__ELECMARK_VHS_CLEANUP__ = null;

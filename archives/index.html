@@ -2268,7 +2268,7 @@ body.dark-mode .em-lgs-hints kbd {
 
 			<div class="main-content">
 				
-<link rel="stylesheet" href="/timeline/vhs-archive.css?v=20261224c">
+<link rel="stylesheet" href="/timeline/vhs-archive.css?v=20261224d">
 <div id="vhs-archive" class="vhs-archive" data-source="/timeline/data.json">
   <div class="em-page-loader" id="vhs-loader" role="status" aria-live="polite" aria-label="正在加载">
     <div class="em-wm-stage">
@@ -2303,9 +2303,18 @@ body.dark-mode .em-lgs-hints kbd {
     </div>
     <div class="vhs-top-right">
       <span class="vhs-lbl vhs-top-count" id="vhs-top-count">33 篇档案</span>
-      <button type="button" class="vhs-box vhs-lbl vhs-index-btn" id="vhs-index-btn" aria-expanded="false">
-        档案目录
-      </button>
+      <div class="vhs-index-wrap" id="vhs-index-wrap">
+        <button type="button" class="vhs-box vhs-lbl vhs-index-btn" id="vhs-index-btn" aria-expanded="false">
+          档案目录
+        </button>
+        <aside class="vhs-index-drawer" id="vhs-index-drawer" aria-hidden="true">
+          <div class="vhs-index-head">
+            <span>档案目录</span>
+            <button type="button" class="vhs-index-close" id="vhs-index-close">关闭</button>
+          </div>
+          <div class="vhs-index-list" id="vhs-index-list"></div>
+        </aside>
+      </div>
     </div>
   </header>
 
@@ -2344,15 +2353,6 @@ body.dark-mode .em-lgs-hints kbd {
     <span class="vhs-lbl vhs-footer-hints">© ELECMARK · 拖拽 / 滚轮 / 方向键切换档案 · 点击展开详情</span>
     <span class="vhs-lbl vhs-footer-right" id="vhs-footer-pos">01 / 33</span>
   </footer>
-
-  <!-- Quick Index Drawer for jumping across all posts -->
-  <aside class="vhs-index-drawer" id="vhs-index-drawer" aria-hidden="true">
-    <div class="vhs-index-head">
-      <span class="vhs-lbl">全部档案目录 · FULL ARCHIVE INDEX</span>
-      <button type="button" class="vhs-box vhs-lbl" id="vhs-index-close">CLOSE / 关闭</button>
-    </div>
-    <div class="vhs-index-list" id="vhs-index-list"></div>
-  </aside>
 
   <!-- Full-screen Archival Paper Detail Sheet with SVG Ink-Bleed Poster Reveal -->
   <div class="vhs-detail" id="vhs-detail" aria-hidden="true">
@@ -2423,7 +2423,7 @@ body.dark-mode .em-lgs-hints kbd {
     </div>
   </div>
 </div>
-<script src="/timeline/vhs-archive.js?v=20261224c" data-swup-reload-script></script>
+<script src="/timeline/vhs-archive.js?v=20261224d" data-swup-reload-script></script>
 
 			</div>
 
