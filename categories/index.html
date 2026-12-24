@@ -301,6 +301,14 @@ html.dark #vhs-archive, body.dark-mode #vhs-archive {
 body:has(.realm-loader, .em-page-loader) .preloader {
   display: none !important;
 }
+.preloader {
+  position: fixed !important;
+  inset: 0 0 -220px 0 !important;
+  width: 100vw !important;
+  height: auto !important;
+  min-height: 100lvh !important;
+  padding-bottom: 220px !important;
+}
 html.dark .preloader,
 body.dark-mode .preloader {
   background-color: #000000 !important;

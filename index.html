@@ -299,6 +299,14 @@ html.dark #vhs-archive, body.dark-mode #vhs-archive {
 body:has(.realm-loader, .em-page-loader) .preloader {
   display: none !important;
 }
+.preloader {
+  position: fixed !important;
+  inset: 0 0 -220px 0 !important;
+  width: 100vw !important;
+  height: auto !important;
+  min-height: 100lvh !important;
+  padding-bottom: 220px !important;
+}
 html.dark .preloader,
 body.dark-mode .preloader {
   background-color: #000000 !important;
@@ -2691,12 +2699,16 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
   .em-orbit .em-stage{width:max(125vw,calc(100dvh * 1.38))}
 }
 @media (max-width:768px){
-  .em-orbit{height:100vh!important;height:100lvh!important}
+  .em-orbit{height:100vh!important;height:max(100lvh,100vh)!important}
   .em-orbit .em-foot{bottom:max(16px,calc(100lvh - 100svh + 14px))}
   body:not(.orbit-only) .em-orbit .em-hero h1,
   .em-orbit .em-hero h1,
   body:not(.orbit-only) .em-orbit .em-hero p,
   .em-orbit .em-hero p{display:none!important}
+  #posts > .main-content-body,
+  #posts > .main-content-footer{transition:opacity .26s ease}
+  html.em-mob-top #posts > .main-content-body,
+  html.em-mob-top #posts > .main-content-footer{opacity:0!important;pointer-events:none!important}
 }
 @media (max-width:640px){
   .em-orbit{--u:calc(100vw / 486)}
@@ -2956,13 +2968,39 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
     });
   }
 
-  // 3. Smooth scroll to blog posts
+  // 3. Smooth scroll to blog posts + adaptive mobile anti-peek guard (works on iPhone Duo / iOS 26 floating bars)
+  const docRoot = document.documentElement;
+  const syncMobPeek = () => {
+    if (!hero.isConnected || window.innerWidth > 768) {
+      docRoot.classList.remove('em-mob-top');
+      return;
+    }
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (y >= 14) docRoot.classList.remove('em-mob-top');
+    else if (y < 6) docRoot.classList.add('em-mob-top');
+  };
+  if (window.innerWidth <= 768 && (window.scrollY || 0) < 14) {
+    docRoot.classList.add('em-mob-top');
+  }
+  const onMobPeekScroll = () => {
+    if (!hero.isConnected) {
+      docRoot.classList.remove('em-mob-top');
+      window.removeEventListener('scroll', onMobPeekScroll);
+      window.removeEventListener('resize', syncMobPeek);
+      return;
+    }
+    syncMobPeek();
+  };
+  window.addEventListener('scroll', onMobPeekScroll, {passive: true});
+  window.addEventListener('resize', syncMobPeek, {passive: true});
+
   const postLink = q('.em-foot a');
   if (postLink) {
     postLink.addEventListener('click', e => {
       const posts = document.getElementById('posts');
       if (!posts) return;
       e.preventDefault();
+      docRoot.classList.remove('em-mob-top');
       posts.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
     });
   }
