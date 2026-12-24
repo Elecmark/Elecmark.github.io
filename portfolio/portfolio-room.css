@@ -1402,9 +1402,12 @@ body.dark-mode .folio-brand-line {
     background: transparent;
   }
   .folio-headline {
-    font-size: clamp(18px, 5.1vw, 22px);
-    line-height: 1.16;
+    font-size: clamp(16px, 4.6vw, 19px);
+    line-height: 1.18;
     text-shadow: 0 2px 14px rgba(247, 248, 251, 0.92);
+  }
+  .folio-line {
+    white-space: nowrap;
   }
   html.dark .folio-headline,
   body.dark-mode .folio-headline {
