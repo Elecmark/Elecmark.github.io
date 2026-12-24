@@ -3010,24 +3010,24 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
   const ctx = cv ? cv.getContext('2d') : null;
   const isMobilePerf = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
   const stars = [];
-  const totalStars = isMobilePerf ? 26 : 68;
-  const diamondCount = isMobilePerf ? 6 : 16;
+  const totalStars = isMobilePerf ? 34 : 68;
+  const diamondCount = isMobilePerf ? 8 : 16;
   for (let i = 0; i < totalStars; i++) {
     const isDiamond = i < diamondCount;
-    let sx = Math.random(), sy = Math.random() * 0.54;
+    let sx = Math.random(), sy = Math.random() * 0.56;
     for (let k = 0; k < 10; k++) {
       const inCenter = isMobilePerf
-        ? (sx > 0.22 && sx < 0.78 && sy > 0.10 && sy < 0.50)
+        ? (sx > 0.24 && sx < 0.76 && sy > 0.14 && sy < 0.48)
         : (sx > 0.28 && sx < 0.72 && sy > 0.10 && sy < 0.36);
       if (!inCenter) break;
       sx = Math.random();
-      sy = Math.random() * 0.54;
+      sy = Math.random() * 0.56;
     }
     stars.push({
       x: sx, y: sy,
       r: isDiamond
-        ? (isMobilePerf ? (1.45 + Math.random() * 1.45) : (2.2 + Math.random() * 2.8))
-        : (isMobilePerf ? (0.55 + Math.random() * 0.75) : (0.7 + Math.random() * 1.25)),
+        ? (isMobilePerf ? (1.85 + Math.random() * 1.6) : (2.2 + Math.random() * 2.8))
+        : (isMobilePerf ? (0.75 + Math.random() * 0.85) : (0.7 + Math.random() * 1.25)),
       phase: Math.random() * Math.PI * 2,
       speed: 0.7 + Math.random() * 1.4,
       diamond: isDiamond,
