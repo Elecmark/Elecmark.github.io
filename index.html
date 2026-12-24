@@ -2691,6 +2691,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
   .em-orbit .em-stage{width:max(125vw,calc(100dvh * 1.38))}
 }
 @media (max-width:768px){
+  .em-orbit{height:100vh!important;height:100svh!important}
   body:not(.orbit-only) .em-orbit .em-hero h1,
   .em-orbit .em-hero h1,
   body:not(.orbit-only) .em-orbit .em-hero p,
@@ -3006,37 +3007,41 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
   // 5. Twinkling Upper Sky Starfield + 4-Point Diamond Sparkles
   const cv = q('.em-stars-cv');
   const ctx = cv ? cv.getContext('2d') : null;
+  const isMobilePerf = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
   const stars = [];
-  for (let i = 0; i < 68; i++) {
-    const isDiamond = i < 16;
+  const totalStars = isMobilePerf ? 26 : 68;
+  const diamondCount = isMobilePerf ? 6 : 16;
+  for (let i = 0; i < totalStars; i++) {
+    const isDiamond = i < diamondCount;
     let sx = Math.random(), sy = Math.random() * 0.54;
-    for (let k = 0; k < 8 && sx > 0.28 && sx < 0.72 && sy > 0.10 && sy < 0.36; k++) {
+    for (let k = 0; k < 10; k++) {
+      const inCenter = isMobilePerf
+        ? (sx > 0.22 && sx < 0.78 && sy > 0.10 && sy < 0.50)
+        : (sx > 0.28 && sx < 0.72 && sy > 0.10 && sy < 0.36);
+      if (!inCenter) break;
       sx = Math.random();
       sy = Math.random() * 0.54;
     }
     stars.push({
       x: sx, y: sy,
-      r: isDiamond ? (2.2 + Math.random() * 2.8) : (0.7 + Math.random() * 1.25),
+      r: isDiamond
+        ? (isMobilePerf ? (1.45 + Math.random() * 1.45) : (2.2 + Math.random() * 2.8))
+        : (isMobilePerf ? (0.55 + Math.random() * 0.75) : (0.7 + Math.random() * 1.25)),
       phase: Math.random() * Math.PI * 2,
       speed: 0.7 + Math.random() * 1.4,
       diamond: isDiamond,
       tint: i % 3
     });
   }
-  const isMobilePerf = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
-  const resizeStars = () => {
-    if (!cv) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.0 : 2);
-    cv.width = Math.max(1, Math.round(cv.clientWidth * dpr));
-    cv.height = Math.max(1, Math.round(cv.clientHeight * dpr));
-  };
-  resizeStars();
-  window.addEventListener('resize', resizeStars, {passive: true});
+
+  let starDpr = Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.5 : 2);
+  let lastStarCssW = 0, lastStarCssH = 0;
+  let lastStarT = 0;
 
   const drawStars = (tSec) => {
     if (!ctx || !cv) return;
+    lastStarT = tSec;
     const w = cv.width, h = cv.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const isDark = document.documentElement.classList.contains('dark') || document.body.classList.contains('dark-mode');
     ctx.clearRect(0, 0, w, h);
 
@@ -3044,7 +3049,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
       const tw = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(tSec * s.speed + s.phase));
       const px = s.x * w;
       const py = s.y * h;
-      const rr = s.r * dpr;
+      const rr = s.r * starDpr;
 
       let col;
       if (isDark) {
@@ -3076,6 +3081,29 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
       }
     }
   };
+
+  const resizeStars = (force) => {
+    if (!cv) return;
+    const cssW = cv.clientWidth || window.innerWidth;
+    const cssH = cv.clientHeight || window.innerHeight;
+    // Ignore mobile Safari address-bar collapse/expand height jitter during vertical scroll
+    if (!force && isMobilePerf && lastStarCssW > 0 && Math.abs(cssW - lastStarCssW) < 4 && Math.abs(cssH - lastStarCssH) < 180) {
+      return;
+    }
+    starDpr = Math.min(window.devicePixelRatio || 1, isMobilePerf ? 1.5 : 2);
+    const nextW = Math.max(1, Math.round(cssW * starDpr));
+    const nextH = Math.max(1, Math.round(cssH * starDpr));
+    if (cv.width !== nextW || cv.height !== nextH) {
+      lastStarCssW = cssW;
+      lastStarCssH = cssH;
+      cv.width = nextW;
+      cv.height = nextH;
+      // Redraw synchronously right after buffer resize so stars NEVER blink blank!
+      drawStars(lastStarT);
+    }
+  };
+  resizeStars(true);
+  window.addEventListener('resize', () => resizeStars(false), {passive: true});
 
   // 6. True 3D Layered Orbital Mechanics: Hand-Painted Spacecraft Satellites & Embossed-Logo Moons!
   const backOrbit = q('.em-orbit-back');
