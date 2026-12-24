@@ -1393,48 +1393,56 @@ body.dark-mode .folio-brand-line {
     height: 30px;
     padding: 0 10px;
   }
-  /* Mobile Orbit Hero: compact centered card with frosted halo so books frame it cleanly */
+  /* Mobile Orbit Hero: extra-compact center island so left & right books are wide open and easy to tap */
   .folio-hero {
     top: 53%;
-    width: min(268px, 72vw);
-    padding: 14px 12px 12px;
-    border-radius: 20px;
-    background: radial-gradient(ellipse at 50% 50%, rgba(247, 248, 251, 0.86) 0%, rgba(247, 248, 251, 0.56) 72%, transparent 100%);
-  }
-  html.dark .folio-hero,
-  body.dark-mode .folio-hero {
-    background: radial-gradient(ellipse at 50% 50%, rgba(1, 2, 5, 0.86) 0%, rgba(1, 2, 5, 0.54) 72%, transparent 100%);
+    width: min(204px, 54vw);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
   }
   .folio-headline {
-    font-size: clamp(22px, 6.2vw, 28px);
-    line-height: 1.12;
+    font-size: clamp(18px, 5.1vw, 22px);
+    line-height: 1.16;
+    text-shadow: 0 2px 14px rgba(247, 248, 251, 0.92);
+  }
+  html.dark .folio-headline,
+  body.dark-mode .folio-headline {
+    text-shadow: 0 2px 16px rgba(1, 2, 5, 0.94);
   }
   .folio-subline {
     display: none !important;
   }
   .folio-search-wrap {
-    margin-top: 10px;
+    margin-top: 8px;
     width: 100%;
-    height: 34px;
-    padding: 0 10px 0 12px;
-  }
-  .folio-search-input {
-    font-size: 12px;
-  }
-  .folio-cta {
-    margin-top: 10px;
-    height: 36px;
-    padding: 0 16px;
-    font-size: 12.5px;
-  }
-  .folio-chips {
-    margin-top: 10px;
+    height: 30px;
+    padding: 0 8px 0 10px;
     gap: 5px;
   }
-  .folio-chip {
-    height: 26px;
-    padding: 0 9px;
+  .folio-search-ico {
+    width: 13px;
+    height: 13px;
+  }
+  .folio-search-input {
     font-size: 11px;
+  }
+  .folio-cta {
+    margin-top: 8px;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .folio-chips {
+    margin-top: 7px;
+    gap: 4px;
+  }
+  .folio-chip {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 10px;
+    gap: 4px;
   }
   /* Mobile Grid Mode: collapse big headline & CTA, dock search + chips cleanly below topbar! */
   #folio-room.is-grid .folio-hero {
@@ -1453,9 +1461,14 @@ body.dark-mode .folio-brand-line {
   #folio-room.is-grid .folio-search-wrap {
     margin-top: 0;
     height: 36px;
+    padding: 0 10px 0 12px;
+  }
+  #folio-room.is-grid .folio-search-input {
+    font-size: 12.5px;
   }
   #folio-room.is-grid .folio-chips {
     margin-top: 8px;
+    gap: 6px;
     flex-wrap: nowrap;
     overflow-x: auto;
     justify-content: flex-start;
@@ -1468,6 +1481,9 @@ body.dark-mode .folio-brand-line {
   }
   #folio-room.is-grid .folio-chip {
     flex: none;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 11px;
   }
   .folio-mode-switch {
     right: auto;
