@@ -2691,7 +2691,8 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
   .em-orbit .em-stage{width:max(125vw,calc(100dvh * 1.38))}
 }
 @media (max-width:768px){
-  .em-orbit{height:100vh!important;height:100svh!important}
+  .em-orbit{height:100vh!important;height:100lvh!important}
+  .em-orbit .em-foot{bottom:max(16px,calc(100lvh - 100svh + 14px))}
   body:not(.orbit-only) .em-orbit .em-hero h1,
   .em-orbit .em-hero h1,
   body:not(.orbit-only) .em-orbit .em-hero p,
@@ -2700,7 +2701,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
 @media (max-width:640px){
   .em-orbit{--u:calc(100vw / 486)}
   .em-orbit .em-bar{left:5.2vw;width:89.6vw}
-  .em-orbit .em-stage{width:max(165vw,calc(100dvh * 1.18));bottom:2%}
+  .em-orbit .em-stage{width:max(165vw,calc(100lvh * 1.14));bottom:max(2%,calc(100lvh - 100svh - 18px))}
   .em-orbit .em-foot{font-size:11.5px;gap:11px;padding:6px 13px}
 }
 @media (max-width:380px){
@@ -2878,7 +2879,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(216 * var(--u))}
     <a data-no-swup href="#posts"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i><span>浏览文章</span></a>
     <a href="https://github.com/Elecmark" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span></a>
     <a href="https://blog.csdn.net/LanLinHui?type=blog" target="_blank" rel="noopener"><i class="fa-solid fa-c" aria-hidden="true"></i><span>CSDN</span></a>
-    <a href="mailto:944723112@qq.com"><i class="fa-solid fa-at" aria-hidden="true"></i><span>邮箱</span></a>
+    <a href="https://steamcommunity.com/profiles/76561198167581914/" target="_blank" rel="noopener"><i class="fa-brands fa-steam" aria-hidden="true"></i><span>Steam</span></a>
   </nav>
 
 <style id="em-lanyard-css">
