@@ -202,18 +202,10 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Chillax/Chillax-Variable.woff2" crossorigin>
 <style id="em-page-guard">
 /* Immediate full-bleed anti-FOUC shell before page-specific CSS arrives on Swup or cold load */
-.main-content-body:has(#about-3d-realm),
-.main-content-body:has(#folio-room),
-.main-content-body:has(#vhs-archive),
-.main-content:has(#about-3d-realm),
-.main-content:has(#folio-room),
-.main-content:has(#vhs-archive),
-.page-template-container:has(#about-3d-realm),
-.page-template-container:has(#folio-room),
-.page-template-container:has(#vhs-archive),
-.page-template-content:has(#about-3d-realm),
-.page-template-content:has(#folio-room),
-.page-template-content:has(#vhs-archive) {
+.main-content-body:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),
+.main-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),
+.page-template-container:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),
+.page-template-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page) {
   padding: 0 !important;
   margin: 0 !important;
   width: 100% !important;
@@ -223,6 +215,9 @@
   box-shadow: none !important;
   border: none !important;
 }
+.page-template-container:has(#em-cats-page, #em-tags-page) > .page-title-header,
+.page-template-container:has(#em-cats-page) > .category-list-content,
+.page-template-container:has(#em-tags-page) > .tagcloud-content,
 .page-template-content:has(#about-3d-realm) > h1:first-child,
 .page-template-content:has(#folio-room) > h1:first-child,
 .page-template-content:has(#vhs-archive) > h1:first-child,
@@ -248,7 +243,7 @@ html.dark #about-3d-realm, body.dark-mode #about-3d-realm {
 }
 html.dark #folio-room, body.dark-mode #folio-room,
 html.dark #vhs-archive, body.dark-mode #vhs-archive {
-  background: radial-gradient(ellipse at 50% 42%, #25272b 0%, #202124 100%);
+  background: #010205;
 }
 #about-3d-realm .realm-stage {
   position: relative;
@@ -273,9 +268,10 @@ html.dark #vhs-archive, body.dark-mode #vhs-archive {
 }
 
 /* ============================================================================
-   Unified ELECMARK Aurora Wordmark Loader (About / Portfolio / Timeline)
-   Zero FOUC, pure outer-contour hollow SVG (no variable-font overlap lines),
-   zero drop-shadow bounding box in Light Mode, 100% Chinese status + 0-100%
+   Unified Minimalist Monochrome ELECMARK Wordmark Loader (All Menu Pages)
+   Dark Mode: pure #000 background + pure #fff fill
+   Light Mode: pure #fff background + pure #000 fill
+   Only ELECMARK progress fill + small centered percentage number below!
    ============================================================================ */
 .realm-loader,
 .em-page-loader {
@@ -287,49 +283,50 @@ html.dark #vhs-archive, body.dark-mode #vhs-archive {
   justify-content: center;
   overflow: hidden;
   --p: 0%;
-  --ul-bg: #f6f9fe;
-  --ul-bg-deep: #eaf1fc;
-  --ul-ink: #0b1220;
-  --ul-muted: rgba(30, 41, 59, 0.68);
-  --ul-stroke: rgba(15, 23, 42, 0.17);
-  --ul-accent: #2563eb;
-  --ul-accent-2: #06b6d4;
-  --ul-accent-3: #6366f1;
-  background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, var(--ul-bg) 55%, var(--ul-bg-deep) 100%);
-  color: var(--ul-ink);
+  background: #ffffff;
+  color: #000000;
   font-family: "Chillax-Variable", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.62s;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+.em-page-loader.is-fixed {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 99990;
+}
+/* Hide Redefine's legacy gray text preloader on all menu pages that use the minimalist ELECMARK loader */
+body:has(.realm-loader, .em-page-loader) .preloader {
+  display: none !important;
+}
+html.dark .preloader,
+body.dark-mode .preloader {
+  background-color: #000000 !important;
 }
 html.dark .realm-loader, body.dark-mode .realm-loader,
 html.dark .em-page-loader, body.dark-mode .em-page-loader {
-  --ul-bg: #080b14;
-  --ul-bg-deep: #03050a;
-  --ul-ink: #f8fafc;
-  --ul-muted: rgba(203, 213, 225, 0.72);
-  --ul-stroke: rgba(148, 163, 184, 0.26);
-  --ul-accent: #38bdf8;
-  --ul-accent-2: #818cf8;
-  --ul-accent-3: #f472b6;
-  background: radial-gradient(ellipse at 50% 44%, #111930 0%, var(--ul-bg) 56%, var(--ul-bg-deep) 100%);
+  background: #000000;
+  color: #ffffff;
 }
 .realm-loader.is-done,
 .em-page-loader.is-done {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.50s;
 }
 .em-wm-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  width: min(860px, 88vw);
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.50s ease, opacity 0.44s ease;
+  gap: 14px;
+  width: min(760px, 84vw);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), filter 0.46s ease, opacity 0.40s ease;
 }
 .realm-loader.is-done .em-wm-stage,
 .em-page-loader.is-done .em-wm-stage {
-  transform: scale(1.92);
-  filter: blur(8px);
+  transform: scale(1.65);
+  filter: blur(6px);
   opacity: 0;
 }
 .em-wm-svg-wrap {
@@ -349,79 +346,67 @@ html.dark .em-page-loader, body.dark-mode .em-page-loader {
   font-variation-settings: "wght" 550;
   letter-spacing: 0.04em;
 }
+.em-wm-fill {
+  fill: #000000;
+}
+html.dark .em-wm-fill,
+body.dark-mode .em-wm-fill {
+  fill: #ffffff;
+}
 .em-wm-stroke-flood {
-  flood-color: #94a3b8;
-  flood-opacity: 0.52;
+  flood-color: #000000;
+  flood-opacity: 0.16;
 }
 html.dark .em-wm-stroke-flood,
 body.dark-mode .em-wm-stroke-flood {
-  flood-color: #94a3b8;
-  flood-opacity: 0.42;
+  flood-color: #ffffff;
+  flood-opacity: 0.22;
 }
-.em-wm-s1 { stop-color: #2563eb; }
-.em-wm-s2 { stop-color: #0ea5e9; }
-.em-wm-s3 { stop-color: #6366f1; }
-html.dark .em-wm-s1, body.dark-mode .em-wm-s1 { stop-color: #38bdf8; }
-html.dark .em-wm-s2, body.dark-mode .em-wm-s2 { stop-color: #818cf8; }
-html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
-.em-wm-bar {
-  width: 100%;
-  height: 2px;
-  background: var(--ul-stroke);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.em-wm-bar-fill {
-  width: var(--p);
-  height: 100%;
-  background: linear-gradient(90deg, var(--ul-accent), var(--ul-accent-2), var(--ul-accent-3));
-  transition: width 0.12s linear;
+/* Monochrome fallback if any page still references gradient stop classes */
+.em-wm-s1, .em-wm-s2, .em-wm-s3 { stop-color: #000000; }
+html.dark .em-wm-s1, html.dark .em-wm-s2, html.dark .em-wm-s3,
+body.dark-mode .em-wm-s1, body.dark-mode .em-wm-s2, body.dark-mode .em-wm-s3 { stop-color: #ffffff; }
+/* Strip legacy horizontal bar, title, and status text completely */
+.em-wm-bar,
+.em-wm-left,
+.em-wm-title,
+.em-wm-status {
+  display: none !important;
 }
 .em-wm-meta {
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-.em-wm-left {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.em-wm-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--ul-ink);
-}
-.em-wm-status {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ul-muted);
+  justify-content: center;
 }
 .em-wm-pct {
-  font-size: 28px;
-  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  color: var(--ul-accent);
+  letter-spacing: 0.14em;
+  color: rgba(0, 0, 0, 0.52);
+}
+html.dark .em-wm-pct,
+body.dark-mode .em-wm-pct {
+  color: rgba(255, 255, 255, 0.56);
 }
 
-/* Global Swup Top Progress Bar & Smooth Route Crossfade */
+/* Global Swup Top Progress Bar (clean monochrome) */
 #em-route-bar {
   position: fixed;
   top: 0;
   left: 0;
-  height: 2.5px;
+  height: 2px;
   width: 0%;
   z-index: 99999;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 55%, #ec4899 100%);
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.55);
+  background: #000000;
   transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+html.dark #em-route-bar,
+body.dark-mode #em-route-bar {
+  background: #ffffff;
 }
 #em-route-bar.is-active {
   opacity: 1;
@@ -657,10 +642,10 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
     homePreAnimDone = false;
     homePreSwapped = false;
 
-    // Sync background & ink color with CURRENT Light / Dark mode (prevents wrong-theme flash!)
+    // Sync background & ink color with CURRENT Light / Dark mode (pure #000 / #fff!)
     var isDark = document.documentElement.classList.contains('dark') || (document.body && document.body.classList.contains('dark-mode'));
-    document.documentElement.style.setProperty('--preloader-background-color', isDark ? '#202124' : '#fff');
-    document.documentElement.style.setProperty('--preloader-text-color', isDark ? '#fff' : '#000');
+    document.documentElement.style.setProperty('--preloader-background-color', isDark ? '#000000' : '#ffffff');
+    document.documentElement.style.setProperty('--preloader-text-color', isDark ? '#ffffff' : '#000000');
 
     // Ensure .ml13 letters are wrapped cleanly
     var ml = pre.querySelector('.ml13');
@@ -729,25 +714,115 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
     homePreFailTimer = setTimeout(function() { tryHideHomePreloader(true); }, 3400);
   }
 
+  // Auto-run lightweight monochrome ELECMARK loader on menu pages without custom 3D loaders (Tags, Categories)
+  function createGlobalMenuLoader() {
+    var existing = document.getElementById('em-menu-global-loader');
+    if (existing) existing.remove();
+    var div = document.createElement('div');
+    div.id = 'em-menu-global-loader';
+    div.className = 'em-page-loader is-fixed';
+    div.setAttribute('data-em-auto-loader', '1');
+    div.setAttribute('role', 'status');
+    div.setAttribute('aria-live', 'polite');
+    div.setAttribute('aria-label', '正在加载');
+    div.innerHTML =
+      '<div class="em-wm-stage">' +
+        '<div class="em-wm-svg-wrap" aria-hidden="true">' +
+          '<svg class="em-wm-svg" viewBox="0 0 920 156" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<filter id="em-wm-hol-menu" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">' +
+                '<feMorphology in="SourceAlpha" operator="dilate" radius="1.45" result="dil"/>' +
+                '<feComposite in="dil" in2="SourceAlpha" operator="out" result="ring"/>' +
+                '<feFlood class="em-wm-stroke-flood" result="col"/>' +
+                '<feComposite in="col" in2="ring" operator="in"/>' +
+              '</filter>' +
+              '<clipPath id="em-wm-clip-menu"><rect class="em-wm-clip-rect" x="0" y="0" width="0" height="156"/></clipPath>' +
+            '</defs>' +
+            '<text class="em-wm-txt" x="460" y="122" text-anchor="middle" fill="#000" filter="url(#em-wm-hol-menu)">ELECMARK</text>' +
+            '<text class="em-wm-txt em-wm-fill" x="460" y="122" text-anchor="middle" clip-path="url(#em-wm-clip-menu)">ELECMARK</text>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="em-wm-pct" data-ul-pct>0%</div>' +
+      '</div>';
+    document.body.appendChild(div);
+    return div;
+  }
+  function isAutoLoaderRoute(u) {
+    var p = normRoutePath(u).toLowerCase();
+    return p === '/tags' || p.indexOf('/tags/') === 0 || p === '/categories' || p.indexOf('/categories/') === 0;
+  }
+  function runAutoMenuLoader(el) {
+    el = el || document.querySelector('.em-page-loader[data-em-auto-loader="1"]');
+    if (!el || el.dataset.emStarted === '1') return;
+    // Hoist fixed loader directly to <body> so Swup transforms never trap its 100dvh viewport box!
+    if (el.classList.contains('is-fixed') && el.parentNode !== document.body && document.body) {
+      document.body.appendChild(el);
+    }
+    el.dataset.emStarted = '1';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      window.__EM_SET_LOADER_PROGRESS__(el, 100);
+      el.classList.add('is-done');
+      return;
+    }
+    var start = performance.now();
+    var dur = 420;
+    function step(now) {
+      if (!el.isConnected) return;
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var p = Math.round(eased * 100);
+      window.__EM_SET_LOADER_PROGRESS__(el, p);
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        setTimeout(function() {
+          if (el.isConnected) el.classList.add('is-done');
+        }, 110);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { runAutoMenuLoader(); });
+  } else {
+    runAutoMenuLoader();
+  }
+
   function bindSwup(sw) {
     if (!sw || !sw.hooks || sw.__EM_ROUTE_BAR_BOUND__) return;
     sw.__EM_ROUTE_BAR_BOUND__ = true;
     sw.hooks.on('visit:start', function(visit) {
       startRouteBar();
+      var oldMenuLoader = document.getElementById('em-menu-global-loader');
+      if (oldMenuLoader) oldMenuLoader.remove();
       var toUrl = visit && visit.to && visit.to.url;
       var fromUrl = (visit && visit.from && visit.from.url) || location.pathname;
       if (toUrl && isHomeRoute(toUrl) && !isHomeRoute(fromUrl)) {
         playHomePreloader();
-      } else if (homePreActive) {
-        cancelHomePreloader();
+      } else {
+        if (homePreActive) cancelHomePreloader();
+        if (toUrl && isAutoLoaderRoute(toUrl)) {
+          runAutoMenuLoader(createGlobalMenuLoader());
+        }
       }
     });
     sw.hooks.on('content:replace', function() {
       var el = ensureBar();
       if (el) el.style.width = '92%';
+      // Remove duplicate inline auto-loader if global Swup transition loader is already running
+      var globalL = document.getElementById('em-menu-global-loader');
+      if (globalL) {
+        document.querySelectorAll('.em-page-loader[data-em-auto-loader="1"]').forEach(function(n) {
+          if (n !== globalL) n.remove();
+        });
+      } else {
+        runAutoMenuLoader();
+      }
     });
     sw.hooks.on('page:view', function() {
       finishRouteBar();
+      if (!document.getElementById('em-menu-global-loader')) runAutoMenuLoader();
       if (homePreActive) {
         homePreSwapped = true;
         tryHideHomePreloader(false);
@@ -771,7 +846,7 @@ html.dark .em-wm-s3, body.dark-mode .em-wm-s3 { stop-color: #f472b6; }
 })();
 </script>
 
-<link rel="stylesheet" href="/css/kresna-posts.css?v=20261223y">
+<link rel="stylesheet" href="/css/kresna-posts.css?v=20261224b">
 <style id="em-glass-surface-css">
 /* ============================================================================
    React Bits <GlassSurface /> & <GlassGroup /> Core Structural CSS
@@ -1205,20 +1280,54 @@ html.dark .paginator[data-fg-bar="1"] .page-number.current,
 body.dark-mode .paginator[data-fg-bar="1"] .page-number.current { color: #ffffff !important; font-weight: 700; }
 
 /* ============================================================================
-   GPU-Composited Native CSS Liquid Glass (Mobile 60fps Lite Mode + Feed Pills)
+   GPU-Composited Native CSS Liquid Glass (A1: Full-Site 240fps Zero-Readback!)
    ============================================================================ */
 [data-glass-lite="shell"],
+[data-glass-lite="orb"],
 [data-glass-lite="pill"],
 [data-glass-lite="panel"] {
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 250, 255, 0.56) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(244, 249, 255, 0.56) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
   box-shadow:
     inset 0 1.4px 0.6px rgba(255, 255, 255, 0.96),
-    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.14),
-    0 8px 24px -8px rgba(15, 23, 42, 0.20) !important;
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.12),
+    0 8px 24px -8px rgba(15, 23, 42, 0.18) !important;
   animation: none !important;
+}
+[data-glass-lite="orb"],
+[data-glass-lite="pill"] {
+  transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease, color 180ms ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-glass-lite="orb"]:hover,
+  body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+    transform: scale(1.06) !important;
+    translate: none !important;
+    scale: none !important;
+    border-color: rgba(255, 255, 255, 0.96) !important;
+    box-shadow:
+      inset 0 1.6px 0.8px #ffffff,
+      inset 0 -1.2px 0.8px rgba(37, 99, 235, 0.14),
+      0 12px 30px -8px rgba(15, 23, 42, 0.24) !important;
+  }
+}
+[data-glass-lite="orb"]:active,
+[data-glass-lite="pill"]:active {
+  transform: scale(0.93) !important;
+  translate: none !important;
+  scale: none !important;
+  transition: transform 90ms ease !important;
+}
+/* Gliding selection pill inside the Tab Bar shell (crisp specular crystal capsule, zero nested backdrop-filter) */
+.em-gs-pill[data-glass-lite="glide"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 246, 255, 0.72) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    inset 0 1.2px 0.6px #ffffff,
+    inset 0 -1px 0.6px rgba(37, 99, 235, 0.10),
+    0 4px 14px -4px rgba(15, 23, 42, 0.14) !important;
 }
 [data-glass-lite="panel"] {
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.76) 100%) !important;
@@ -1228,25 +1337,63 @@ body.dark-mode .paginator[data-fg-bar="1"] .page-number.current { color: #ffffff
     0 20px 50px -14px rgba(15, 23, 42, 0.28) !important;
 }
 html.dark [data-glass-lite="shell"],
+html.dark [data-glass-lite="orb"],
 html.dark [data-glass-lite="pill"],
 html.dark [data-glass-lite="panel"],
 body.dark-mode [data-glass-lite="shell"],
+body.dark-mode [data-glass-lite="orb"],
 body.dark-mode [data-glass-lite="pill"],
 body.dark-mode [data-glass-lite="panel"] {
-  background: linear-gradient(180deg, rgba(36, 40, 52, 0.74) 0%, rgba(18, 20, 28, 0.66) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: linear-gradient(180deg, rgba(32, 34, 42, 0.62) 0%, rgba(16, 18, 24, 0.56) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.17) !important;
   box-shadow:
-    inset 0 1.4px 0.6px rgba(255, 255, 255, 0.34),
-    inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.45),
+    inset 0 1.3px 0.6px rgba(255, 255, 255, 0.28),
+    inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.42),
     0 10px 28px -8px rgba(0, 0, 0, 0.56) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.dark [data-glass-lite="orb"]:hover,
+  html.dark body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover,
+  body.dark-mode [data-glass-lite="orb"]:hover,
+  body.dark-mode .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow:
+      inset 0 1.5px 0.8px rgba(255, 255, 255, 0.40),
+      inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.48),
+      0 14px 34px -8px rgba(0, 0, 0, 0.66) !important;
+  }
+}
+html.dark .em-gs-pill[data-glass-lite="glide"],
+body.dark-mode .em-gs-pill[data-glass-lite="glide"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.10) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1.1px 0.5px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.08),
+    0 4px 14px -4px rgba(0, 0, 0, 0.38) !important;
 }
 html.dark [data-glass-lite="panel"],
 body.dark-mode [data-glass-lite="panel"] {
   background: linear-gradient(165deg, rgba(28, 32, 44, 0.86) 0%, rgba(14, 16, 24, 0.82) 100%) !important;
 }
-[data-glass-lite="pill"]:active {
-  transform: scale(0.94) !important;
-  transition: transform 90ms ease !important;
+/* Crisp icon contrast on bottom-right native GPU Liquid Glass orbs (overrides liquid.styl solid blue hover) */
+html:not(.dark) body .side-tools-container .right-bottom-tools[data-glass-lite="pill"] {
+  color: #0f172a !important;
+}
+html:not(.dark) body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+  color: #2563eb !important;
+}
+html.dark body .side-tools-container .right-bottom-tools[data-glass-lite="pill"],
+body.dark-mode .side-tools-container .right-bottom-tools[data-glass-lite="pill"] {
+  color: #f8fafc !important;
+}
+html.dark body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover,
+body.dark-mode .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+  color: #60a5fa !important;
+}
+[data-glass-lite].glass-lit::before,
+[data-glass-lite].glass-lit::after {
+  display: none !important;
 }
 html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
 html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
@@ -2113,6 +2260,28 @@ body.dark-mode .em-lgs-hints kbd {
 			
 
 			<div class="main-content">
+<div class="em-page-loader is-fixed" data-em-auto-loader="1" role="status" aria-live="polite" aria-label="正在加载">
+  <div class="em-wm-stage">
+    <div class="em-wm-svg-wrap" aria-hidden="true">
+      <svg class="em-wm-svg" viewBox="0 0 920 156" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="em-wm-hol-tags" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1.45" result="dil"/>
+            <feComposite in="dil" in2="SourceAlpha" operator="out" result="ring"/>
+            <feFlood class="em-wm-stroke-flood" result="col"/>
+            <feComposite in="col" in2="ring" operator="in"/>
+          </filter>
+          <clipPath id="em-wm-clip-tags">
+            <rect class="em-wm-clip-rect" x="0" y="0" width="0" height="156"/>
+          </clipPath>
+        </defs>
+        <text class="em-wm-txt" x="460" y="122" text-anchor="middle" fill="#000" filter="url(#em-wm-hol-tags)">ELECMARK</text>
+        <text class="em-wm-txt em-wm-fill" x="460" y="122" text-anchor="middle" clip-path="url(#em-wm-clip-tags)">ELECMARK</text>
+      </svg>
+    </div>
+    <div class="em-wm-pct" data-ul-pct>0%</div>
+  </div>
+</div>
 				<div class="page-template-container">
 	
 
@@ -2559,9 +2728,8 @@ body.dark-mode .em-lgs-hints kbd {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
 })();
 </script>
-<script src="/js/glass-surface.js?v=20261223c" defer></script>
-<script src="/js/fluid-glass-pills.js?v=20261223g" defer></script>
-<script src="/js/liquid-search.js?v=20261223d" defer></script>
+<script src="/js/fluid-glass-pills.js?v=20261224b" defer></script>
+<script src="/js/liquid-search.js?v=20261224b" defer></script>
 <script>
 (function(){
   if (window.__EM_NAV_DRAWER_KEYS__) return;

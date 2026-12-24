@@ -58,19 +58,19 @@
   isolation: isolate;
 }
 
-/* Dark Mode — seamlessly matched to the blog's #202124 neutral charcoal + #80B5FF accent */
+/* Dark Mode — unified with homepage deep obsidian black (#010205) */
 html.dark #folio-room,
 body.dark-mode #folio-room {
-  --paper: #202124;
-  --paper-elev: rgb(37 38 42 / 92%);
-  --paper-card: #27282d;
+  --paper: #010205;
+  --paper-elev: rgb(16 18 24 / 88%);
+  --paper-card: #0c0e14;
   --ink: #ffffff;
-  --ink-inv: #202124;
+  --ink-inv: #010205;
   --mute: #b8bcc8;
   --accent: #80b5ff;
-  --line: rgba(255, 255, 255, 0.11);
-  --shadow-tint: rgba(0, 0, 0, 0.54);
-  background: radial-gradient(ellipse at 50% 42%, #25272b 0%, var(--paper) 100%);
+  --line: rgba(255, 255, 255, 0.12);
+  --shadow-tint: rgba(0, 0, 0, 0.72);
+  background: #010205;
 }
 
 /* Reset Redefine markdown styles inside #folio-room */
@@ -118,21 +118,33 @@ body #folio-room a:focus span {
   touch-action: none;
   z-index: 4;
   overflow: hidden;
+  transform: translateZ(0);
 }
 
 /* ==========================================================================
-   TOP BAR
+   TOP BAR (Unified 4-Corner Editorial HUD matching Timeline Archive)
    ========================================================================== */
+.folio-lbl {
+  font-family: "Inter Tight", "Noto Sans SC", "PingFang SC", sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .folio-topbar {
   position: absolute;
-  top: clamp(18px, 2.2vh, 24px);
-  left: clamp(18px, 2.4vw, 34px);
-  right: clamp(18px, 2.4vw, 34px);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  padding: 8px 34px 0;
   z-index: 25;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  color: var(--mute);
   pointer-events: none;
   transition: opacity 0.36s var(--out), transform 0.36s var(--out);
 }
@@ -144,12 +156,33 @@ body #folio-room a:focus span {
   pointer-events: auto;
   opacity: 1;
 }
-
+.folio-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+.folio-brand a {
+  color: var(--ink);
+}
+.folio-brand-line {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: var(--line);
+}
+html.dark .folio-brand-line,
+body.dark-mode .folio-brand-line {
+  background: rgba(255, 255, 255, 0.22);
+}
+.folio-top-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: auto;
+}
 .folio-counter {
-  font-size: 12.5px;
-  font-weight: 500;
   color: var(--mute);
-  letter-spacing: -0.01em;
   pointer-events: auto;
 }
 
@@ -289,23 +322,26 @@ body #folio-room a:focus span {
 .folio-shelf-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 38px;
+  gap: 7px;
+  height: 32px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--paper-elev);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.25s var(--spring), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.22s var(--out);
 }
 .folio-shelf-pill:hover {
+  background: var(--ink);
   border-color: var(--ink);
-  transform: translateY(-1px);
+  color: var(--ink-inv);
+}
+.folio-shelf-pill:hover .folio-shelf-count {
+  background: var(--ink-inv);
+  color: var(--ink);
 }
 .folio-shelf-pill.is-bump {
   animation: folio-bump 0.42s var(--spring);
@@ -322,17 +358,19 @@ body #folio-room a:focus span {
   background: #16a34a;
 }
 .folio-shelf-count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--ink-inv);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .folio-shelf-drop {
@@ -1217,14 +1255,13 @@ body #folio-room a:focus span {
 }
 
 /* ==========================================================================
-   CORNERS, TOOLTIP, TOAST & FLY CLONE
+   CORNERS, TOOLTIP, TOAST & FLY CLONE (Unified 4-Corner HUD)
    ========================================================================== */
 .folio-hints {
   position: absolute;
-  left: 96px;
-  bottom: 20px;
-  z-index: 20;
-  font-size: 12px;
+  left: clamp(96px, 8vw, 136px);
+  bottom: 24px;
+  z-index: 25;
   color: var(--mute);
   transition: opacity 0.3s ease;
 }
@@ -1236,11 +1273,13 @@ body #folio-room a:focus span {
 
 .folio-mode-switch {
   position: absolute;
-  right: 88px;
+  right: clamp(96px, 8vw, 136px);
   bottom: 16px;
   z-index: 20;
   display: inline-flex;
-  padding: 4px;
+  align-items: center;
+  height: 32px;
+  padding: 3px;
   border-radius: 999px;
   background: var(--paper-elev);
   border: 1px solid var(--line);
@@ -1252,11 +1291,13 @@ body #folio-room a:focus span {
   border: 0;
   background: transparent;
   color: var(--mute);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 13px;
+  height: 24px;
+  padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .folio-mode-btn.is-active {
@@ -1340,9 +1381,13 @@ body #folio-room a:focus span {
   .folio-kbd {
     display: none;
   }
+  .folio-brand-line {
+    width: 20px;
+  }
   .folio-topbar {
-    justify-content: flex-end;
-    top: 58px;
+    top: 54px;
+    height: 42px;
+    padding: 0 16px;
   }
   .folio-wordmark {
     font-size: 18px;

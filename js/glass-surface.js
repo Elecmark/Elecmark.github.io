@@ -1550,11 +1550,17 @@ const readPage = (root, areas, glasses) => {
     if (!(node instanceof Element) || SKIPPED.test(node.tagName)) return;
     if (node.getAttribute('data-glass-ignore') === 'subtree') return;
     const element = node;
+    // Fast leaf-element off-screen cull BEFORE getComputedStyle (huge speedup on code-heavy articles with 10k+ spans!)
+    let preRect = null;
+    if (!element.childElementCount && element.tagName !== 'IMG' && element.tagName !== 'VIDEO' && element.tagName !== 'CANVAS') {
+      preRect = element.getBoundingClientRect();
+      if (preRect.width > 0 && preRect.height > 0 && !isNear(preRect)) return;
+    }
     const style = getComputedStyle(element);
     if (style.display === 'none' || style.opacity === '0') return;
     const mask = maskOf(style);
     const loose = style.display === 'contents';
-    const rect = loose ? origin : element.getBoundingClientRect();
+    const rect = loose ? origin : (preRect || element.getBoundingClientRect());
     const solid = !loose && rect.width > 0 && rect.height > 0;
     const cuts =
       !loose && (style.overflowX !== 'visible' || style.overflowY !== 'visible') && !loosened.includes(element);
@@ -1570,7 +1576,9 @@ const readPage = (root, areas, glasses) => {
       const count = element.childElementCount;
       if (cuts || !count) return;
       const { scrollWidth, scrollHeight } = element;
-      if (count > 24 && !isNear(new DOMRect(rect.left, rect.top, scrollWidth, scrollHeight))) return;
+      const wMax = Math.max(rect.width, scrollWidth);
+      const hMax = Math.max(rect.height, scrollHeight);
+      if (!isNear(new DOMRect(rect.left - 48, rect.top - 48, wMax + 96, hMax + 96))) return;
     }
     const lifted = style.position !== 'static' || (style.zIndex !== 'auto' && state.aligned);
     const ranked = lifted && style.zIndex !== 'auto';
@@ -1602,8 +1610,12 @@ const readPage = (root, areas, glasses) => {
     const sized = node.offsetWidth ? [node.offsetWidth, node.offsetHeight] : unturn(m, rect.width, rect.height);
     const box = place(rect, m, sized[0], sized[1]);
     const ink = style.visibility !== 'hidden';
-    const pinned = state.pinned || /fixed|sticky/.test(style.position);
-    const base = { ...state, m, style, ink, pinned };
+    const isFixed = style.position === 'fixed';
+    const isSticky = style.position === 'sticky';
+    const fixed = Boolean(state.fixed) || isFixed;
+    const sticky = Boolean(state.sticky) || isSticky;
+    const pinned = fixed || sticky;
+    const base = { ...state, m, style, ink, pinned, fixed, sticky };
     const own = isolated ? dress(base, style, mask, box) : base;
     const sheet = glasses.get(node);
     if (sheet) head.push({ sheet, effects: own.effects });
@@ -1649,11 +1661,26 @@ const readPage = (root, areas, glasses) => {
   entries.forEach((entry, i) => {
     if ('sheet' in entry) marks.set(entry.sheet, i);
   });
-  const pinned = [...areas].some(([sheet, area]) =>
-    entries
+  const isHostFixed = host => {
+    for (let n = host; n && n !== document.documentElement; n = n.parentElement) {
+      if (getComputedStyle(n).position === 'fixed') return true;
+    }
+    return false;
+  };
+  const pinned = [...areas].some(([sheet]) => {
+    const fixedSheet = isHostFixed(sheet.host);
+    const tight = grow(regionOf(sheet), 24);
+    return entries
       .slice(0, marks.get(sheet) ?? entries.length)
-      .some(entry => 'node' in entry && entry.state.pinned && meets(entry.reach, area))
-  );
+      .some(entry => {
+        if (!('node' in entry) || !entry.state.pinned || !meets(entry.reach, tight)) return false;
+        if (glasses.has(entry.node) || inStage(entry.node)) return false;
+        if (entry.node.closest && entry.node.closest('[data-glass],.progress-bar-container')) return false;
+        // Two position:fixed subtrees never move relative to each other on document scroll!
+        if (fixedSheet && entry.state.fixed && !entry.state.sticky) return false;
+        return true;
+      });
+  });
   return { entries, marks, pinned };
 };
 
@@ -2367,6 +2394,15 @@ const regionOf = ({ map, body }) => {
 };
 
 const matters = ({ root, sheets }, node) => {
+  if (
+    node.closest &&
+    node.closest('[data-glass],[data-glass-stage],[data-glass-ignore],.progress-bar-container,.preloader,.post-toc-wrap,.toc-content-container')
+  ) {
+    return false;
+  }
+  if (node.classList && (node.classList.contains('main-content-header') || node.classList.contains('letter'))) {
+    return false;
+  }
   const all = [...sheets];
   if (all.some(({ plate }) => plate.list?.some(item => node.contains(item.node)))) return true;
   if (isGlassOnly(node)) return false;
@@ -2480,9 +2516,17 @@ const openPage = root => {
   return page;
 };
 
+const isSheetHidden = sheet => {
+  const host = sheet.host;
+  if (!host || !host.isConnected) return true;
+  if (host.closest('.hidden-tools-list:not(.show)')) return true;
+  if (host.classList.contains('em-gs-pill') && !host.classList.contains('is-visible')) return true;
+  return false;
+};
+
 const scan = (page, now) => {
   const { root } = page;
-  const shown = [...page.sheets].filter(sheet => sheet.visible && sheet.body);
+  const shown = [...page.sheets].filter(sheet => sheet.visible && !sheet.hidden && sheet.body);
   if (!shown.length) return;
   if (page.moving) {
     const movers = new Set(animated(page));
@@ -2506,7 +2550,12 @@ const scan = (page, now) => {
     }
   }
   const began = performance.now();
-  const areas = new Map(shown.map((sheet, i) => [sheet, grow(near[i], 200)]));
+  const areas = new Map(
+    shown.map((sheet, i) => [
+      sheet,
+      { x: near[i].x - 100, y: near[i].y - 240, w: near[i].w + 200, h: near[i].h + 480 }
+    ])
+  );
   Object.assign(page, readPage(root, areas, engine.sheets), {
     scanned: [...areas.values()],
     backing: backingOf(root),
@@ -2519,7 +2568,7 @@ const scan = (page, now) => {
     seen: now
   });
   page.pinned ||= motionsOf(page).some(({ timeline }) => timeline !== document.timeline);
-  page.next = now + (performance.now() - began) * 4;
+  page.next = now + Math.max(48, (performance.now() - began) * 4);
   const rank = sheet => page.marks.get(sheet) ?? page.entries.length;
   page.order = [...page.sheets].sort((a, b) => rank(a) - rank(b));
 };
@@ -2810,15 +2859,15 @@ const refreshPlate = (sheet, stage) => {
     }
   }
   const snap = value => Math.floor(value * engine.dpr) / engine.dpr;
-  const areaAround = margin => {
-    const wider = overlap(grow(wanted, margin), sheet.root);
+  const areaAround = (mx, my = mx) => {
+    const wider = overlap({ x: wanted.x - mx, y: wanted.y - my, w: wanted.w + mx * 2, h: wanted.h + my * 2 }, sheet.root);
     const x = snap(wider.x + corner.x) - corner.x;
     const y = snap(wider.y + corner.y) - corner.y;
     return { x, y, w: Math.ceil(wider.x + wider.w - x), h: Math.ceil(wider.y + wider.h - y) };
   };
   const moved = plate.area && !holds(plate.area, wanted);
-  const roomy = areaAround(120);
-  const area = moved && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8);
+  const roomy = areaAround(48, 210);
+  const area = moved && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8, 8);
   const list = itemsIn(area);
   const scale = Math.min(engine.dpr * zoom, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
   const began = performance.now();
@@ -2947,7 +2996,7 @@ const updatePanes = ({ look, canvas, bodies, outline, panes, blind, haze }) => {
 };
 
 const drawSheet = (sheet, stage, now) => {
-  if (!sheet.visible || !sheet.view || !sheet.body || (sheet.shaped && !sheet.outline)) {
+  if (!sheet.visible || sheet.hidden || !sheet.view || !sheet.body || (sheet.shaped && !sheet.outline)) {
     if (sheet.sign) clearSheet(sheet);
     return false;
   }
@@ -2987,7 +3036,9 @@ const update = (stage, now) => {
   catchFrames(stage, now);
   for (const sheet of engine.sheets.values()) {
     sheet.watch();
-    if (sheet.visible) busy = measureSheet(sheet, dt) || busy;
+    sheet.hidden = isSheetHidden(sheet);
+    if (sheet.visible && !sheet.hidden) busy = measureSheet(sheet, dt) || busy;
+    else if (sheet.sign) clearSheet(sheet);
   }
   for (const page of engine.pages.values()) {
     scan(page, now);
@@ -3097,7 +3148,41 @@ const start = () => {
   const onPointer = ({ type, pointerType, clientX: x, clientY: y }) => {
     const lifted = pointerType === 'touch' && type !== 'pointermove' && type !== 'pointerdown';
     engine.pointer = lifted ? null : { x, y };
-    wake();
+    if (type !== 'pointermove') {
+      wake();
+      return;
+    }
+    // Only wake the WebGL2 glass loop on pointermove when cursor is near an active glass surface
+    // or a surface's pointer-following specular rim is still returning to rest!
+    let need = false;
+    for (const sheet of engine.sheets.values()) {
+      if (!sheet.visible || sheet.hidden || !sheet.body) continue;
+      for (const piece of sheet.bodies) {
+        if (piece.held) { need = true; break; }
+      }
+      if (need) break;
+      const mat = sheet.material();
+      if (!mat.followPointer) continue;
+      const rest = restAngle(mat);
+      if (Math.abs(sheet.light.value - rest) > 0.002 || Math.abs(sheet.light.speed) > 0.004) {
+        need = true;
+        break;
+      }
+      if (sheet.corner && sheet.map) {
+        const sx = sheet.corner.x + sheet.map.x + sheet.body.x;
+        const sy = sheet.corner.y + sheet.map.y + sheet.body.y;
+        const dx = Math.max(0, sx - x, x - (sx + sheet.body.w));
+        const dy = Math.max(0, sy - y, y - (sy + sheet.body.h));
+        if (dx * dx + dy * dy <= 280 * 280) {
+          need = true;
+          break;
+        }
+      } else {
+        need = true;
+        break;
+      }
+    }
+    if (need) wake();
   };
   const onScroll = ({ target }) => {
     const whole = target === document;

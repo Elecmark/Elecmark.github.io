@@ -35,13 +35,13 @@ html.dark, body.dark-mode {
 }
 
 /* Keep full-bleed interactive scenes full-width immediately during Swup transitions. */
-.main-content-body:has(#about-3d-realm, #folio-room, #vhs-archive),.main-content:has(#about-3d-realm, #folio-room, #vhs-archive),.page-template-container:has(#about-3d-realm, #folio-room, #vhs-archive),.page-template-content:has(#about-3d-realm, #folio-room, #vhs-archive) {
+.main-content-body:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),.main-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),.page-template-container:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),.page-template-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page) {
 padding: 0 !important;
 margin: 0 !important;
 width: 100% !important;
 max-width: none !important;
 }
-.main-content:has(#about-3d-realm, #folio-room, #vhs-archive) {
+.main-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page) {
 transition-property: color, background-color, box-shadow, border-color !important;
 }
 .main-content-container:has(#folio-room, #vhs-archive) .main-content-footer {
@@ -761,10 +761,14 @@ transition: opacity 200ms ease;
 @media (max-width: 1520px) {
 body .home-banner-container .social-contacts { margin-right: 54px; }
 }
-/* Skip off-screen layout/paint for below-the-fold homepage cards without visual change. */
+/* Skip off-screen layout/paint for below-the-fold homepage cards & long article code blocks without visual change. */
 body .home-article-item {
 content-visibility: auto;
 contain-intrinsic-size: auto 280px;
+}
+body .markdown-body .highlight-container {
+content-visibility: auto;
+contain-intrinsic-size: auto 240px;
 }
 body .highlight-container:is(:hover,:focus-within) :is(.copy-button, .fold-button) { opacity: 1; }
 body :is(.copy-button, .fold-button):hover { background-color: var(--glass-hover); }
@@ -853,7 +857,7 @@ body .navbar-container .navbar-content .right .mobile .icon-item { width: 40px; 
 body .highlight-container :is(.copy-button,.fold-button) { opacity: 1; }
 body .side-tools-container .right-bottom-tools { width: 42px; height: 42px; margin-bottom: 6px; }
 }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+@media (forced-colors: active) {
 body { --glass-fill: var(--background-color); --glass-panel: var(--background-color); }
 body #swup * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }

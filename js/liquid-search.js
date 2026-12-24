@@ -452,7 +452,7 @@
   }
 
   function isLiteDevice() {
-    return !!(window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches);
+    return true;
   }
 
   function mountSearchGlass() {

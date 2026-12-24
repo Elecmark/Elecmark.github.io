@@ -170,7 +170,7 @@
     };
   });
 
-  topCountEl.textContent = `${POSTS.length} ARCHIVES`;
+  topCountEl.textContent = `${POSTS.length} 篇档案`;
 
   // Ensure enough virtual tapes to fill the full curved arc (~33..36 tapes)
   const N = POSTS.length;
@@ -888,12 +888,20 @@
       displayYear += (targetYr - displayYear) * (1 - Math.exp(-14 * dt));
     }
     const dotPct = Math.max(0, Math.min(100, ((displayYear - minYear) / spanYears) * 100));
-    tlDotEl.style.left = dotPct.toFixed(3) + "%";
+    const dotLeftStr = dotPct.toFixed(3) + "%";
+    if (tlDotEl._lastLeft !== dotLeftStr) {
+      tlDotEl._lastLeft = dotLeftStr;
+      tlDotEl.style.left = dotLeftStr;
+    }
     const ymYear = Math.floor(displayYear);
     const ymMonth = Math.min(12, Math.max(1, Math.floor((displayYear - ymYear) * 12) + 1));
-    tlDotEl.setAttribute("data-ym", `${ymYear}.${String(ymMonth).padStart(2, "0")}`);
+    const ymStr = `${ymYear}.${String(ymMonth).padStart(2, "0")}`;
+    if (tlDotEl._lastYm !== ymStr) {
+      tlDotEl._lastYm = ymStr;
+      tlDotEl.setAttribute("data-ym", ymStr);
+    }
 
-    // Per-tape 3D bowl placement
+    // Per-tape 3D bowl placement (dirty-checked so idle frames emit 0 DOM mutations)
     const liftLerp = reduceMotion.matches ? 1 : 1 - Math.exp(-12 * dt);
     for (let i = 0; i < tapes.length; i++) {
       const tape = tapes[i];
@@ -902,10 +910,16 @@
       const u = arcLength(r);
 
       if (Math.abs(u) > U * 1.95) {
-        tape.el.style.display = "none";
+        if (tape._vis !== false) {
+          tape._vis = false;
+          tape.el.style.display = "none";
+        }
         continue;
       }
-      tape.el.style.display = "";
+      if (tape._vis !== true) {
+        tape._vis = true;
+        tape.el.style.display = "";
+      }
 
       const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
       const sc = scl(u);
@@ -913,6 +927,7 @@
 
       const wantLift = hoveredV === tape.v && Math.abs(r) > 0.5 && !dragging && !detailOpen ? 1 : 0;
       tape.lift += (wantLift - tape.lift) * liftLerp;
+      if (Math.abs(wantLift - tape.lift) < 0.0008) tape.lift = wantLift;
 
       const z = P_PERSP * (1 - k) + o * H * 0.1;
       const x = xsc(u) * k;
@@ -920,13 +935,15 @@
       const ry = Math.sign(u) * Math.min(1, Math.abs(u) / U) * 26 * (1 - o) - 90 * o + tiltY * o;
       const rx = tiltX * o;
 
-      tape.el.style.zIndex = String(Math.round(3000 + z));
-      tape.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      const zStr = String(Math.round(3000 + z));
+      if (tape._z !== zStr) { tape._z = zStr; tape.el.style.zIndex = zStr; }
+      const tfStr = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (tape._tf !== tfStr) { tape._tf = tfStr; tape.el.style.transform = tfStr; }
 
-      const spShade = Math.min(0.62, o * 0.55 + (1 - sc) * 0.34);
-      const cvShade = (1 - o) * 0.82;
-      tape.spEl.style.setProperty("--shade", spShade.toFixed(3));
-      tape.cvEl.style.setProperty("--shade", cvShade.toFixed(3));
+      const spShade = Math.min(0.62, o * 0.55 + (1 - sc) * 0.34).toFixed(3);
+      const cvShade = ((1 - o) * 0.82).toFixed(3);
+      if (tape._spS !== spShade) { tape._spS = spShade; tape.spEl.style.setProperty("--shade", spShade); }
+      if (tape._cvS !== cvShade) { tape._cvS = cvShade; tape.cvEl.style.setProperty("--shade", cvShade); }
     }
 
     rafId = requestAnimationFrame(tick);

@@ -13,8 +13,9 @@
   function api() {
     return window.EMGlassSurface || null;
   }
+  // Native GPU-composited Liquid Glass everywhere (A1): zero WebGL2 DOM snapshots, 240fps scroll across all pages!
   function isLiteDevice() {
-    return !!(window.matchMedia && window.matchMedia('(max-width: 768px), (pointer: coarse)').matches);
+    return true;
   }
   function applyLite(el, kind) {
     if (!el) return;
@@ -184,9 +185,9 @@
     pill.setAttribute('aria-hidden', 'true');
     bar.prepend(pill);
 
-    // On desktop: real WebGL2 GlassSurface; on mobile/touch: native GPU-composited CSS Liquid Glass!
+    // Native GPU-composited CSS Liquid Glass gliding selection pill
     const surf = lite
-      ? (applyLite(pill, 'pill'), null)
+      ? (applyLite(pill, 'glide'), null)
       : gs.mountSurface(pill, { look: cfg.look, piece: cfg.piece });
 
     let hovered = null;
@@ -210,7 +211,7 @@
     function placeOn(target, instant) {
       if (!bar.isConnected) return;
       if (!target || !target.isConnected) {
-        pill.classList.remove('is-visible');
+        if (pill.classList.contains('is-visible')) pill.classList.remove('is-visible');
         return;
       }
       const bRect = bar.getBoundingClientRect();
@@ -282,7 +283,13 @@
       setTimeout(() => sync(false), 30);
     }, { passive: true });
 
-    const mo = new MutationObserver(() => sync(false));
+    const mo = new MutationObserver(muts => {
+      for (const m of muts) {
+        if (m.target === pill || (m.target && m.target.closest && m.target.closest('.em-gs-pill,[data-glass-stage]'))) continue;
+        sync(false);
+        return;
+      }
+    });
     mo.observe(bar, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => sync(true)) : null;
@@ -315,10 +322,11 @@
     }
 
     if (lite) {
-      // Mobile / Touch Lite Mode: native GPU-composited CSS Liquid Glass (60fps, zero WebGL2 DOM readbacks!)
+      // Native GPU-composited CSS Liquid Glass (240fps scroll, zero WebGL2 DOM readbacks!)
       for (const cfg of SHELL_SURFACES) {
+        const kind = cfg.selector.includes('.left') ? 'orb' : 'shell';
         document.querySelectorAll(cfg.selector).forEach(el => {
-          if (el.isConnected) applyLite(el, 'shell');
+          if (el.isConnected) applyLite(el, kind);
         });
       }
       for (const cfg of GLIDE_BARS) {
@@ -329,9 +337,10 @@
         });
       }
       for (const cfg of BUTTON_SURFACES) {
+        const kind = cfg.selector.includes('.mobile') ? 'orb' : 'pill';
         document.querySelectorAll(cfg.selector).forEach(el => {
           if (!el.isConnected || el.closest('.search-pop-overlay')) return;
-          applyLite(el, 'pill');
+          applyLite(el, kind);
         });
       }
       for (const cfg of GLASS_GROUPS) {

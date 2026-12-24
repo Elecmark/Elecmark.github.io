@@ -48,20 +48,20 @@
   isolation: isolate;
 }
 
-/* Dark Mode — aligned 1:1 with Portfolio (#folio-room) neutral charcoal monochrome editorial style */
+/* Dark Mode — unified with homepage deep obsidian black (#010205) */
 html.dark #vhs-archive,
 body.dark-mode #vhs-archive {
-  --paper: #202124;
-  --sheet: #242529;
-  --elev: rgb(37 38 42 / 90%);
+  --paper: #010205;
+  --sheet: #05070c;
+  --elev: rgb(16 18 24 / 88%);
   --ink: #ffffff;
-  --ink-inv: #202124;
+  --ink-inv: #010205;
   --muted: #b8bcc8;
   --cobalt: #ffffff;
   --cobalt-soft: rgba(255, 255, 255, 0.085);
-  --line: rgba(255, 255, 255, 0.11);
+  --line: rgba(255, 255, 255, 0.12);
   --rule: rgba(255, 255, 255, 0.22);
-  background: radial-gradient(ellipse at 50% 42%, #25272b 0%, var(--paper) 100%);
+  background: #010205;
 }
 
 #vhs-archive a {
@@ -72,37 +72,22 @@ body.dark-mode #vhs-archive {
   display: none !important;
 }
 
-/* Tactile Paper Grain Overlay */
-.vhs-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.56;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-}
-html.dark .vhs-grain,
-body.dark-mode .vhs-grain {
-  mix-blend-mode: screen;
-  opacity: 0.16;
-}
+/* Full-screen SVG feTurbulence .vhs-grain removed for 240fps compositor throughput */
 
-/* Editorial Micro Label & Boxed Label */
+/* Editorial Micro Label & Boxed Label (unified 4-corner HUD matching Portfolio) */
 .vhs-lbl {
-  font-family: "Inter Tight", "Noto Sans SC", sans-serif;
+  font-family: "Inter Tight", "Noto Sans SC", "PingFang SC", sans-serif;
   font-weight: 600;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .vhs-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 30px;
+  height: 32px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -198,7 +183,7 @@ body.dark-mode .vhs-kanji span {
 .vhs-top-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 /* Floor Shadow under Curved Shelf */
@@ -553,9 +538,9 @@ body.dark-mode .vhs-floor {
    ========================================================================== */
 .vhs-timeline {
   position: absolute;
-  left: clamp(132px, 11vw, 200px);
-  right: clamp(132px, 11vw, 200px);
-  bottom: 46px;
+  left: clamp(96px, 8vw, 136px);
+  right: clamp(96px, 8vw, 136px);
+  bottom: 52px;
   height: 52px;
   z-index: 16;
   cursor: pointer;
@@ -716,14 +701,30 @@ body.dark-mode .vhs-tl-post-dot {
 
 .vhs-footer {
   position: absolute;
-  left: clamp(132px, 11vw, 200px);
-  right: clamp(132px, 11vw, 200px);
-  bottom: 18px;
+  left: clamp(96px, 8vw, 136px);
+  right: clamp(96px, 8vw, 136px);
+  bottom: 16px;
   z-index: 15;
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: var(--muted);
+  pointer-events: none;
+}
+.vhs-footer-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--elev);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
 }
 
 /* ==========================================================================
