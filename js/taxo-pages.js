@@ -571,12 +571,19 @@
   }
 
   // ---------------- Boot ----------------
-  fetch(dataUrl)
-    .then((res) => {
+  const waitCss =
+    typeof window.__EM_WAIT_CSS__ === 'function'
+      ? window.__EM_WAIT_CSS__('taxo-pages.css', 2000)
+      : Promise.resolve();
+
+  Promise.all([
+    waitCss,
+    fetch(dataUrl).then((res) => {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    })
-    .then((data) => {
+    }),
+  ])
+    .then(([, data]) => {
       if (window.__EM_TAXO_BOOT_ID__ !== bootId) return;
       if (statPill && data.counts) {
         statPill.textContent =

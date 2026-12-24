@@ -28,6 +28,26 @@
     cleanups.push(() => { if (loaderEl && loaderEl.isConnected) loaderEl.remove(); });
   }
 
+  const cssPromise = (function ensureFriendsCss() {
+    let link = document.querySelector('link[rel="stylesheet"][href*="friends-ice.css"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/links/friends-ice.css?v=20261224g";
+      document.head.appendChild(link);
+    }
+    if (typeof window.__EM_WAIT_CSS__ === "function") {
+      return window.__EM_WAIT_CSS__("friends-ice.css", 2500);
+    }
+    return new Promise((resolve) => {
+      if (link.sheet) return resolve();
+      const done = () => resolve();
+      link.addEventListener("load", done, { once: true });
+      link.addEventListener("error", done, { once: true });
+      setTimeout(done, 2500);
+    });
+  })();
+
   const pageLoader =
     loaderEl && typeof window.__EM_CREATE_LOADER__ === "function"
       ? window.__EM_CREATE_LOADER__(loaderEl)
@@ -36,11 +56,7 @@
     pageLoader.addTask("css", 20);
     pageLoader.addTask("three", 45);
     pageLoader.addTask("scene", 35);
-    if (typeof window.__EM_WAIT_CSS__ === "function") {
-      window.__EM_WAIT_CSS__("friends-ice.css", 2000).then(() => pageLoader.setTask("css", 1));
-    } else {
-      pageLoader.setTask("css", 1);
-    }
+    cssPromise.then(() => { if (!disposed) pageLoader.setTask("css", 1); });
   }
 
   const on = (el, ev, fn, opts) => {
@@ -86,10 +102,11 @@
     document.documentElement.classList.contains("dark") ||
     document.body.classList.contains("dark-mode");
 
-  // Import local Three.js + GLTFLoader + BufferGeometryUtils (zero CDN failure risk!)
+  // Import local Three.js + GLTFLoader + BufferGeometryUtils AND wait for friends-ice.css to apply!
   let THREE, GLTFLoader, mergeVertices, mergeGeometries;
   try {
-    const [threeMod, gltfMod, utilsMod] = await Promise.all([
+    const [, threeMod, gltfMod, utilsMod] = await Promise.all([
+      cssPromise,
       import("/about/three.module.min.js"),
       import("/about/GLTFLoader.js"),
       import("/about/BufferGeometryUtils.js"),
@@ -988,6 +1005,13 @@
     document.fonts.load('800 100px "Poppins"').then(() => { if (!disposed) drawHeadline(); }).catch(() => {});
   }
   on(window, "resize", layoutHero, { passive: true });
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => {
+      if (!disposed) layoutHero();
+    });
+    ro.observe(heroEl);
+    cleanups.push(() => ro.disconnect());
+  }
 
   // Main Animation Loop
   let rafId = 0;
