@@ -1179,10 +1179,10 @@
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 
-      // Portrait mobile: centered horizontally (anchorX = 0) straight below raised headline & subtitle!
+      // Portrait mobile: centered horizontally (anchorX = 0) right below top navbar (headline hidden on mobile)!
       const anchorX = portrait ? 0 : 0.35 * viewWidth;
       const anchorY = viewHeight / 2 + 0.24;
-      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.205 : 0.14);
+      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.165 : 0.14);
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
