@@ -328,11 +328,18 @@
       });
     }
 
+    const isMobileArena = W < 640;
     tags.forEach((tag, idx) => {
       const ratio = tag.count / maxCnt;
-      const fs = Math.round(13 + ratio * 9);
-      const px = Math.round(14 + ratio * 10);
-      const py = Math.round(8 + ratio * 5);
+      const fs = isMobileArena
+        ? +(9.5 + ratio * 2.5).toFixed(1)
+        : Math.round(13 + ratio * 9);
+      const px = isMobileArena
+        ? Math.round(7 + ratio * 3)
+        : Math.round(14 + ratio * 10);
+      const py = isMobileArena
+        ? +(3.5 + ratio * 1.5).toFixed(1)
+        : Math.round(8 + ratio * 5);
 
       const el = document.createElement('div');
       el.className = 'em-t1-pill' + (tag.count >= 4 ? ' is-hero' : '');
@@ -419,18 +426,20 @@
       W = arena.clientWidth || 960;
       H = arena.clientHeight || 500;
       dropStart = performance.now();
-      const cols = Math.max(3, Math.floor(W / 145));
+      const cols = W < 640 ? 4 : Math.max(3, Math.floor(W / 145));
+      const rowStep = W < 640 ? 34 : 56;
+      const jitterSpan = W < 640 ? 22 : 44;
       bodies.forEach((b, i) => {
         const col = i % cols;
         const row = Math.floor(i / cols);
-        const jitter = (Math.random() - 0.5) * 44;
-        b.x = Math.max(b.w * 0.5 + 12, Math.min(W - b.w * 0.5 - 12, ((col + 0.5) / cols) * W + jitter));
-        b.y = -45 - row * 56 - Math.random() * 24;
-        b.vx = (Math.random() - 0.5) * 2.4;
-        b.vy = 1.2 + Math.random() * 1.6;
-        b.ang = (Math.random() - 0.5) * 0.28;
-        b.vang = (Math.random() - 0.5) * 0.025;
-        b.delay = i * 18;
+        const jitter = (Math.random() - 0.5) * jitterSpan;
+        b.x = Math.max(b.w * 0.5 + 8, Math.min(W - b.w * 0.5 - 8, ((col + 0.5) / cols) * W + jitter));
+        b.y = -32 - row * rowStep - Math.random() * 14;
+        b.vx = (Math.random() - 0.5) * 2.2;
+        b.vy = 1.4 + Math.random() * 1.6;
+        b.ang = (Math.random() - 0.5) * 0.24;
+        b.vang = (Math.random() - 0.5) * 0.022;
+        b.delay = i * (W < 640 ? 12 : 18);
         b.active = false;
       });
     }
@@ -480,9 +489,10 @@
         b.ang += b.vang * scale;
 
         if (Math.abs(b.vy) < 0.5 && Math.abs(b.vx) < 0.5) {
-          b.ang *= Math.pow(0.94, scale);
+          b.ang *= Math.pow(0.92, scale);
         }
-        b.ang = Math.max(-0.32, Math.min(0.32, b.ang));
+        const maxAng = W < 640 ? 0.14 : 0.32;
+        b.ang = Math.max(-maxAng, Math.min(maxAng, b.ang));
 
         const ca = Math.abs(Math.cos(b.ang));
         const sa = Math.abs(Math.sin(b.ang));
@@ -507,21 +517,22 @@
         }
       }
 
+      const padSep = W < 640 ? 2 : 6;
       for (let iter = 0; iter < 5; iter++) {
         for (let i = 0; i < bodies.length; i++) {
           const a = bodies[i];
           if (!a.active) continue;
           const aca = Math.abs(Math.cos(a.ang));
           const asa = Math.abs(Math.sin(a.ang));
-          const aw = a.w * aca + a.h * asa + 6;
-          const ah = a.w * asa + a.h * aca + 6;
+          const aw = a.w * aca + a.h * asa + padSep;
+          const ah = a.w * asa + a.h * aca + padSep;
           for (let j = i + 1; j < bodies.length; j++) {
             const b = bodies[j];
             if (!b.active) continue;
             const bca = Math.abs(Math.cos(b.ang));
             const bsa = Math.abs(Math.sin(b.ang));
-            const bw = b.w * bca + b.h * bsa + 6;
-            const bh = b.w * bsa + b.h * bca + 6;
+            const bw = b.w * bca + b.h * bsa + padSep;
+            const bh = b.w * bsa + b.h * bca + padSep;
 
             const dx = b.x - a.x;
             const dy = b.y - a.y;

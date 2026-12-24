@@ -682,3 +682,23 @@ body.dark-mode .em-tx-page {
     min-width: 0;
   }
 }
+
+@media (max-width: 640px) {
+  .em-t1-arena {
+    height: clamp(480px, 64dvh, 580px);
+    border-radius: 20px;
+  }
+  .em-t1-pill {
+    gap: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+  .em-t1-grid {
+    padding: 16px 14px;
+    gap: 7px;
+  }
+  .em-t1-grid .em-tx-btn-pill {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 11.5px;
+  }
+}
