@@ -2530,8 +2530,10 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
 @media (max-width:640px){
   .em-orbit{--u:calc(100vw / 486)}
   .em-orbit .em-bar{left:5.2vw;width:89.6vw}
-  .em-orbit .em-hero h1{font-size:calc(36 * var(--u));line-height:calc(44 * var(--u));top:calc(124 * var(--u))}
-  .em-orbit .em-hero p{top:calc(188 * var(--u));width:88vw;line-height:calc(24 * var(--u))}
+  body:not(.orbit-only) .em-orbit .em-hero h1,
+  .em-orbit .em-hero h1{font-size:calc(36 * var(--u));line-height:calc(44 * var(--u));top:calc(86 * var(--u))}
+  body:not(.orbit-only) .em-orbit .em-hero p,
+  .em-orbit .em-hero p{top:calc(140 * var(--u));width:88vw;line-height:calc(24 * var(--u))}
   .em-orbit .em-stage{width:max(165vw,calc(100dvh * 1.18));bottom:2%}
   .em-orbit .em-foot{font-size:11.5px;gap:11px;padding:6px 13px}
 }
@@ -2718,7 +2720,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   inset:0;
   width:100%;
   height:100%;
-  z-index:16;
+  z-index:26;
   pointer-events:none;
   user-select:none;
   -webkit-user-select:none;
@@ -2741,7 +2743,7 @@ body:not(.orbit-only) .em-orbit .em-hero p{top:calc(204 * var(--u))}
   data-avatar="/images/em-logo.png">
   <canvas id="em-lanyard-cv" data-glass-ignore="1"></canvas>
 </div>
-<script src="/js/home-lanyard.js?v=20261224c" data-swup-reload-script></script>
+<script src="/js/home-lanyard.js?v=20261224d" data-swup-reload-script></script>
 </section>
 <script data-swup-reload-script>
 (() => {

@@ -1168,8 +1168,9 @@
     function frameView() {
       const aspect = view.width / view.height;
       const portrait = view.width <= 768 || aspect < 0.92;
-      // Desktop: refined ~27% in top-right; Mobile Portrait: 1.5x larger (~27.8% height) centered for crisp legible text!
-      const cardHeightFraction = portrait ? 0.278 : 0.27;
+      // Desktop: refined ~27% in top-right; Mobile Portrait: bold ~36.5% height (~52% width) centered cleanly above controller!
+      const portraitFrac = Math.min(0.365, (aspect * 0.56) / (CARD_W / CARD_H));
+      const cardHeightFraction = portrait ? portraitFrac : 0.27;
       const viewHeight = layout.height / cardHeightFraction;
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
@@ -1178,10 +1179,10 @@
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
 
-      // Portrait mobile: centered horizontally (anchorX = 0) straight below Dynamic Island & headline!
+      // Portrait mobile: centered horizontally (anchorX = 0) straight below raised headline & subtitle!
       const anchorX = portrait ? 0 : 0.35 * viewWidth;
       const anchorY = viewHeight / 2 + 0.24;
-      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.23 : 0.14);
+      const cardTop = viewHeight / 2 - viewHeight * (portrait ? 0.205 : 0.14);
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
