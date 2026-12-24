@@ -30,6 +30,56 @@
     }
   };
 
+  // Self-contained loader controller so /tags/ and /categories/ NEVER stall at 0%
+  // even if the user entered via Swup from an older cached homepage!
+  const activeLoaders = Array.from(document.querySelectorAll('.em-page-loader[data-em-auto-loader="1"]'));
+  function setLoaderPct(el, pct) {
+    const p = Math.max(0, Math.min(100, Math.round(pct)));
+    if (typeof window.__EM_SET_LOADER_PROGRESS__ === 'function') {
+      window.__EM_SET_LOADER_PROGRESS__(el, p);
+      return;
+    }
+    el.style.setProperty('--p', p + '%');
+    const rect = el.querySelector('.em-wm-clip-rect');
+    if (rect) rect.setAttribute('width', (p >= 100 ? 920 : (52 + (816 * p) / 100)).toFixed(1));
+    const pctEl = el.querySelector('[data-ul-pct]');
+    if (pctEl) pctEl.textContent = p + '%';
+  }
+  function dismissAllLoaders() {
+    document.querySelectorAll('.em-page-loader[data-em-auto-loader="1"]').forEach((el) => {
+      setLoaderPct(el, 100);
+      el.classList.add('is-done');
+      setTimeout(() => {
+        if (el.isConnected) el.remove();
+      }, 520);
+    });
+  }
+  activeLoaders.forEach((el) => {
+    if (el.classList.contains('is-fixed') && el.parentNode !== document.body && document.body) {
+      document.body.appendChild(el);
+    }
+    // Drive smooth monochrome fill immediately if global auto-loader didn't start it
+    if (el.dataset.emStarted !== '1') {
+      el.dataset.emStarted = '1';
+      let cur = 12;
+      setLoaderPct(el, cur);
+      const t0 = performance.now();
+      function step(now) {
+        if (!el.isConnected || el.classList.contains('is-done')) return;
+        const k = Math.min(1, (now - t0) / 360);
+        cur = Math.max(cur, Math.round(12 + 76 * (1 - Math.pow(1 - k, 3))));
+        setLoaderPct(el, cur);
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+  });
+  const loaderFailsafe = setTimeout(dismissAllLoaders, 1100);
+  cleanups.push(() => {
+    clearTimeout(loaderFailsafe);
+    dismissAllLoaders();
+  });
+
   function esc(s) {
     return String(s || '')
       .replace(/&/g, '&amp;')
@@ -593,9 +643,13 @@
       }
       if (mode === 'cats') mountCategories(data);
       else if (mode === 'tags') mountTags(data);
+      clearTimeout(loaderFailsafe);
+      requestAnimationFrame(() => dismissAllLoaders());
     })
     .catch((err) => {
       if (window.__EM_TAXO_BOOT_ID__ !== bootId) return;
       stage.innerHTML = `<div class="em-tx-loading">数据加载失败：${esc(err && err.message)}</div>`;
+      clearTimeout(loaderFailsafe);
+      dismissAllLoaders();
     });
 })();

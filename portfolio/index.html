@@ -90,7 +90,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://elecmark.github.io/images/pdh-logo.webp">
 <meta property="article:published_time" content="2026-12-22T08:20:00.000Z">
-<meta property="article:modified_time" content="2026-12-24T03:54:09.031Z">
+<meta property="article:modified_time" content="2026-12-24T06:36:17.867Z">
 <meta property="article:author" content="Elecmark">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://elecmark.github.io/images/pdh-logo.webp">
@@ -761,16 +761,24 @@ body.dark-mode #em-route-bar {
       document.body.appendChild(el);
     }
     el.dataset.emStarted = '1';
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    function finishEl() {
+      if (!el.isConnected) return;
       window.__EM_SET_LOADER_PROGRESS__(el, 100);
       el.classList.add('is-done');
+      setTimeout(function() {
+        if (el.isConnected) el.remove();
+      }, 540);
+    }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      finishEl();
       return;
     }
     var start = performance.now();
-    var dur = 420;
+    var dur = 380;
+    var hardCap = setTimeout(finishEl, 1200);
     function step(now) {
-      if (!el.isConnected) return;
+      if (!el.isConnected) { clearTimeout(hardCap); return; }
       var t = Math.min(1, (now - start) / dur);
       var eased = 1 - Math.pow(1 - t, 3);
       var p = Math.round(eased * 100);
@@ -778,9 +786,8 @@ body.dark-mode #em-route-bar {
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
-        setTimeout(function() {
-          if (el.isConnected) el.classList.add('is-done');
-        }, 110);
+        clearTimeout(hardCap);
+        setTimeout(finishEl, 90);
       }
     }
     requestAnimationFrame(step);
@@ -2273,7 +2280,7 @@ body.dark-mode .em-lgs-hints kbd {
 		
 
 		
-<link rel="stylesheet" href="/portfolio/portfolio-room.css?v=20261224c">
+<link rel="stylesheet" href="/portfolio/portfolio-room.css?v=20261224e">
 
 <div id="folio-room" class="folio-room" data-source="/portfolio/data.json">
   <div class="em-page-loader" id="folio-loader" role="status" aria-live="polite" aria-label="正在加载">
@@ -2404,7 +2411,7 @@ body.dark-mode .em-lgs-hints kbd {
   <div class="folio-toast" id="folio-toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="/portfolio/portfolio-room.js?v=20261223d" data-swup-reload-script></script>
+<script src="/portfolio/portfolio-room.js?v=20261224d" data-swup-reload-script></script>
 
 
 	</div>

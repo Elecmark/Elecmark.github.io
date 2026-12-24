@@ -33,7 +33,7 @@
     if (!link) {
       link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "/links/friends-ice.css?v=20261224g";
+      link.href = "/links/friends-ice.css?v=20261224h";
       document.head.appendChild(link);
     }
     if (typeof window.__EM_WAIT_CSS__ === "function") {
@@ -460,11 +460,13 @@
 
     const mobile = viewW < 768 || viewW / viewH < 1;
     const lines = (SLIDES[activeSlide] || SLIDES[1]).lines;
-    let fs = Math.min(viewH * 0.22, viewW * (mobile ? 0.28 : 0.145));
+    let fs = mobile
+      ? Math.min(viewH * 0.142, viewW * 0.24)
+      : Math.min(viewH * 0.22, viewW * 0.145);
     const fontFamily = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Poppins", sans-serif';
     textCtx.font = `900 ${fs}px ${fontFamily}`;
 
-    const maxW = viewW * (mobile ? 0.88 : 0.52);
+    const maxW = viewW * (mobile ? 0.78 : 0.52);
     let widest = 0;
     for (const ln of lines) widest = Math.max(widest, textCtx.measureText(ln).width);
     if (widest > maxW && widest > 0) {
@@ -477,7 +479,7 @@
     textCtx.textBaseline = "middle";
 
     const cx = viewW * (mobile ? 0.5 : 0.505);
-    const cy = viewH * (mobile ? 0.45 : 0.475);
+    const cy = viewH * (mobile ? 0.39 : 0.475);
     const gap = fs * 1.12;
     for (let i = 0; i < lines.length; i++) {
       const y = cy + (i - 1) * gap;
@@ -521,10 +523,12 @@
     const visH = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
     const visW = visH * aspect;
     const sx = mobile ? 0.5 : 0.517;
-    const sy = mobile ? 0.45 : 0.488;
+    const sy = mobile ? 0.39 : 0.488;
     pivot.position.set((sx - 0.5) * visW, (0.5 - sy) * visH, 0);
 
-    const px = Math.min(viewH * 0.44, viewW * (mobile ? 0.45 : 0.29));
+    const px = mobile
+      ? Math.min(viewH * 0.33, viewW * 0.50)
+      : Math.min(viewH * 0.44, viewW * 0.29);
     const s = (px / viewH) * visH;
     pivot.scale.setScalar(s);
 

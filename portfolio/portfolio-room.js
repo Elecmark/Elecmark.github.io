@@ -195,6 +195,7 @@
       tilt: BASE_TILTS[i % BASE_TILTS.length],
       seed: Math.sin(i * 91.7) * 0.5 + 0.5,
       imgUrl: it.image ? encodeURI(it.image) : "/images/wall.webp",
+      fallbackImgUrl: it.cover && it.cover !== it.image ? encodeURI(it.cover) : "/images/wall.webp",
       postUrl: encodeURI(it.url),
     };
   });
@@ -309,7 +310,7 @@
     H = root.clientHeight || window.innerHeight;
     stageRect = stage.getBoundingClientRect();
     if (W < 760) {
-      BW = Math.min(W * 0.27, H * 0.19, 128);
+      BW = Math.max(82, Math.min(W * 0.245, H * 0.145, 102));
     } else {
       BW = Math.max(116, Math.min(W * 0.104, H * 0.208, 186));
     }
@@ -332,12 +333,14 @@
   const RING_SAMPLES = 720;
   let ringPts = [];
   function buildRingLut() {
-    const safeRx = Math.max(W * 0.28, W * 0.50 - BW * 0.62 - 20);
-    const safeRy = Math.max(H * 0.24, H * 0.50 - BH * 0.58 - 18);
-    const rx = W < 760 ? Math.min(W * 0.42, safeRx) : Math.min(W * 0.405, safeRx);
-    const ry = W < 760 ? Math.min(H * 0.36, safeRy) : Math.min(H * 0.355, safeRy);
+    const safeRx = Math.max(W * 0.28, W * 0.50 - BW * 0.58 - 14);
+    const safeRy = W < 760
+      ? Math.max(H * 0.28, H * 0.42 - BH * 0.52)
+      : Math.max(H * 0.24, H * 0.50 - BH * 0.58 - 18);
+    const rx = W < 760 ? Math.min(W * 0.43, safeRx) : Math.min(W * 0.405, safeRx);
+    const ry = W < 760 ? Math.min(H * 0.365, safeRy) : Math.min(H * 0.355, safeRy);
     const cx = W * 0.5;
-    const cy = H * 0.5;
+    const cy = W < 760 ? H * 0.535 : H * 0.5;
     const raw = [];
     let total = 0;
     for (let i = 0; i <= RING_SAMPLES; i++) {
@@ -413,7 +416,7 @@
               <span>${b.year}</span>
             </div>
             <div class="f-cv-art">
-              <img src="${b.imgUrl}" alt="${b.short}" loading="eager" draggable="false">
+              <img src="${b.imgUrl}" alt="${b.short}" loading="eager" decoding="async" fetchpriority="high" draggable="false" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)">
             </div>
             <div class="f-cv-foot">
               <div class="f-cv-title">${b.short}</div>
@@ -444,6 +447,16 @@
       el.style.setProperty("--cover-ink", pal.ink);
     };
     if (coverImgEl) {
+      let retries = 0;
+      coverImgEl.addEventListener("error", () => {
+        if (retries === 0) {
+          retries = 1;
+          coverImgEl.src = b.imgUrl + (b.imgUrl.includes("?") ? "&" : "?") + "r=1";
+        } else if (retries === 1 && b.fallbackImgUrl && coverImgEl.src.indexOf(b.fallbackImgUrl) === -1) {
+          retries = 2;
+          coverImgEl.src = b.fallbackImgUrl;
+        }
+      });
       if (coverImgEl.complete && coverImgEl.naturalWidth > 0) applyAvgPalette();
       else coverImgEl.addEventListener("load", applyAvgPalette, { once: true });
     }
@@ -901,10 +914,24 @@
     const nActive = activeStates.length;
     const cols = W < 760 ? 3 : Math.min(6, Math.max(1, nActive));
     const rows = Math.max(1, Math.ceil(nActive / cols));
-    const gridScale = Math.min(0.78, (H * 0.24) / BH);
-    const cellW = BW * gridScale * 1.24;
-    const cellH = BH * gridScale * 1.2;
-    const gridCenterY = H * 0.66;
+    let gridScale, cellW, cellH, gridCenterY;
+    if (W < 760) {
+      const topSafe = 202;
+      const botSafe = H - 60;
+      const availH = Math.max(240, botSafe - topSafe);
+      const availW = Math.max(260, W - 24);
+      const sByW = availW / (cols * BW * 1.16);
+      const sByH = availH / (rows * BH * 1.14);
+      gridScale = Math.min(1.02, sByW, sByH);
+      cellW = BW * gridScale * 1.16;
+      cellH = BH * gridScale * 1.14;
+      gridCenterY = topSafe + availH * 0.5;
+    } else {
+      gridScale = Math.min(0.78, (H * 0.24) / BH);
+      cellW = BW * gridScale * 1.24;
+      cellH = BH * gridScale * 1.2;
+      gridCenterY = H * 0.66;
+    }
 
     activeStates.forEach((st, k) => {
       st._activeRank = k;

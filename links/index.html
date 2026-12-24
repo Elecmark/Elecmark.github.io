@@ -200,9 +200,7 @@
   });
 })();
 </script>
-<meta name="generator" content="Hexo 7.2.0"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/links/friends-ice.css?v=20261224g">
-
+<meta name="generator" content="Hexo 7.2.0">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/Chillax/Chillax-Variable.woff2" crossorigin>
 <style id="em-page-guard">
 /* Immediate full-bleed anti-FOUC shell before page-specific CSS arrives on Swup or cold load */
@@ -763,16 +761,24 @@ body.dark-mode #em-route-bar {
       document.body.appendChild(el);
     }
     el.dataset.emStarted = '1';
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    function finishEl() {
+      if (!el.isConnected) return;
       window.__EM_SET_LOADER_PROGRESS__(el, 100);
       el.classList.add('is-done');
+      setTimeout(function() {
+        if (el.isConnected) el.remove();
+      }, 540);
+    }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      finishEl();
       return;
     }
     var start = performance.now();
-    var dur = 420;
+    var dur = 380;
+    var hardCap = setTimeout(finishEl, 1200);
     function step(now) {
-      if (!el.isConnected) return;
+      if (!el.isConnected) { clearTimeout(hardCap); return; }
       var t = Math.min(1, (now - start) / dur);
       var eased = 1 - Math.pow(1 - t, 3);
       var p = Math.round(eased * 100);
@@ -780,9 +786,8 @@ body.dark-mode #em-route-bar {
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
-        setTimeout(function() {
-          if (el.isConnected) el.classList.add('is-done');
-        }, 110);
+        clearTimeout(hardCap);
+        setTimeout(finishEl, 90);
       }
     }
     requestAnimationFrame(step);
@@ -849,6 +854,10 @@ body.dark-mode #em-route-bar {
   });
 })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/links/friends-ice.css?v=20261224h">
 
 <link rel="stylesheet" href="/css/kresna-posts.css?v=20261224b">
 <style id="em-glass-surface-css">
@@ -2269,7 +2278,7 @@ body.dark-mode .em-lgs-hints kbd {
 
 	
 	
-<link rel="stylesheet" href="/links/friends-ice.css?v=20261224g">
+<link rel="stylesheet" href="/links/friends-ice.css?v=20261224h">
 <div id="fl-page">
   <div class="em-page-loader is-fixed" id="links-loader" role="status" aria-live="polite" aria-label="正在加载">
     <div class="em-wm-stage">
@@ -2441,7 +2450,7 @@ Site Avatar: https://elecmark.github.io/images/pdh-logo.webp">Copy Info</button>
     </section>
   </div>
 </div>
-<script src="/links/friends-ice.js?v=20261224g" data-swup-reload-script></script>
+<script src="/links/friends-ice.js?v=20261224h" data-swup-reload-script></script>
 
 	<div class="page-template-comments">
 		

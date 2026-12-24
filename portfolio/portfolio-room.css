@@ -1378,32 +1378,102 @@ body.dark-mode .folio-brand-line {
   }
   .folio-counter,
   .folio-hints,
-  .folio-kbd {
+  .folio-kbd,
+  .folio-brand-line,
+  .folio-brand > span.folio-lbl {
     display: none;
   }
-  .folio-brand-line {
-    width: 20px;
-  }
+  /* Sit cleanly below the 3 floating mobile navbar orbs (bottom ~62px) */
   .folio-topbar {
-    top: 54px;
-    height: 42px;
+    top: 72px;
+    height: 34px;
     padding: 0 16px;
   }
-  .folio-wordmark {
-    font-size: 18px;
+  .folio-shelf-pill {
+    height: 30px;
+    padding: 0 10px;
   }
-  .folio-search-wrap {
-    width: min(210px, 50vw);
-    height: 36px;
+  /* Mobile Orbit Hero: compact centered card with frosted halo so books frame it cleanly */
+  .folio-hero {
+    top: 53%;
+    width: min(268px, 72vw);
+    padding: 14px 12px 12px;
+    border-radius: 20px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(247, 248, 251, 0.86) 0%, rgba(247, 248, 251, 0.56) 72%, transparent 100%);
+  }
+  html.dark .folio-hero,
+  body.dark-mode .folio-hero {
+    background: radial-gradient(ellipse at 50% 50%, rgba(1, 2, 5, 0.86) 0%, rgba(1, 2, 5, 0.54) 72%, transparent 100%);
   }
   .folio-headline {
-    font-size: 9.4vw;
+    font-size: clamp(22px, 6.2vw, 28px);
+    line-height: 1.12;
+  }
+  .folio-subline {
+    display: none !important;
+  }
+  .folio-search-wrap {
+    margin-top: 10px;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px 0 12px;
+  }
+  .folio-search-input {
+    font-size: 12px;
+  }
+  .folio-cta {
+    margin-top: 10px;
+    height: 36px;
+    padding: 0 16px;
+    font-size: 12.5px;
+  }
+  .folio-chips {
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .folio-chip {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+  /* Mobile Grid Mode: collapse big headline & CTA, dock search + chips cleanly below topbar! */
+  #folio-room.is-grid .folio-hero {
+    top: 112px;
+    transform: translate(-50%, 0) scale(1);
+    width: calc(100vw - 28px);
+    max-width: 440px;
+    padding: 0;
+    background: transparent !important;
+  }
+  #folio-room.is-grid .folio-headline,
+  #folio-room.is-grid .folio-subline,
+  #folio-room.is-grid .folio-cta {
+    display: none !important;
+  }
+  #folio-room.is-grid .folio-search-wrap {
+    margin-top: 0;
+    height: 36px;
+  }
+  #folio-room.is-grid .folio-chips {
+    margin-top: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  #folio-room.is-grid .folio-chips::-webkit-scrollbar {
+    display: none;
+  }
+  #folio-room.is-grid .folio-chip {
+    flex: none;
   }
   .folio-mode-switch {
     right: auto;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 12px;
+    bottom: 14px;
   }
   #folio-room.is-focus .folio-panel {
     top: auto;

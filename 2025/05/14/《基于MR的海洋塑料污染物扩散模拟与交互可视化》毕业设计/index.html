@@ -763,16 +763,24 @@ body.dark-mode #em-route-bar {
       document.body.appendChild(el);
     }
     el.dataset.emStarted = '1';
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    function finishEl() {
+      if (!el.isConnected) return;
       window.__EM_SET_LOADER_PROGRESS__(el, 100);
       el.classList.add('is-done');
+      setTimeout(function() {
+        if (el.isConnected) el.remove();
+      }, 540);
+    }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      finishEl();
       return;
     }
     var start = performance.now();
-    var dur = 420;
+    var dur = 380;
+    var hardCap = setTimeout(finishEl, 1200);
     function step(now) {
-      if (!el.isConnected) return;
+      if (!el.isConnected) { clearTimeout(hardCap); return; }
       var t = Math.min(1, (now - start) / dur);
       var eased = 1 - Math.pow(1 - t, 3);
       var p = Math.round(eased * 100);
@@ -780,9 +788,8 @@ body.dark-mode #em-route-bar {
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
-        setTimeout(function() {
-          if (el.isConnected) el.classList.add('is-done');
-        }, 110);
+        clearTimeout(hardCap);
+        setTimeout(finishEl, 90);
       }
     }
     requestAnimationFrame(step);

@@ -761,16 +761,24 @@ body.dark-mode #em-route-bar {
       document.body.appendChild(el);
     }
     el.dataset.emStarted = '1';
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
+    function finishEl() {
+      if (!el.isConnected) return;
       window.__EM_SET_LOADER_PROGRESS__(el, 100);
       el.classList.add('is-done');
+      setTimeout(function() {
+        if (el.isConnected) el.remove();
+      }, 540);
+    }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      finishEl();
       return;
     }
     var start = performance.now();
-    var dur = 420;
+    var dur = 380;
+    var hardCap = setTimeout(finishEl, 1200);
     function step(now) {
-      if (!el.isConnected) return;
+      if (!el.isConnected) { clearTimeout(hardCap); return; }
       var t = Math.min(1, (now - start) / dur);
       var eased = 1 - Math.pow(1 - t, 3);
       var p = Math.round(eased * 100);
@@ -778,9 +786,8 @@ body.dark-mode #em-route-bar {
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
-        setTimeout(function() {
-          if (el.isConnected) el.classList.add('is-done');
-        }, 110);
+        clearTimeout(hardCap);
+        setTimeout(finishEl, 90);
       }
     }
     requestAnimationFrame(step);
@@ -847,9 +854,9 @@ body.dark-mode #em-route-bar {
   });
 })();
 </script>
-<link rel="stylesheet" href="/css/taxo-pages.css?v=20261224b">
 
 <link rel="stylesheet" href="/css/kresna-posts.css?v=20261224b">
+<link rel="stylesheet" href="/css/taxo-pages.css?v=20261224c">
 <style id="em-glass-surface-css">
 /* ============================================================================
    React Bits <GlassSurface /> & <GlassGroup /> Core Structural CSS
@@ -2286,8 +2293,8 @@ body.dark-mode .em-lgs-hints kbd {
   </div>
 </div>
 				<div class="page-template-container">
-<link rel="stylesheet" href="/css/taxo-pages.css?v=20261224b">
-<section id="em-tags-page" class="em-tx-page" data-tx-mode="tags" data-source="/assets/taxo-data.json?v=20261224b">
+<link rel="stylesheet" href="/css/taxo-pages.css?v=20261224c">
+<section id="em-tags-page" class="em-tx-page" data-tx-mode="tags" data-source="/assets/taxo-data.json?v=20261224c">
   <div class="em-tx-inner">
     <header class="em-tx-hud">
       <div class="em-tx-brand">
@@ -2306,7 +2313,7 @@ body.dark-mode .em-lgs-hints kbd {
     </div>
   </div>
 </section>
-<script src="/js/taxo-pages.js?v=20261224b" data-swup-reload-script></script>
+<script src="/js/taxo-pages.js?v=20261224c" data-swup-reload-script></script>
 	
 
 	

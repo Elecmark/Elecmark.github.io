@@ -679,22 +679,37 @@ body.dark-mode .page-template-container:has(#fl-page) > .page-template-comments 
   .fl-arrows {
     left: auto;
     right: var(--fl-pad-x);
-    top: 15%;
-    transform: translateY(-50%);
-    gap: 14px;
+    top: 108px;
+    transform: none;
+    gap: 12px;
+  }
+  .fl-arrow {
+    width: 34px;
+    height: 34px;
+    border-width: 2px;
+  }
+  .fl-arrow svg {
+    width: 15px;
+    height: 15px;
+  }
+  .fl-dots {
+    top: 40%;
   }
   .fl-tagline {
-    bottom: clamp(150px, 20vh, 220px);
+    bottom: clamp(104px, 14vh, 138px);
+    font-size: clamp(19px, 4.8vw, 26px);
+    line-height: 1.32;
+    max-width: calc(100vw - 2 * var(--fl-pad-x));
   }
   .fl-cta-row {
     left: var(--fl-pad-x);
-    right: var(--fl-pad-x);
+    right: 78px;
     top: auto;
-    bottom: 26px;
+    bottom: 24px;
     transform: none;
   }
   .fl-count {
-    font-size: clamp(78px, 16vw, 148px);
+    font-size: clamp(58px, 14vw, 112px);
   }
   .fl-cat-columns,
   .fl-grid,
@@ -705,7 +720,7 @@ body.dark-mode .page-template-container:has(#fl-page) > .page-template-comments 
 
 @media (max-width: 640px) {
   .fl-nav {
-    top: 66px;
+    top: 72px;
   }
   .fl-nav-links {
     gap: 14px;
@@ -719,21 +734,34 @@ body.dark-mode .page-template-container:has(#fl-page) > .page-template-comments 
     height: 30px;
   }
   .fl-arrows {
-    top: 21%;
+    top: 106px;
   }
   .fl-dots {
-    gap: 20px;
+    gap: 18px;
     right: 16px;
+    top: 38%;
   }
   .fl-dot {
     width: 10px;
     height: 10px;
   }
+  .fl-tagline {
+    bottom: 104px;
+    font-size: clamp(18px, 4.6vw, 22px);
+    line-height: 1.34;
+  }
+  .fl-cta {
+    height: 42px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
   .fl-cta-row {
-    right: var(--fl-pad-x);
+    right: 72px;
+    bottom: 24px;
+    gap: 10px;
   }
   .fl-count {
-    font-size: 76px;
+    font-size: 56px;
   }
   .fl-section-head {
     flex-direction: column;
