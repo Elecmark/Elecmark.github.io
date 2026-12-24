@@ -668,14 +668,116 @@ body.dark-mode .em-tx-page {
 
 @media (max-width: 960px) {
   .em-tx-page {
-    padding: 84px 16px 56px;
+    padding: 80px 14px 56px;
   }
+  .em-tx-hud {
+    margin-bottom: 14px;
+  }
+  .em-tx-head {
+    margin-bottom: 16px;
+  }
+  .em-tx-title {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+  .em-tx-sub {
+    font-size: 12px;
+  }
+  /* Keep all 3 interactive folders side-by-side in 1 compact row so expanded drawer is visible immediately below! */
   .em-c1-folders {
-    grid-template-columns: 1fr;
-    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .em-c1-card {
+    padding: 12px 6px 10px;
+    border-radius: 15px;
+  }
+  .em-c1-stage {
+    width: 88px;
+    height: 68px;
+    margin: 12px 0 8px;
+  }
+  .em-c1-back {
+    inset: 10px 0 0;
+    border-radius: 6px 9px 9px 9px;
+  }
+  .em-c1-back::before {
+    top: -7px;
+    width: 34px;
+    height: 9px;
+    border-radius: 5px 6px 0 0;
+  }
+  .em-c1-papers {
+    inset: 12px 4px 4px;
+  }
+  .em-c1-paper {
+    width: 60px;
+    height: 42px;
+    border-radius: 6px;
+  }
+  .em-c1-paper-img,
+  .em-c1-paper-fallback {
+    height: 100%;
+  }
+  .em-c1-paper-cap {
+    display: none;
+  }
+  .em-c1-paper[data-i="0"] { transform: translate(-50%, -2px) rotate(-3deg) scale(0.92); }
+  .em-c1-paper[data-i="1"] { transform: translate(-50%, -4px) rotate(2deg) scale(0.95); }
+  .em-c1-paper[data-i="2"] { transform: translate(-50%, -6px) rotate(0deg) scale(0.98); }
+  .em-c1-card:hover .em-c1-paper[data-i="0"],
+  .em-c1-card.is-open .em-c1-paper[data-i="0"] {
+    transform: translate(calc(-50% - 16px), -20px) rotate(-13deg) scale(1);
+  }
+  .em-c1-card:hover .em-c1-paper[data-i="1"],
+  .em-c1-card.is-open .em-c1-paper[data-i="1"] {
+    transform: translate(calc(-50% + 16px), -18px) rotate(12deg) scale(1);
+  }
+  .em-c1-card:hover .em-c1-paper[data-i="2"],
+  .em-c1-card.is-open .em-c1-paper[data-i="2"] {
+    transform: translate(-50%, -25px) rotate(1deg) scale(1.03);
+  }
+  .em-c1-front {
+    inset: 19px 0 0;
+    border-radius: 8px 8px 9px 9px;
+    padding: 6px 7px;
+  }
+  .em-c1-idx {
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+  }
+  .em-c1-name {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .em-c1-num {
+    font-size: 12.5px;
+  }
+  .em-c1-sub {
+    font-size: 9.5px;
+    line-height: 1.25;
+    margin-top: 2px;
   }
   .em-tx-drawer {
-    padding: 18px 16px;
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
+  .em-tx-drawer-top {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .em-tx-drawer-title {
+    font-size: 17px;
+  }
+  .em-c1-chips {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .em-c1-chips .em-tx-btn-pill {
+    height: 29px;
+    padding: 0 10px;
+    font-size: 11.5px;
   }
   .em-tx-search {
     width: 100%;
