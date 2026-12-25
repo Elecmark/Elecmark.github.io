@@ -173,6 +173,32 @@
 
   const glideMounted = new WeakMap();
 
+  // Synchronize .active class across desktop Tab Bar & 3-bar Drawer links based on current pathname
+  function normRoute(p) {
+    let s = String(p || '/').split(/[?#]/)[0].replace(/index\.html$/i, '');
+    if (!s.startsWith('/')) s = '/' + s;
+    if (s.length > 1) s = s.replace(/\/+$/, '');
+    return s.toLowerCase() || '/';
+  }
+  function syncActiveNavLinks() {
+    const cur = normRoute(location.pathname);
+    const selectors = [
+      '.navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:not(.search) > a',
+      '.navbar-container .navbar-drawer .drawer-navbar-list a[href]'
+    ];
+    selectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(a => {
+        const href = normRoute(a.getAttribute('href'));
+        const isMatch = href === cur || (href !== '/' && cur.startsWith(href + '/'));
+        if (isMatch) {
+          if (!a.classList.contains('active')) a.classList.add('active');
+        } else {
+          if (a.classList.contains('active')) a.classList.remove('active');
+        }
+      });
+    });
+  }
+
   function attachGlideBar(bar, cfg, lite) {
     const gs = api();
     if (!bar || (!lite && !gs) || glideMounted.has(bar)) return;
@@ -195,14 +221,20 @@
     let rafId = 0;
 
     function getActiveItem() {
+      if (cfg.container.includes('navbar-list')) {
+        syncActiveNavLinks();
+      }
       const act = bar.querySelector(cfg.active);
       if (act) return act;
       if (cfg.container.includes('navbar-list')) {
-        const cur = (location.pathname || '/').replace(/index\.html$/i, '').replace(/\/+$/, '') || '/';
+        const cur = normRoute(location.pathname);
         const links = bar.querySelectorAll(cfg.item);
         for (const a of links) {
-          const href = (a.getAttribute('href') || '').split(/[?#]/)[0].replace(/index\.html$/i, '').replace(/\/+$/, '') || '/';
-          if (href === cur || (href !== '/' && cur.startsWith(href + '/'))) return a;
+          const href = normRoute(a.getAttribute('href'));
+          if (href === cur || (href !== '/' && cur.startsWith(href + '/'))) {
+            a.classList.add('active');
+            return a;
+          }
         }
       }
       return null;
@@ -311,6 +343,7 @@
 
   let scanTimer = 0;
   function scanAll() {
+    syncActiveNavLinks();
     const lite = isLiteDevice();
     const gs = api();
     if (gs) gs.prune();
@@ -436,6 +469,14 @@
     boot();
   }
   window.addEventListener('load', () => scheduleScan(60), { passive: true });
+  window.addEventListener('popstate', () => {
+    syncActiveNavLinks();
+    scheduleScan(20);
+  }, { passive: true });
+  document.addEventListener('swup:content:replace', () => {
+    syncActiveNavLinks();
+    scheduleScan(20);
+  });
   window.addEventListener('resize', () => {
     for (const cfg of GLIDE_BARS) {
       document.querySelectorAll(cfg.container).forEach(b => {

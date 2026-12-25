@@ -37,7 +37,7 @@ body.dark-mode:has(#em-cats-page, #em-tags-page) {
   --tx-folder-ink: #f8fafc;
   --tx-sheet-bg: #ffffff;
   --tx-sheet-line: rgba(9, 19, 34, 0.12);
-  --tx-accent: #1d4ed8;
+  --tx-accent: #0071E3;
 
   width: 100%;
   min-height: calc(100vh - 120px);
@@ -70,7 +70,7 @@ body.dark-mode .em-tx-page {
   --tx-folder-ink: #f8fafc;
   --tx-sheet-bg: #171c27;
   --tx-sheet-line: rgba(255, 255, 255, 0.14);
-  --tx-accent: #60a5fa;
+  --tx-accent: #409CFF;
 }
 
 .em-tx-page *,

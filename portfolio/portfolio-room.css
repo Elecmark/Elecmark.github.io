@@ -40,7 +40,7 @@
   --ink: #22262b;
   --ink-inv: #ffffff;
   --mute: #666e7a;
-  --accent: #004098;
+  --accent: #0071E3;
   --line: rgba(34, 38, 43, 0.11);
   --shadow-tint: rgba(20, 32, 56, 0.24);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -67,7 +67,7 @@ body.dark-mode #folio-room {
   --ink: #ffffff;
   --ink-inv: #010205;
   --mute: #b8bcc8;
-  --accent: #80b5ff;
+  --accent: #409CFF;
   --line: rgba(255, 255, 255, 0.12);
   --shadow-tint: rgba(0, 0, 0, 0.72);
   background: #010205;
