@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="ELecmark">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://Elecmark.github.io/tags/三维重建/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Hexo Theme Redefine.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hexo">
+<meta property="og:url" content="https://elecmark.github.io/tags/%E4%B8%89%E7%BB%B4%E9%87%8D%E5%BB%BA/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="Hexo Theme Redefine.">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://elecmark.github.io/images/pdh-logo.webp">
+<meta property="article:author" content="Elecmark">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://elecmark.github.io/images/pdh-logo.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="/images/pdh-logo.webp" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/pdh-logo.webp">
+    <meta name="theme-color" content="#0071E3">
+    <link rel="shortcut icon" href="/images/pdh-logo.webp">
+    <!--- Page Info-->
+    
+    <title>
+        
+            Tag: 三维重建 | Pu Dianheng&#39;s blog
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+        
+<script src="/js/build/libs/anime.min.js"></script>
+
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"elecmark.github.io","root":"/","language":"en","path":"search.xml"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.5,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":["VIP"]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#0071E3","secondary":"#004098","default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"280px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":true,"percentage":true},"website_counter":{"url":"https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":true,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/pdh-logo.webp","description":"Hexo Theme Redefine."},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wall.webp","dark":"/images/wall_shenzhen.webp"},"title":"Elecmark-Pu Dianheng","subtitle":{"text":["“Life is a bug, and you are the programmer.”","“Nothing is true, everything is permitted.” ——「刺客信条」","“Life endures, birth continue.” ——「艾尔登法环」","“直面天命。” —— 「黑神话：悟空」"],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn?c=c"},"typing_speed":50,"backing_speed":30,"starting_delay":100,"backing_delay":5000,"loop":true,"smart_backspace":true},"text_color":{"light":"#fff","dark":"#FFFFF5"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":true,"style":"default","links":[{"icon":"fa-brands fa-github","url":"https://github.com/Elecmark"},{"icon":"fa-solid fa-at","url":"944723112@qq.com"},{"icon":"fa-solid fa-c fa-fw fa-lg","url":"https://blog.csdn.net/LanLinHui?type=blog"},{"icon":"fa-brands fa-steam","url":"https://steamcommunity.com/profiles/76561198167581914/"}],"qrs":[]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":true,"type":"fixed","audios":[{"name":"soundorbis - LIFE","artist":"Kyle Xian","url":"https://music.163.com/song/media/outer/url?id=516372224.mp3","cover":"https://p1.music.126.net/raSRxUrm3X7hhWiQV_HcJA==/109951163053574552.jpg","lrc":null},{"name":"Pokémon Sleep - Christmas","artist":"Pokémon Sleep","url":"https://music.163.com/song/media/outer/url?id=2130624871.mp3","cover":"https://p1.music.126.net/OtaKibk9x3UAg_tZMTfwtQ==/109951169173263539.jpg","lrc":null},{"name":"Guitar","artist":"Guitar","url":"/music/校园吉他纯音乐.mp3","cover":"/music/covers/music.svg","lrc":null}]},"mermaid":{"enable":true,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#f78736","right":"#367df7","transparency":25},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"},"关于About":{"path":"/about","icon":"fa-regular fa-user"},"作品集Portfolio":{"path":"/portfolio/","icon":"fa-regular fa-archive"},"时间轴Timeline":{"path":"/archives","icon":"fa-solid fa-timeline"}},"search":{"enable":true,"preload":false}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"menu","announcement":null,"show_on_mobile":true,"links":{"时间轴Timeline":{"path":"/archives","icon":"fa-solid fa-timeline"},"标签Tags":{"path":"/tags","icon":"fa-regular fa-tags"},"分类Categories":{"path":"/categories","icon":"fa-regular fa-folder"}}},"article_date_format":"auto","excerpt_length":200,"categories":{"enable":true,"limit":5},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2023/9/24 19:02:20","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2023/9/24 19:02:20","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"};
+    window.i18n = {"search":"Search...","toc":"On this page","prev":"Prev","next":"Next","prev_posts":"Prev posts","next_posts":"Next posts","page":"Page %d","recent_posts":"Recent Posts","share":"Share","powered_by":"POWERED BY %s","theme":"THEME","rss_feed":"RSS Feed","category":"Category","categories":"Categories","tag":"Tag","tags":"Tags","post":"Post","posts":"Posts","tagcloud":"Tag Cloud","comment":"Comment","comments":"Comments","home":"Home","archive":"Archive","archives":"Archives","top":"TOP","sticky":"Sticky","go-back-home":"Go Back Home","masonry_loading":"Loading photos...","image_viewer":"Image viewer","close":"Close","exif":{"title":"EXIF","cards":{"camera":"Camera","lens":"Lens","exposure":"Exposure","other":"Other"},"fields":{"make":"Brand","model":"Model","date_taken":"Date taken","lens_model":"Lens","focal_length":"Focal length","focus_mode":"Focus mode","shutter":"Shutter","aperture":"Aperture","iso":"ISO","exposure_program":"Exposure program","exposure_compensation":"Exposure compensation","metering_mode":"Metering mode","flash":"Flash","white_balance":"White balance","latitude":"Latitude","longitude":"Longitude","altitude":"Altitude"},"status":{"loading":"Loading...","no_exif":"No EXIF available","library_missing":"EXIF library not loaded","image_source_missing":"Image source unavailable","unavailable":"EXIF unavailable (blocked by CORS or missing metadata)","flag_unavailable":"EXIF unavailable"}},"about":"About","changelog":"Changelog","links":"Links","link":"Link","friends":"Friends","friend":"Friend","timeline":"Timeline","shuoshuo":"Shuoshuo","bookmarks":"Bookmarks","site_uv":"VISITOR COUNT","site_pv":"TOTAL PAGE VIEWS","read_more":"Read more","wordcount":"Words","min2read":"Mins","status":"Status","runtime":"Blog up for","days":"days","hours":"hrs","minutes":"Min","seconds":"Sec","optimized_by":"and Optimized by Evan","rights":"All Rights Reserved","site_posts":"%s posts in total","site_wordcount":"%s words in total","copyright":{"author":"Author","title":"Title","link":"Link","create_time":"Created at","update_time":"Updated at","license_title":"License","license_content":"This work is licensed under %s.","all_rights_reserved":"All Rights Reserved &#169; %s","public_domain":"This work is in the public domain."},"ago":{"second":"%s seconds ago","minute":"%s minutes ago","hour":"%s hours ago","day":"%s days ago","week":"%s weeks ago","month":"%s months ago","year":"%s years ago"},"create_time":"Created","update_time":"Updated","expired":"This post is written %s days ago, and the content may not be up to date."};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+
+<meta name="color-scheme" content="light dark">
+<style>html.light{color-scheme:light only}html.dark{color-scheme:dark only}</style>
+<script>
+(function(){
+  if (window.__EM_SAFARI_THEME__) return;
+  window.__EM_SAFARI_THEME__ = true;
+  const mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  if (!mq) return;
+  const syncBodyAndScheme = (isDark) => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", isDark);
+    root.classList.toggle("light", !isDark);
+    root.style.colorScheme = isDark ? "dark only" : "light only";
+    if (document.body) {
+      document.body.classList.toggle("dark-mode", isDark);
+      document.body.classList.toggle("light-mode", !isDark);
+    }
+  };
+  syncBodyAndScheme(document.documentElement.classList.contains("dark"));
+  mq.addEventListener("change", (e) => {
+    const wantDark = !!e.matches;
+    const isCurrentlyDark = document.documentElement.classList.contains("dark");
+    if (wantDark !== isCurrentlyDark) {
+      const btn = document.querySelector(".tool-dark-light-toggle");
+      if (btn) btn.click();
+      else syncBodyAndScheme(wantDark);
+    }
+  });
+})();
+</script>
+<meta name="generator" content="Hexo 7.2.0">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/Chillax/Chillax-Variable.woff2" crossorigin>
+<style id="em-page-guard">
+/* Immediate full-bleed anti-FOUC shell before page-specific CSS arrives on Swup or cold load */
+.main-content-body:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),
+.main-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),
+.page-template-container:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page),
+.page-template-content:has(#about-3d-realm, #folio-room, #vhs-archive, #fl-page, #em-cats-page, #em-tags-page) {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+.page-template-container:has(#em-cats-page, #em-tags-page) > .page-title-header,
+.page-template-container:has(#em-cats-page) > .category-list-content,
+.page-template-container:has(#em-tags-page) > .tagcloud-content,
+.page-template-content:has(#about-3d-realm) > h1:first-child,
+.page-template-content:has(#folio-room) > h1:first-child,
+.page-template-content:has(#vhs-archive) > h1:first-child,
+.main-content-container:has(#folio-room) .main-content-footer,
+.main-content-container:has(#vhs-archive) .main-content-footer {
+  display: none !important;
+}
+#about-3d-realm, #folio-room, #vhs-archive {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+#about-3d-realm {
+  background: radial-gradient(ellipse at 50% 42%, #2a4c8c 0%, #1c3464 52%, #122142 100%);
+}
+html.dark #about-3d-realm, body.dark-mode #about-3d-realm {
+  background: radial-gradient(ellipse at 50% 42%, #13141a 0%, #0a0b0e 52%, #050507 100%);
+}
+#folio-room, #vhs-archive {
+  height: 100dvh;
+  background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f7f8fb 100%);
+}
+html.dark #folio-room, body.dark-mode #folio-room,
+html.dark #vhs-archive, body.dark-mode #vhs-archive {
+  background: #010205;
+}
+#about-3d-realm .realm-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 460px;
+  overflow: hidden;
+}
+/* Strictly hide unstyled inner markup until CSS + assets + first frame are ready */
+#about-3d-realm:not(.is-ready) .realm-stage > :not(.realm-loader),
+#about-3d-realm:not(.is-ready) > .realm-digest,
+#folio-room:not(.is-ready) > :not(.em-page-loader),
+#vhs-archive:not(.is-ready) > :not(.em-page-loader) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#about-3d-realm.is-ready .realm-stage > :not(.realm-loader),
+#about-3d-realm.is-ready > .realm-digest,
+#folio-room.is-ready > :not(.em-page-loader),
+#vhs-archive.is-ready > :not(.em-page-loader) {
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+   Unified Minimalist Monochrome ELECMARK Wordmark Loader (All Menu Pages)
+   Dark Mode: pure #000 background + pure #fff fill
+   Light Mode: pure #fff background + pure #000 fill
+   Only ELECMARK progress fill + small centered percentage number below!
+   ============================================================================ */
+.realm-loader,
+.em-page-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  --p: 0%;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Chillax-Variable", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+.em-page-loader.is-fixed {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 99990;
+}
+/* Hide Redefine's legacy gray text preloader on all menu pages that use the minimalist ELECMARK loader */
+body:has(.realm-loader, .em-page-loader) .preloader {
+  display: none !important;
+}
+.preloader {
+  position: fixed !important;
+  inset: 0 0 -220px 0 !important;
+  width: 100vw !important;
+  height: auto !important;
+  min-height: 100lvh !important;
+  padding-bottom: 220px !important;
+}
+html.dark .preloader,
+body.dark-mode .preloader {
+  background-color: #000000 !important;
+}
+html.dark .realm-loader, body.dark-mode .realm-loader,
+html.dark .em-page-loader, body.dark-mode .em-page-loader {
+  background: #000000;
+  color: #ffffff;
+}
+.realm-loader.is-done,
+.em-page-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.50s;
+}
+.em-wm-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(760px, 84vw);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), filter 0.46s ease, opacity 0.40s ease;
+}
+.realm-loader.is-done .em-wm-stage,
+.em-page-loader.is-done .em-wm-stage {
+  transform: scale(1.65);
+  filter: blur(6px);
+  opacity: 0;
+}
+.em-wm-svg-wrap {
+  width: 100%;
+  user-select: none;
+}
+.em-wm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.em-wm-txt {
+  font-family: "Chillax-Variable", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 132px;
+  font-weight: 550;
+  font-variation-settings: "wght" 550;
+  letter-spacing: 0.04em;
+}
+.em-wm-fill {
+  fill: #000000;
+}
+html.dark .em-wm-fill,
+body.dark-mode .em-wm-fill {
+  fill: #ffffff;
+}
+.em-wm-stroke-flood {
+  flood-color: #000000;
+  flood-opacity: 0.16;
+}
+html.dark .em-wm-stroke-flood,
+body.dark-mode .em-wm-stroke-flood {
+  flood-color: #ffffff;
+  flood-opacity: 0.22;
+}
+/* Monochrome fallback if any page still references gradient stop classes */
+.em-wm-s1, .em-wm-s2, .em-wm-s3 { stop-color: #000000; }
+html.dark .em-wm-s1, html.dark .em-wm-s2, html.dark .em-wm-s3,
+body.dark-mode .em-wm-s1, body.dark-mode .em-wm-s2, body.dark-mode .em-wm-s3 { stop-color: #ffffff; }
+/* Strip legacy horizontal bar, title, and status text completely */
+.em-wm-bar,
+.em-wm-left,
+.em-wm-title,
+.em-wm-status {
+  display: none !important;
+}
+.em-wm-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.em-wm-pct {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  color: rgba(0, 0, 0, 0.52);
+}
+html.dark .em-wm-pct,
+body.dark-mode .em-wm-pct {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* Global Swup Top Progress Bar (clean monochrome) */
+#em-route-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0;
+  background: #000000;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+html.dark #em-route-bar,
+body.dark-mode #em-route-bar {
+  background: #ffffff;
+}
+#em-route-bar.is-active {
+  opacity: 1;
+}
+@keyframes em-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .realm-loader, .em-page-loader, #em-route-bar {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+<script>
+(function(){
+  if (window.__EM_PAGE_GUARD__) return;
+  window.__EM_PAGE_GUARD__ = true;
+
+  // Wait for a page-scoped stylesheet link to finish loading (prevents FOUC on Swup swaps)
+  window.__EM_WAIT_CSS__ = function(hrefSubstr, maxWaitMs) {
+    var limit = maxWaitMs || 3200;
+    return new Promise(function(resolve) {
+      var links = Array.prototype.slice.call(document.querySelectorAll('link[rel="stylesheet"]'));
+      var link = null;
+      for (var i = links.length - 1; i >= 0; i--) {
+        if ((links[i].getAttribute('href') || '').indexOf(hrefSubstr) !== -1) {
+          link = links[i];
+          break;
+        }
+      }
+      if (!link) return resolve();
+      try {
+        if (link.sheet && link.sheet.cssRules && link.sheet.cssRules.length > 0) return resolve();
+      } catch (e) {
+        if (link.sheet) return resolve();
+      }
+      var done = false;
+      var finish = function() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        link.removeEventListener('load', finish);
+        link.removeEventListener('error', finish);
+        resolve();
+      };
+      var timer = setTimeout(finish, limit);
+      link.addEventListener('load', finish);
+      link.addEventListener('error', finish);
+    });
+  };
+
+  // Unified ELECMARK Aurora Wordmark Progress Controller shared by About / Portfolio / Timeline
+  window.__EM_SET_LOADER_PROGRESS__ = function(loaderEl, pct, text) {
+    if (!loaderEl) return;
+    var p = Math.max(0, Math.min(100, Math.round(pct)));
+    loaderEl.style.setProperty('--p', p + '%');
+    var clipRect = loaderEl.querySelector('.em-wm-clip-rect');
+    if (clipRect) {
+      var fillW = 0;
+      if (p >= 100) {
+        fillW = 920;
+      } else if (p > 0) {
+        var bx = 52, bw = 816;
+        try {
+          var txt = loaderEl.querySelector('.em-wm-txt');
+          if (txt && txt.getBBox) {
+            var bb = txt.getBBox();
+            if (bb && bb.width > 20) { bx = bb.x - 2; bw = bb.width + 4; }
+          }
+        } catch (e) {}
+        fillW = bx + (bw * p) / 100;
+      }
+      clipRect.setAttribute('width', fillW.toFixed(1));
+    }
+    var pctEl = loaderEl.querySelector('[data-ul-pct]');
+    if (pctEl) pctEl.textContent = p + '%';
+    var stEl = loaderEl.querySelector('[data-ul-status]');
+    if (stEl && text) stEl.textContent = text;
+  };
+
+  window.__EM_CREATE_LOADER__ = function(loaderEl, opts) {
+    var cfg = opts || {};
+    var tasks = new Map();
+    var shown = 0;
+    var done = false;
+    var raf = 0;
+    var stages = cfg.stages || [];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function computeRaw() {
+      var totalW = 0, doneW = 0;
+      tasks.forEach(function(t) { totalW += t.w; doneW += t.w * t.r; });
+      return totalW > 0 ? doneW / totalW : 0;
+    }
+    function pickStatus(pct) {
+      var msg = cfg.defaultStatus || '正在加载资源…';
+      for (var i = 0; i < stages.length; i++) {
+        if (pct >= stages[i][0]) msg = stages[i][1];
+      }
+      return msg;
+    }
+    function tick() {
+      if (done || (loaderEl && !loaderEl.isConnected)) return;
+      var raw = computeRaw() * 99;
+      var target = Math.max(shown, raw);
+      shown += (target - shown) * 0.24;
+      if (target - shown < 0.25) shown = target;
+      window.__EM_SET_LOADER_PROGRESS__(loaderEl, shown, pickStatus(shown));
+      raf = requestAnimationFrame(tick);
+    }
+    if (loaderEl) raf = requestAnimationFrame(tick);
+
+    return {
+      addTask: function(id, weight) {
+        if (!tasks.has(id)) tasks.set(id, { w: weight || 10, r: 0 });
+      },
+      setTask: function(id, ratio) {
+        var t = tasks.get(id);
+        if (!t) return;
+        t.r = Math.max(t.r, Math.min(1, Number(ratio) || 0));
+      },
+      finish: function(readyText, onReveal) {
+        if (done) return Promise.resolve();
+        done = true;
+        cancelAnimationFrame(raf);
+        window.__EM_SET_LOADER_PROGRESS__(loaderEl, 100, readyText || cfg.readyStatus || '加载完成');
+        var delay = reduce ? 20 : 150;
+        return new Promise(function(resolve) {
+          setTimeout(function() {
+            if (typeof onReveal === 'function') onReveal();
+            if (loaderEl) loaderEl.classList.add('is-done');
+            resolve();
+          }, delay);
+        });
+      },
+      dispose: function() {
+        done = true;
+        cancelAnimationFrame(raf);
+      }
+    };
+  };
+
+  // Global Swup top route progress shimmer
+  var bar = null, trickle = null, pct = 0;
+  function ensureBar() {
+    if (bar && bar.isConnected) return bar;
+    bar = document.getElementById('em-route-bar');
+    if (!bar && document.body) {
+      bar = document.createElement('div');
+      bar.id = 'em-route-bar';
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+  function startRouteBar() {
+    var el = ensureBar();
+    if (!el) return;
+    clearInterval(trickle);
+    pct = 18;
+    el.classList.add('is-active');
+    el.style.width = pct + '%';
+    trickle = setInterval(function() {
+      pct = Math.min(86, pct + (88 - pct) * 0.16);
+      el.style.width = pct.toFixed(1) + '%';
+    }, 180);
+  }
+  function finishRouteBar() {
+    var el = ensureBar();
+    clearInterval(trickle);
+    if (!el) return;
+    el.style.width = '100%';
+    setTimeout(function() {
+      el.classList.remove('is-active');
+      setTimeout(function() {
+        if (!el.classList.contains('is-active')) el.style.width = '0%';
+      }, 280);
+    }, 160);
+  }
+  // Replay Redefine's native "Pu Dianheng's blog" preloader every time user navigates back to Home (/) via Swup
+  var homePreActive = false, homePreAnimDone = false, homePreSwapped = false;
+  var homePreHideTimer = 0, homePreFailTimer = 0, homePreTl = null;
+  function normRoutePath(u) {
+    try { return new URL(u || '', location.origin).pathname.replace(/index\.html$/, ''); }
+    catch (e) { return String(u || '').split(/[?#]/)[0].replace(/index\.html$/, ''); }
+  }
+  function isHomeRoute(u) {
+    var p = normRoutePath(u);
+    return p === '/' || p === '';
+  }
+  function cancelHomePreloader() {
+    homePreActive = false;
+    homePreAnimDone = false;
+    homePreSwapped = false;
+    clearTimeout(homePreHideTimer);
+    clearTimeout(homePreFailTimer);
+    if (homePreTl && typeof homePreTl.pause === 'function') {
+      try { homePreTl.pause(); } catch (e) {}
+    }
+    homePreTl = null;
+    var pre = document.querySelector('.preloader');
+    if (pre) {
+      pre.style.opacity = '0';
+      pre.style.pointerEvents = 'none';
+      pre.style.display = 'none';
+    }
+  }
+  function tryHideHomePreloader(force) {
+    if (!homePreActive && !force) return;
+    if (!force && (!homePreAnimDone || !homePreSwapped)) return;
+    homePreActive = false;
+    clearTimeout(homePreFailTimer);
+    var pre = document.querySelector('.preloader');
+    if (!pre) return;
+    pre.style.opacity = '0';
+    pre.style.pointerEvents = 'none';
+    clearTimeout(homePreHideTimer);
+    homePreHideTimer = setTimeout(function() {
+      if (!homePreActive) pre.style.display = 'none';
+    }, 260);
+  }
+  function playHomePreloader() {
+    var pre = document.querySelector('.preloader');
+    if (!pre) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    clearTimeout(homePreHideTimer);
+    clearTimeout(homePreFailTimer);
+    if (homePreTl && typeof homePreTl.pause === 'function') {
+      try { homePreTl.pause(); } catch (e) {}
+    }
+    homePreActive = true;
+    homePreAnimDone = false;
+    homePreSwapped = false;
+
+    // Sync background & ink color with CURRENT Light / Dark mode (pure #000 / #fff!)
+    var isDark = document.documentElement.classList.contains('dark') || (document.body && document.body.classList.contains('dark-mode'));
+    document.documentElement.style.setProperty('--preloader-background-color', isDark ? '#000000' : '#ffffff');
+    document.documentElement.style.setProperty('--preloader-text-color', isDark ? '#ffffff' : '#000000');
+
+    // Ensure .ml13 letters are wrapped cleanly
+    var ml = pre.querySelector('.ml13');
+    if (ml && !ml.querySelector('.letter')) {
+      var words = (ml.textContent || "Pu Dianheng's blog").trim().split(' ');
+      ml.innerHTML = '';
+      words.forEach(function(w) {
+        if (!w) return;
+        var ws = document.createElement('span');
+        ws.className = 'word';
+        var chars = '';
+        for (var ci = 0; ci < w.length; ci++) chars += '<span class="letter">' + w.charAt(ci) + '</span>';
+        ws.innerHTML = chars;
+        ml.appendChild(ws);
+        ml.appendChild(document.createTextNode(' '));
+      });
+    }
+
+    var letters = pre.querySelectorAll('.ml13 .letter');
+    if (window.anime && letters.length) {
+      try { window.anime.remove(letters); } catch (e) {}
+    }
+    for (var i = 0; i < letters.length; i++) {
+      letters[i].style.opacity = '0';
+      letters[i].style.transform = 'translateY(20px)';
+      letters[i].style.filter = 'blur(5px)';
+    }
+
+    pre.style.transition = 'opacity 0.24s ease-in-out';
+    pre.style.display = 'flex';
+    pre.style.pointerEvents = 'auto';
+    pre.style.opacity = '1';
+
+    if (window.anime && letters.length) {
+      homePreTl = window.anime.timeline({ loop: false })
+        .add({
+          targets: letters,
+          translateY: [20, 0],
+          translateZ: 0,
+          opacity: [0, 1],
+          filter: ['blur(5px)', 'blur(0px)'],
+          easing: 'easeOutExpo',
+          duration: 1000,
+          delay: function(el, idx) { return 120 + 18 * idx; }
+        })
+        .add({
+          targets: letters,
+          translateY: [0, -20],
+          opacity: [1, 0],
+          filter: ['blur(0px)', 'blur(5px)'],
+          easing: 'easeInExpo',
+          duration: 850,
+          delay: function(el, idx) { return 14 * idx; },
+          complete: function() {
+            homePreAnimDone = true;
+            tryHideHomePreloader(false);
+          }
+        }, '-=540');
+    } else {
+      setTimeout(function() {
+        homePreAnimDone = true;
+        tryHideHomePreloader(false);
+      }, 650);
+    }
+
+    homePreFailTimer = setTimeout(function() { tryHideHomePreloader(true); }, 3400);
+  }
+
+  // Auto-run lightweight monochrome ELECMARK loader on menu pages without custom 3D loaders (Tags, Categories)
+  function createGlobalMenuLoader() {
+    var existing = document.getElementById('em-menu-global-loader');
+    if (existing) existing.remove();
+    var div = document.createElement('div');
+    div.id = 'em-menu-global-loader';
+    div.className = 'em-page-loader is-fixed';
+    div.setAttribute('data-em-auto-loader', '1');
+    div.setAttribute('role', 'status');
+    div.setAttribute('aria-live', 'polite');
+    div.setAttribute('aria-label', '正在加载');
+    div.innerHTML =
+      '<div class="em-wm-stage">' +
+        '<div class="em-wm-svg-wrap" aria-hidden="true">' +
+          '<svg class="em-wm-svg" viewBox="0 0 920 156" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<filter id="em-wm-hol-menu" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">' +
+                '<feMorphology in="SourceAlpha" operator="dilate" radius="1.45" result="dil"/>' +
+                '<feComposite in="dil" in2="SourceAlpha" operator="out" result="ring"/>' +
+                '<feFlood class="em-wm-stroke-flood" result="col"/>' +
+                '<feComposite in="col" in2="ring" operator="in"/>' +
+              '</filter>' +
+              '<clipPath id="em-wm-clip-menu"><rect class="em-wm-clip-rect" x="0" y="0" width="0" height="156"/></clipPath>' +
+            '</defs>' +
+            '<text class="em-wm-txt" x="460" y="122" text-anchor="middle" fill="#000" filter="url(#em-wm-hol-menu)">ELECMARK</text>' +
+            '<text class="em-wm-txt em-wm-fill" x="460" y="122" text-anchor="middle" clip-path="url(#em-wm-clip-menu)">ELECMARK</text>' +
+          '</svg>' +
+        '</div>' +
+        '<div class="em-wm-pct" data-ul-pct>0%</div>' +
+      '</div>';
+    document.body.appendChild(div);
+    return div;
+  }
+  function isAutoLoaderRoute(u) {
+    var p = normRoutePath(u).toLowerCase();
+    return p === '/tags' || p.indexOf('/tags/') === 0 || p === '/categories' || p.indexOf('/categories/') === 0;
+  }
+  function runAutoMenuLoader(el) {
+    el = el || document.querySelector('.em-page-loader[data-em-auto-loader="1"]');
+    if (!el || el.dataset.emStarted === '1') return;
+    // Hoist fixed loader directly to <body> so Swup transforms never trap its 100dvh viewport box!
+    if (el.classList.contains('is-fixed') && el.parentNode !== document.body && document.body) {
+      document.body.appendChild(el);
+    }
+    el.dataset.emStarted = '1';
+    function finishEl() {
+      if (!el.isConnected) return;
+      window.__EM_SET_LOADER_PROGRESS__(el, 100);
+      el.classList.add('is-done');
+      setTimeout(function() {
+        if (el.isConnected) el.remove();
+      }, 540);
+    }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      finishEl();
+      return;
+    }
+    var start = performance.now();
+    var dur = 380;
+    var hardCap = setTimeout(finishEl, 1200);
+    function step(now) {
+      if (!el.isConnected) { clearTimeout(hardCap); return; }
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      var p = Math.round(eased * 100);
+      window.__EM_SET_LOADER_PROGRESS__(el, p);
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        clearTimeout(hardCap);
+        setTimeout(finishEl, 90);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { runAutoMenuLoader(); });
+  } else {
+    runAutoMenuLoader();
+  }
+
+  function bindSwup(sw) {
+    if (!sw || !sw.hooks || sw.__EM_ROUTE_BAR_BOUND__) return;
+    sw.__EM_ROUTE_BAR_BOUND__ = true;
+    sw.hooks.on('visit:start', function(visit) {
+      startRouteBar();
+      var oldMenuLoader = document.getElementById('em-menu-global-loader');
+      if (oldMenuLoader) oldMenuLoader.remove();
+      var toUrl = visit && visit.to && visit.to.url;
+      var fromUrl = (visit && visit.from && visit.from.url) || location.pathname;
+      if (toUrl && isHomeRoute(toUrl) && !isHomeRoute(fromUrl)) {
+        playHomePreloader();
+      } else {
+        if (homePreActive) cancelHomePreloader();
+        if (toUrl && isAutoLoaderRoute(toUrl)) {
+          runAutoMenuLoader(createGlobalMenuLoader());
+        }
+      }
+    });
+    sw.hooks.on('content:replace', function() {
+      var el = ensureBar();
+      if (el) el.style.width = '92%';
+      // Remove duplicate inline auto-loader if global Swup transition loader is already running
+      var globalL = document.getElementById('em-menu-global-loader');
+      if (globalL) {
+        document.querySelectorAll('.em-page-loader[data-em-auto-loader="1"]').forEach(function(n) {
+          if (n !== globalL) n.remove();
+        });
+      } else {
+        runAutoMenuLoader();
+      }
+    });
+    sw.hooks.on('page:view', function() {
+      finishRouteBar();
+      if (!document.getElementById('em-menu-global-loader')) runAutoMenuLoader();
+      if (homePreActive) {
+        homePreSwapped = true;
+        tryHideHomePreloader(false);
+      }
+    });
+    sw.hooks.on('visit:end', function() {
+      finishRouteBar();
+      if (homePreActive) {
+        homePreSwapped = true;
+        tryHideHomePreloader(false);
+      }
+    });
+  }
+  window.addEventListener('redefine:swup:ready', function(ev) {
+    if (ev && ev.detail && ev.detail.swup) bindSwup(ev.detail.swup);
+  });
+  if (window.swup) bindSwup(window.swup);
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.swup) bindSwup(window.swup);
+  });
+})();
+</script>
+
+<link rel="stylesheet" href="/css/kresna-posts.css?v=20261224b">
+<style id="em-glass-surface-css">
+/* ============================================================================
+   Global Unified Accent Token — Apple Liquid Blue (Light #0071E3 / Dark #409CFF)
+   ============================================================================ */
+:root {
+  --em-accent: #0071E3;
+  --em-accent-rgb: 0, 113, 227;
+  --em-accent-soft: rgba(0, 113, 227, 0.12);
+  --em-accent-border: rgba(0, 113, 227, 0.28);
+  --em-drawer-icon: rgba(15, 23, 42, 0.56);
+}
+html.dark, body.dark-mode {
+  --em-accent: #409CFF;
+  --em-accent-rgb: 64, 156, 255;
+  --em-accent-soft: rgba(64, 156, 255, 0.18);
+  --em-accent-border: rgba(64, 156, 255, 0.34);
+  --em-drawer-icon: rgba(226, 232, 240, 0.65);
+  --primary-color: #409CFF;
+}
+/* ============================================================================
+   React Bits <GlassSurface /> & <GlassGroup /> Core Structural CSS
+   ============================================================================ */
+:where([data-glass], .glass-surface, .glass-group) {
+  position: relative;
+}
+:where([data-glass-managed="1"]) {
+  overflow: visible !important;
+}
+.glass-surface__stage {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  contain: layout;
+  pointer-events: none;
+}
+.glass-surface__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+}
+.em-gs-inner {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  pointer-events: none;
+  will-change: transform;
+}
+[data-glass-managed="1"] > :not(.glass-surface__stage):not(.em-gs-pill) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Strip legacy flat CSS glass backgrounds/shadows on WebGL2 GlassSurface-managed shells & pills
+   so ONLY the authentic React Bits WebGL2 shader renders the glass + refraction + rim light! */
+body .navbar-container .navbar-content .left[data-glass-managed="1"],
+body .navbar-container .navbar-content .right .desktop .navbar-list[data-glass-managed="1"],
+.realm-dock[data-glass-managed="1"],
+.folio-mode-switch[data-glass-managed="1"],
+.em-pill[data-glass-managed="1"],
+body .navbar-container .navbar-drawer[data-glass-managed="1"] {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body .navbar-container .navbar-drawer[data-glass-managed="1"]::before,
+body .navbar-container .navbar-drawer[data-glass-managed="1"]::after {
+  display: none !important;
+}
+
+/* ============================================================================
+   React Bits / iOS 26 Liquid Glass Tab Bar (Icon Above Label + Detached Orbs!)
+   ============================================================================ */
+body .navbar-container {
+  padding: 14px 12px 0 !important;
+}
+body.navbar-shrink .navbar-container {
+  padding-top: 10px !important;
+}
+body .navbar-container .navbar-content,
+body .navbar-container .navbar-content.has-home-banner,
+html.is-animating body .navbar-container .transition-navbar {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 10px !important;
+  border-radius: 0 !important;
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.navbar-shrink .navbar-container .navbar-content {
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Detached Left Circular Logo Glass Orb */
+body .navbar-container .navbar-content .left {
+  width: 58px !important;
+  height: 58px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+}
+body .navbar-container .navbar-content .left::after {
+  display: none !important;
+}
+body .navbar-container .navbar-content .left .logo-image {
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+}
+
+/* Right flex row holding Main Tab Bar Capsule + Detached Search & Menu Orbs */
+body .navbar-container .navbar-content .right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+body .navbar-container .navbar-content .right .desktop {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Main Liquid Glass Tab Bar Capsule (Icon on Top, Pure Chinese Label Below) */
+body .navbar-container .navbar-content .right .desktop .navbar-list {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  height: 60px !important;
+  padding: 4px 5px !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  list-style: none !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 52px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-width: 78px !important;
+  height: 52px !important;
+  padding: 0 13px !important;
+  border-radius: 9999px !important;
+  text-decoration: none !important;
+  color: rgba(15, 23, 42, 0.72) !important;
+  transition: color 180ms ease, transform 140ms ease !important;
+}
+html.dark body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a,
+body.dark-mode body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a {
+  color: rgba(241, 245, 249, 0.74) !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a i {
+  font-size: 1.10rem !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  opacity: 0.94 !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a .em-tab-lbl {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.02em !important;
+  white-space: nowrap !important;
+}
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible),
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible) i,
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:is(.active, :hover, :focus-visible) .em-tab-lbl,
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:hover > a,
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:hover > a i,
+html body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item:hover > a .em-tab-lbl {
+  color: var(--em-accent) !important;
+  opacity: 1 !important;
+}
+/* Unified Apple Liquid Blue on Drawer active/hover items */
+body .navbar-container .navbar-drawer .drawer-navbar-list > li > a:is(.active, :hover, :focus-visible),
+body .navbar-container .navbar-drawer .drawer-navbar-list > li > a:is(.active, :hover, :focus-visible) span {
+  color: var(--em-accent) !important;
+}
+body .navbar-container .navbar-drawer .drawer-navbar-list > li > a i {
+  color: var(--em-drawer-icon) !important;
+}
+body .navbar-container .navbar-drawer .drawer-navbar-list > li > a:is(.active, :hover, :focus-visible) i {
+  background: var(--em-accent-soft) !important;
+  color: var(--em-accent) !important;
+}
+body .navbar-container .navbar-content .right .desktop .navbar-list .navbar-item > a:active {
+  transform: scale(0.95) !important;
+}
+
+/* Detached Circular Search Orb & Menu Orb (visible on ALL viewports!) */
+body .navbar-container .navbar-content .right .mobile {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+body .navbar-container .navbar-content .right .mobile .icon-item.search,
+body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 58px !important;
+  height: 58px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  font-size: 1.15rem !important;
+  color: #0f172a !important;
+  cursor: pointer !important;
+  flex-shrink: 0;
+}
+html.dark body .navbar-container .navbar-content .right .mobile .icon-item.search,
+html.dark body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar,
+body.dark-mode body .navbar-container .navbar-content .right .mobile .icon-item.search,
+body.dark-mode body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  color: #f8fafc !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body .navbar-container .navbar-content .right .mobile .icon-item.search:hover,
+  html body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar:hover {
+    color: var(--em-accent) !important;
+  }
+}
+html body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+  color: var(--em-accent) !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before,
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after {
+  background: currentColor !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle {
+  width: 18px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: currentColor !important;
+}
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle {
+  background: transparent !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before,
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after {
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: currentColor !important;
+}
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before { top: -6px !important; }
+body .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after { bottom: -6px !important; }
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::before { transform: translateY(6px) rotate(45deg) !important; }
+body.navbar-drawer-show .navbar-container .navbar-content .right .mobile .navbar-bar .navbar-bar-middle::after { transform: translateY(-6px) rotate(-45deg) !important; }
+
+/* Popover drawer sits cleanly under the Tab Bar without locking body scroll (ZERO scrollbar shift!) */
+body.navbar-drawer-show {
+  overflow: visible !important;
+}
+body .navbar-container .navbar-drawer {
+  top: 84px !important;
+}
+body .navbar-container .navbar-drawer[data-glass-lite="panel"]::before,
+body .navbar-container .navbar-drawer[data-glass-lite="panel"]::after {
+  display: none !important;
+}
+body .navbar-container .navbar-drawer .drawer-navbar-list {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 2px 2px 6px !important;
+}
+/* Separate bottom-right floating tools into distinct circular Liquid Glass orbs */
+body .side-tools-container .visible-tools-list,
+body .side-tools-container .hidden-tools-list {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+body .side-tools-container .hidden-tools-list {
+  margin-bottom: 10px !important;
+}
+body .side-tools-container .right-bottom-tools {
+  border-radius: 9999px !important;
+  margin: 0 !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+@media (min-width: 769px) {
+  body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
+    display: none !important;
+  }
+}
+
+/* Mobile Portrait (<=768px): Keep Circular Avatar Orb + Search Orb + 3-bar Menu Orb; all nav links live inside 3-bar drawer! */
+@media (max-width: 768px) {
+  body .navbar-container {
+    padding: 10px 12px 0 !important;
+  }
+  body .navbar-container .navbar-content,
+  body .navbar-container .navbar-content.has-home-banner {
+    gap: 10px !important;
+  }
+  body .navbar-container .navbar-content .left {
+    display: inline-flex !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+  body .navbar-container .navbar-content .left .logo-image {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  body .navbar-container .navbar-content .right {
+    gap: 10px !important;
+  }
+  body .navbar-container .navbar-content .right .desktop {
+    display: none !important;
+  }
+  body .navbar-container .navbar-content .right .mobile {
+    display: inline-flex !important;
+    gap: 10px !important;
+  }
+  body .navbar-container .navbar-content .right .mobile .icon-item.search,
+  body .navbar-container .navbar-content .right .mobile .icon-item.navbar-bar {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.02rem !important;
+  }
+  body .navbar-container .navbar-drawer {
+    top: 68px !important;
+  }
+  body .navbar-container .navbar-drawer .drawer-navbar-list > li.drawer-primary-only-mobile {
+    display: flex !important;
+  }
+}
+
+/* Strip legacy flat styles on standalone interactive GlassSurface capsule buttons */
+body .navbar-container .navbar-content .navbar-item.search[data-glass-managed="1"],
+body .navbar-container .navbar-content .mobile .icon-item.search[data-glass-managed="1"],
+body .navbar-container .navbar-content .mobile .icon-item.navbar-bar[data-glass-managed="1"],
+body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"],
+.em-pill a[data-glass-managed="1"],
+.realm-btn[data-glass-managed="1"],
+.proj-action-btn[data-glass-managed="1"],
+.game-filter-btn[data-glass-managed="1"],
+.folio-shelf-pill[data-glass-managed="1"],
+.folio-nav-btn[data-glass-managed="1"],
+.folio-btn-primary[data-glass-managed="1"],
+.folio-btn-ghost[data-glass-managed="1"],
+.vhs-index-btn[data-glass-managed="1"],
+.vhs-d-btn[data-glass-managed="1"],
+#vhs-index-close[data-glass-managed="1"],
+#vhs-detail-close[data-glass-managed="1"],
+.category-toggle[data-glass-managed="1"],
+body .markdown-body a.button[data-glass-managed="1"],
+body .paginator a.page-number[data-glass-managed="1"],
+body .paginator .extend[data-glass-managed="1"],
+body .article-tools-list li[data-glass-managed="1"],
+body .side-tools-container .right-bottom-tools[data-glass-managed="1"] {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+/* Disable legacy fake shine pseudo on .kr-cta-btn & .glass-lit on GlassSurface buttons */
+body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"]::before,
+[data-glass-managed="1"].glass-lit::before,
+[data-glass-managed="1"].glass-lit::after {
+  display: none !important;
+}
+/* Crisp adaptive ink contrast on GlassSurface-upgraded primary CTA pills */
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"],
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"] span,
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"] svg,
+html:not(.dark) .folio-btn-primary[data-glass-managed="1"],
+html:not(.dark) .vhs-d-btn[data-glass-managed="1"],
+html:not(.dark) body .paginator a.page-number[data-glass-managed="1"],
+html:not(.dark) body .paginator .extend[data-glass-managed="1"],
+html:not(.dark) body .side-tools-container .right-bottom-tools[data-glass-managed="1"],
+html:not(.dark) body .article-tools-list li[data-glass-managed="1"] {
+  color: #0f172a !important;
+  stroke: #0f172a !important;
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"],
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"] span,
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"] svg,
+html.dark .folio-btn-primary[data-glass-managed="1"],
+html.dark .vhs-d-btn[data-glass-managed="1"],
+html.dark body .paginator a.page-number[data-glass-managed="1"],
+html.dark body .paginator .extend[data-glass-managed="1"],
+html.dark body .side-tools-container .right-bottom-tools[data-glass-managed="1"],
+html.dark body .article-tools-list li[data-glass-managed="1"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"] span,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-managed="1"] svg {
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+}
+
+/* Gliding WebGL2 <GlassSurface /> Selection Pill inside Segmented Bars */
+[data-fg-bar="1"] {
+  position: relative;
+}
+.em-gs-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+.em-gs-pill.is-visible { opacity: 1; }
+.em-gs-pill.is-instant { transition: none !important; }
+
+[data-fg-bar="1"] > :not(.em-gs-pill):not(.glass-surface__stage) {
+  position: relative;
+  z-index: 2;
+}
+/* Remove flat active fills inside gliding bars so the WebGL2 GlassSurface capsule shines cleanly */
+body .navbar-container .navbar-content .right .desktop .navbar-list[data-fg-bar="1"] .navbar-item:not(.search) > a:is(.active, :focus-visible),
+body .navbar-container .navbar-content .right .desktop .navbar-list[data-fg-bar="1"] .navbar-item:not(.search):hover > a,
+.realm-dock[data-fg-bar="1"] .dock-chip.is-active,
+.realm-dock[data-fg-bar="1"] .dock-chip:hover,
+.folio-mode-switch[data-fg-bar="1"] .folio-mode-btn.is-active,
+.folio-mode-switch[data-fg-bar="1"] .folio-mode-btn:hover,
+.folio-chips[data-fg-bar="1"] .folio-chip.is-active,
+.folio-chips[data-fg-bar="1"] .folio-chip:hover,
+.paginator[data-fg-bar="1"] .page-number.current,
+.paginator[data-fg-bar="1"] .page-number:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.realm-dock[data-fg-bar="1"] .dock-chip.is-active,
+.realm-dock[data-fg-bar="1"] .dock-chip:hover { color: var(--realm-text) !important; }
+.realm-dock[data-fg-bar="1"] .dock-chip.is-active .dock-chip-dot { background: var(--chip-color, var(--realm-accent)) !important; }
+.folio-mode-switch[data-fg-bar="1"] .folio-mode-btn.is-active,
+.folio-mode-switch[data-fg-bar="1"] .folio-mode-btn:hover,
+.folio-chips[data-fg-bar="1"] .folio-chip.is-active,
+.folio-chips[data-fg-bar="1"] .folio-chip:hover { color: var(--ink) !important; }
+html:not(.dark) .paginator[data-fg-bar="1"] .page-number.current { color: #0f172a !important; font-weight: 700; }
+html.dark .paginator[data-fg-bar="1"] .page-number.current,
+body.dark-mode .paginator[data-fg-bar="1"] .page-number.current { color: #ffffff !important; font-weight: 700; }
+
+/* ============================================================================
+   GPU-Composited Native CSS Liquid Glass (A1: Full-Site 240fps Zero-Readback!)
+   ============================================================================ */
+[data-glass-lite="shell"],
+[data-glass-lite="orb"],
+[data-glass-lite="pill"],
+[data-glass-lite="panel"] {
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(244, 249, 255, 0.56) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    inset 0 1.4px 0.6px rgba(255, 255, 255, 0.96),
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.12),
+    0 8px 24px -8px rgba(15, 23, 42, 0.18) !important;
+  animation: none !important;
+}
+[data-glass-lite="orb"],
+[data-glass-lite="pill"] {
+  transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease, color 180ms ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-glass-lite="orb"]:hover,
+  body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+    transform: scale(1.06) !important;
+    translate: none !important;
+    scale: none !important;
+    border-color: rgba(255, 255, 255, 0.96) !important;
+    box-shadow:
+      inset 0 1.6px 0.8px #ffffff,
+      inset 0 -1.2px 0.8px rgba(var(--em-accent-rgb), 0.14),
+      0 12px 30px -8px rgba(15, 23, 42, 0.24) !important;
+  }
+}
+[data-glass-lite="orb"]:active,
+[data-glass-lite="pill"]:active {
+  transform: scale(0.93) !important;
+  translate: none !important;
+  scale: none !important;
+  transition: transform 90ms ease !important;
+}
+/* Gliding selection pill inside the Tab Bar shell (crisp specular crystal capsule, zero nested backdrop-filter) */
+.em-gs-pill[data-glass-lite="glide"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 246, 255, 0.72) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    inset 0 1.2px 0.6px #ffffff,
+    inset 0 -1px 0.6px rgba(var(--em-accent-rgb), 0.10),
+    0 4px 14px -4px rgba(15, 23, 42, 0.14) !important;
+}
+[data-glass-lite="panel"] {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.76) 100%) !important;
+  box-shadow:
+    inset 0 1.5px 0.6px rgba(255, 255, 255, 0.96),
+    inset 0 -1.2px 0.8px rgba(15, 23, 42, 0.12),
+    0 20px 50px -14px rgba(15, 23, 42, 0.28) !important;
+}
+html.dark [data-glass-lite="shell"],
+html.dark [data-glass-lite="orb"],
+html.dark [data-glass-lite="pill"],
+html.dark [data-glass-lite="panel"],
+body.dark-mode [data-glass-lite="shell"],
+body.dark-mode [data-glass-lite="orb"],
+body.dark-mode [data-glass-lite="pill"],
+body.dark-mode [data-glass-lite="panel"] {
+  background: linear-gradient(180deg, rgba(32, 34, 42, 0.62) 0%, rgba(16, 18, 24, 0.56) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.17) !important;
+  box-shadow:
+    inset 0 1.3px 0.6px rgba(255, 255, 255, 0.28),
+    inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.42),
+    0 10px 28px -8px rgba(0, 0, 0, 0.56) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.dark [data-glass-lite="orb"]:hover,
+  html.dark body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover,
+  body.dark-mode [data-glass-lite="orb"]:hover,
+  body.dark-mode .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow:
+      inset 0 1.5px 0.8px rgba(255, 255, 255, 0.40),
+      inset 0 -1.2px 0.8px rgba(0, 0, 0, 0.48),
+      0 14px 34px -8px rgba(0, 0, 0, 0.66) !important;
+  }
+}
+html.dark .em-gs-pill[data-glass-lite="glide"],
+body.dark-mode .em-gs-pill[data-glass-lite="glide"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.10) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1.1px 0.5px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.08),
+    0 4px 14px -4px rgba(0, 0, 0, 0.38) !important;
+}
+html.dark [data-glass-lite="panel"],
+body.dark-mode [data-glass-lite="panel"] {
+  background: linear-gradient(165deg, rgba(28, 32, 44, 0.86) 0%, rgba(14, 16, 24, 0.82) 100%) !important;
+}
+/* Crisp icon contrast on bottom-right native GPU Liquid Glass orbs (overrides liquid.styl solid blue hover) */
+html:not(.dark) body .side-tools-container .right-bottom-tools[data-glass-lite="pill"] {
+  color: #0f172a !important;
+}
+html:not(.dark) body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+  color: var(--em-accent) !important;
+}
+html.dark body .side-tools-container .right-bottom-tools[data-glass-lite="pill"],
+body.dark-mode .side-tools-container .right-bottom-tools[data-glass-lite="pill"] {
+  color: #f8fafc !important;
+}
+html.dark body .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover,
+body.dark-mode .side-tools-container .right-bottom-tools[data-glass-lite="pill"]:hover {
+  color: var(--em-accent) !important;
+}
+[data-glass-lite].glass-lit::before,
+[data-glass-lite].glass-lit::after {
+  display: none !important;
+}
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+html:not(.dark) body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg,
+html:not(.dark) body .paginator a.page-number[data-glass-lite="pill"],
+html:not(.dark) body .paginator .extend[data-glass-lite="pill"] {
+  color: #0f172a !important;
+  stroke: #0f172a !important;
+}
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+html.dark body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg,
+html.dark body .paginator a.page-number[data-glass-lite="pill"],
+html.dark body .paginator .extend[data-glass-lite="pill"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"],
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] span,
+body.dark-mode .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"] svg {
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+}
+body .home-content-container .kr-post .kr-cta-btn[data-glass-lite="pill"]::before,
+#folio-room .folio-btn-primary[data-glass-lite="pill"]::before,
+#folio-room .folio-btn-ghost[data-glass-lite="pill"]::before,
+#folio-room .folio-btn-primary[data-glass-managed="1"]::before,
+#folio-room .folio-btn-ghost[data-glass-managed="1"]::before {
+  display: none !important;
+}
+html:not(.dark) #folio-room .folio-btn-primary[data-glass-lite="pill"],
+html:not(.dark) #folio-room .folio-btn-ghost[data-glass-lite="pill"] {
+  color: #0f172a !important;
+}
+html.dark #folio-room .folio-btn-primary[data-glass-lite="pill"],
+html.dark #folio-room .folio-btn-ghost[data-glass-lite="pill"],
+body.dark-mode #folio-room .folio-btn-primary[data-glass-lite="pill"],
+body.dark-mode #folio-room .folio-btn-ghost[data-glass-lite="pill"] {
+  color: #f8fafc !important;
+}
+#folio-room .folio-btn-ghost.is-saved[data-glass-lite="pill"] {
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.88), rgba(21, 128, 61, 0.82)) !important;
+  border-color: rgba(134, 239, 172, 0.55) !important;
+  color: #ffffff !important;
+}
+
+/* ============================================================================
+   Seamless Dynamic-Island Liquid Glass Search UI
+   ============================================================================ */
+/* Hide legacy Redefine search modal completely */
+body .search-pop-overlay { display: none !important; }
+
+/* Smoothly hand off the top Dynamic Island to the expanding Liquid Glass Search Pill */
+body.em-search-open .navbar-container .navbar-content {
+  opacity: 0 !important;
+  transform: scale(0.92) !important;
+  pointer-events: none !important;
+}
+
+.em-lgs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12px 12px 24px;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease, visibility 0s 320ms;
+}
+.em-lgs-overlay.is-mounted {
+  visibility: visible;
+}
+.em-lgs-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 220ms ease, visibility 0s 0s;
+}
+.em-lgs-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.24);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+html.dark .em-lgs-backdrop,
+body.dark-mode .em-lgs-backdrop {
+  background: rgba(3, 7, 18, 0.52);
+}
+.em-lgs-overlay.is-open .em-lgs-backdrop {
+  opacity: 1;
+}
+
+.em-lgs-dock {
+  position: relative;
+  z-index: 2;
+  width: min(640px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible !important;
+  pointer-events: none;
+}
+
+/* Piece #1: Seamless Expanding Search Capsule Bar */
+.em-lgs-bar {
+  position: relative;
+  width: min(280px, 86%);
+  height: 52px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 18px;
+  pointer-events: auto;
+  color: #0f172a;
+  transform: translateY(-2px) scale(0.96);
+  transition:
+    width 420ms cubic-bezier(0.22, 1.18, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+html.dark .em-lgs-bar,
+body.dark-mode .em-lgs-bar {
+  color: #f8fafc;
+}
+.em-lgs-overlay.is-open .em-lgs-bar {
+  width: 100%;
+  transform: translateY(0) scale(1);
+}
+.em-lgs-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 0.96rem;
+  color: var(--em-accent);
+  flex-shrink: 0;
+}
+.em-lgs-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: inherit;
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.em-lgs-input::placeholder {
+  color: rgba(15, 23, 42, 0.48);
+}
+html.dark .em-lgs-input::placeholder,
+body.dark-mode .em-lgs-input::placeholder {
+  color: rgba(241, 245, 249, 0.48);
+}
+.em-lgs-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.em-lgs-count {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--em-accent-soft);
+  color: var(--em-accent);
+}
+.em-lgs-clear,
+.em-lgs-close {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: background-color 160ms ease, opacity 160ms ease, transform 140ms ease;
+}
+.em-lgs-clear {
+  width: 28px;
+  height: 28px;
+  opacity: 0.56;
+  font-size: 0.92rem;
+}
+.em-lgs-clear:hover { opacity: 1; }
+.em-lgs-kbd {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.08);
+  color: rgba(15, 23, 42, 0.62);
+}
+html.dark .em-lgs-kbd,
+body.dark-mode .em-lgs-kbd {
+  background: rgba(255, 255, 255, 0.10);
+  color: rgba(241, 245, 249, 0.65);
+}
+.em-lgs-close {
+  width: 34px;
+  height: 34px;
+  font-size: 0.92rem;
+  background: rgba(15, 23, 42, 0.07);
+}
+html.dark .em-lgs-close,
+body.dark-mode .em-lgs-close {
+  background: rgba(255, 255, 255, 0.10);
+}
+.em-lgs-close:hover {
+  background: var(--em-accent-soft);
+  color: var(--em-accent);
+  transform: scale(1.06);
+}
+
+/* Piece #2: Seamlessly Unfolding Liquid Glass Search Results Panel (melts with Bar via GlassGroup merge=22!) */
+.em-lgs-panel {
+  position: relative;
+  width: 100%;
+  border-radius: 28px;
+  margin-top: -10px;
+  pointer-events: auto;
+  color: #0f172a;
+  transform-origin: top center;
+  transform: translateY(-18px) scale(0.95);
+  opacity: 0;
+  transition:
+    margin-top 420ms cubic-bezier(0.22, 1.18, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1.14, 0.36, 1),
+    opacity 240ms ease;
+}
+html.dark .em-lgs-panel,
+body.dark-mode .em-lgs-panel {
+  color: #f8fafc;
+}
+.em-lgs-overlay.is-open .em-lgs-panel {
+  margin-top: 14px;
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+.em-lgs-panel-clip {
+  position: relative;
+  z-index: 2;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.em-lgs-body {
+  max-height: min(64vh, 500px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+.em-lgs-body::-webkit-scrollbar {
+  width: 5px;
+}
+.em-lgs-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.em-lgs-body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+.em-lgs-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+.em-lgs-section + .em-lgs-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+html.dark .em-lgs-section + .em-lgs-section,
+body.dark-mode .em-lgs-section + .em-lgs-section {
+  border-top-color: rgba(255, 255, 255, 0.09);
+}
+.em-lgs-sec-label {
+  padding: 0 8px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.56;
+}
+.em-lgs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0 6px;
+}
+.em-lgs-chips-center {
+  justify-content: center;
+  margin-top: 14px;
+}
+.em-lgs-chip {
+  border: 1px solid var(--em-accent-border);
+  background: var(--em-accent-soft);
+  color: var(--em-accent);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.em-lgs-chip:hover {
+  transform: translateY(-1px);
+  background: rgba(var(--em-accent-rgb), 0.20);
+  border-color: rgba(var(--em-accent-rgb), 0.48);
+}
+.em-lgs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.em-lgs-item {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 16px;
+  text-decoration: none !important;
+  color: inherit;
+  border: 1px solid transparent;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.em-lgs-item:hover,
+.em-lgs-item.is-active {
+  background: var(--em-accent-soft);
+  border-color: var(--em-accent-border);
+}
+html.dark .em-lgs-item:hover,
+html.dark .em-lgs-item.is-active,
+body.dark-mode .em-lgs-item:hover,
+body.dark-mode .em-lgs-item.is-active {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.em-lgs-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.em-lgs-item-title {
+  font-size: 0.94rem;
+  font-weight: 650;
+  line-height: 1.38;
+  color: inherit;
+}
+.em-lgs-item-date {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  opacity: 0.52;
+}
+.em-lgs-item-snippet {
+  margin: 4px 0 0;
+  font-size: 0.80rem;
+  line-height: 1.5;
+  opacity: 0.72;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.em-lgs-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.em-lgs-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.07);
+  opacity: 0.78;
+}
+html.dark .em-lgs-tag,
+body.dark-mode .em-lgs-tag {
+  background: rgba(255, 255, 255, 0.10);
+}
+.em-lgs-mark {
+  background: var(--em-accent-soft);
+  color: var(--em-accent);
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 700;
+}
+.em-lgs-empty {
+  padding: 28px 16px;
+  text-align: center;
+}
+.em-lgs-empty-icon {
+  font-size: 1.85rem;
+  opacity: 0.45;
+  margin-bottom: 8px;
+}
+.em-lgs-empty-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.em-lgs-empty-sub {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+.em-lgs-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+html.dark .em-lgs-footer,
+body.dark-mode .em-lgs-footer {
+  border-top-color: rgba(255, 255, 255, 0.09);
+}
+.em-lgs-hints kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 0 2px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem;
+  background: rgba(15, 23, 42, 0.09);
+}
+html.dark .em-lgs-hints kbd,
+body.dark-mode .em-lgs-hints kbd {
+  background: rgba(255, 255, 255, 0.12);
+}
+.em-lgs-dot { margin: 0 4px; }
+.em-lgs-brand {
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+@media (max-width: 640px) {
+  .em-lgs-kbd, .em-lgs-hints { display: none; }
+  .em-lgs-bar { height: 48px; padding: 0 8px 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .em-gs-pill, .em-lgs-bar, .em-lgs-panel { transition: none !important; }
+}
+</style>
+</head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+	<span class="scroll-progress-bar"></span>
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<style>
+    :root {
+        --preloader-background-color: #fff;
+        --preloader-text-color: #000;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --preloader-background-color: #202124;
+            --preloader-text-color: #fff;
+        }
+    }
+
+    @media (prefers-color-scheme: light) {
+        :root {
+            --preloader-background-color: #fff;
+            --preloader-text-color: #000;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .ml13 {
+            font-size: 2.6rem !important; /* Adjust this value as needed */
+        }
+    }
+
+    .preloader {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem; /* Tailwind 'gap-4' is 1rem */
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        padding: 12px;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh; /* 'h-screen' is 100% of the viewport height */
+        background-color: var(--preloader-background-color);
+        z-index: 1100; /* 'z-[1100]' sets the z-index */
+        transition: opacity 0.2s ease-in-out;
+    }
+
+    .ml13 {
+        font-size: 3.2rem;
+        /* text-transform: uppercase; */
+        color: var(--preloader-text-color);
+        letter-spacing: -1px;
+        font-weight: 500;
+        font-family: 'Chillax-Variable', sans-serif;
+        text-align: center;
+    }
+
+    .ml13 .word {
+        display: inline-flex;
+        flex-wrap: wrap;
+        white-space: nowrap;
+    }
+
+    .ml13 .letter {
+        display: inline-block;
+        line-height: 1em;
+    }
+</style>
+
+<div class="preloader">
+    <h2 class="ml13">
+        Pu Dianheng&#39;s blog
+    </h2>
+    <script>
+        var textWrapper = document.querySelector('.ml13');
+        // Split text into words
+        var words = textWrapper.textContent.trim().split(' ');
+
+        // Clear the existing content
+        textWrapper.innerHTML = '';
+
+        // Wrap each word and its letters in spans
+        words.forEach(function(word) {
+            var wordSpan = document.createElement('span');
+            wordSpan.classList.add('word');
+            wordSpan.innerHTML = word.replace(/\S/g, "<span class='letter'>$&</span>");
+            textWrapper.appendChild(wordSpan);
+            textWrapper.appendChild(document.createTextNode(' ')); // Add space between words
+        });
+
+        var animation = anime.timeline({ loop: true })
+            .add({
+                targets: '.ml13 .letter',
+                translateY: [20, 0],
+                translateZ: 0,
+                opacity: [0, 1],
+                filter: ['blur(5px)', 'blur(0px)'],
+                easing: "easeOutExpo",
+                duration: 1200,
+                delay: (el, i) => 300 + 20 * i,
+            })
+            .add({
+                targets: '.ml13 .letter',
+                translateY: [0, -20],
+                opacity: [1, 0],
+                filter: ['blur(0px)', 'blur(5px)'],
+                easing: "easeInExpo",
+                duration: 1000,
+                delay: (el, i) => 15 * i,
+                complete: function() {
+                    hidePreloader();
+                }
+            }, '-=700');
+
+
+        let themeStatus = JSON.parse(localStorage.getItem('REDEFINE-THEME-STATUS'))?.isDark;
+
+        // If the theme status is not found in local storage, check the preferred color scheme
+        if (themeStatus === undefined || themeStatus === null) {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                themeStatus = true;
+            } else {
+                themeStatus = false;
+            }
+        }
+
+        // Now you can use the themeStatus variable in your code
+        if (themeStatus) {
+            document.documentElement.style.setProperty('--preloader-background-color', '#202124');
+            document.documentElement.style.setProperty('--preloader-text-color', '#fff');
+        } else {
+            document.documentElement.style.setProperty('--preloader-background-color', '#fff');
+            document.documentElement.style.setProperty('--preloader-text-color', '#000');
+        }
+
+        window.addEventListener('load', function () {
+            setTimeout(hidePreloader, 5000); // Call hidePreloader after 5000 milliseconds if not already called by animation
+        });
+
+        function hidePreloader() {
+            var preloader = document.querySelector('.preloader');
+            preloader.style.opacity = '0';
+            setTimeout(function () {
+                preloader.style.display = 'none';
+            }, 200);
+        }
+    </script>
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+                <a class="logo-image h-8 w-8 sm:w-10 sm:h-10 mr-3" href="/">
+                    <img src="/images/em-logo.png" class="w-full h-full rounded-xs">
+                </a>
+            
+            <a class="logo-title" href="/">
+                
+                Pu Dianheng&#39;s blog
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                         title="首页" aria-label="首页"><i class="fa-regular fa-house fa-fw"></i><span class="em-tab-lbl">首页</span></a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/about"
+                                         title="关于" aria-label="关于"><i class="fa-regular fa-user fa-fw"></i><span class="em-tab-lbl">关于</span></a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/portfolio/"
+                                         title="作品集" aria-label="作品集"><i class="fa-regular fa-archive fa-fw"></i><span class="em-tab-lbl">作品集</span></a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/archives"
+                                         title="时间轴" aria-label="时间轴"><i class="fa-solid fa-timeline fa-fw"></i><span class="em-tab-lbl">时间轴</span></a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                        
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                    <div class="icon-item search search-popup-trigger" role="button" tabindex="0" aria-label="站内搜索" title="搜索 (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                
+                <div class="icon-item navbar-bar" role="button" tabindex="0" aria-label="展开更多菜单" title="标签 · 分类 · 友链">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full drawer-primary-only-mobile">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary :!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>首页</span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full drawer-primary-only-mobile">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary :!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/about"
+                        >
+                            <span>关于</span>
+                            
+                                <i class="fa-regular fa-user fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full drawer-primary-only-mobile">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary :!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/portfolio/"
+                        >
+                            <span>作品集</span>
+                            
+                                <i class="fa-regular fa-archive fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full drawer-primary-only-mobile">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary :!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/archives"
+                        >
+                            <span>时间轴</span>
+                            
+                                <i class="fa-solid fa-timeline fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+                
+                    
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="active py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/tags"
+                        >
+                            <span>标签</span>
+                            <i class="fa-regular fa-tags fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+                    
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/categories"
+                        >
+                            <span>分类</span>
+                            <i class="fa-regular fa-folder fa-sm fa-fw"></i>
+                        </a>
+                    </li>
+                
+            
+        
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full"
+                           href="/links"
+                        >
+                            <span>友链</span>
+                            <i class="fa-solid fa-link fa-sm fa-fw"></i>
+                        </a>
+                    </li></ul>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+<div class="em-page-loader is-fixed" data-em-auto-loader="1" role="status" aria-live="polite" aria-label="正在加载">
+  <div class="em-wm-stage">
+    <div class="em-wm-svg-wrap" aria-hidden="true">
+      <svg class="em-wm-svg" viewBox="0 0 920 156" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="em-wm-hol-tags" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="1.45" result="dil"/>
+            <feComposite in="dil" in2="SourceAlpha" operator="out" result="ring"/>
+            <feFlood class="em-wm-stroke-flood" result="col"/>
+            <feComposite in="col" in2="ring" operator="in"/>
+          </filter>
+          <clipPath id="em-wm-clip-tags">
+            <rect class="em-wm-clip-rect" x="0" y="0" width="0" height="156"/>
+          </clipPath>
+        </defs>
+        <text class="em-wm-txt" x="460" y="122" text-anchor="middle" fill="#000" filter="url(#em-wm-hol-tags)">ELECMARK</text>
+        <text class="em-wm-txt em-wm-fill" x="460" y="122" text-anchor="middle" clip-path="url(#em-wm-clip-tags)">ELECMARK</text>
+      </svg>
+    </div>
+    <div class="em-wm-pct" data-ul-pct>0%</div>
+  </div>
+</div>
+				<div class="page-template-container">
+	
+
+	
+	<div class="tag-name">
+    <i class="fa-solid fa-tag"></i>&nbsp;三维重建
+</div>
+<div class="tag-post-list">
+    
+<div class="archive-list-container">
+    
+        <section class="archive-item mb-spacing-unit last:mb-0">
+            <div class="archive-item-header flex flex-row items-center mb-2">
+                <span class="archive-year font-semibold text-3xl mr-2">2026</span>
+                <span class="archive-year-post-count text-xs md:text-sm font-bold rounded-small bg-third-background-color py-[2px] px-[10px] border border-border-color">1</span>
+            </div>
+            
+            <ul class="article-list pl-0 md:pl-8 text-lg leading-[1.5]">
+                
+                    
+                    
+                         <!-- Close the previous LI if not the first item -->
+                        <li class="article-item space-y-2 px-6 pt-10 pb-2 text-xl relative border-l-2 border-border-color" date-is='12-28'>
+                    
+                    <a href="/2026/12/28/%E6%B5%B7%E5%A4%A7%E8%A5%BF%E6%B5%B7%E5%B2%B8%E5%BD%B1%E9%9B%86/" class="block w-fit">
+                        <span class="article-title my-0.5 text-2xl">学习综合体 · 山海之间 | 海大西海岸影集</span>
+                    </a>
+                    
+                
+                </li> <!-- Ensure the last item is properly closed -->
+            </ul>
+        </section>
+    
+</div>
+</div>
+	
+
+	<div class="page-template-content markdown-body">
+		
+
+		
+	</div>
+
+	<div class="page-template-comments">
+		
+	</div>
+</div>
+
+<div class="paginator">
+	<span class="page-number current">1</span>
+</div>
+  
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2023</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">ELecmark</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        34 posts in total
+                    </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script async data-swup-reload-script src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">VISITOR COUNT</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">TOTAL PAGE VIEWS</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">POWERED BY <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a></span>
+            <span class="text-sm lg:block">THEME&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div id="em-footer-runtime" data-start="2023/9/24 19:02:20" style="font-variant-numeric:tabular-nums">Blog up for <span id="em_rt_years">0</span> yrs <span id="em_rt_days">0</span> days <span id="em_rt_hours">0</span> hrs <span id="em_rt_minutes">0</span> Min <span id="em_rt_seconds">0</span> Sec</div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="Image viewer">
+	<button class="image-viewer-close" type="button" aria-label="Close">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="Prev">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="Close">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="Next">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+	<div class="search-pop-overlay">
+	<div class="popup search-popup">
+		<div class="search-header">
+			<span class="search-input-field-pre">
+				<i class="fa-solid fa-keyboard"></i>
+			</span>
+			<div class="search-input-container">
+				<input autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Search..." spellcheck="false" type="search" class="search-input">
+			</div>
+			<span class="popup-btn-close">
+				<i class="fa-solid fa-times"></i>
+			</span>
+		</div>
+		<div id="search-result">
+			<div id="no-result">
+				<i class="fa-solid fa-spinner fa-spin-pulse fa-5x fa-fw"></i>
+			</div>
+		</div>
+	</div>
+</div>
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+  
+<script src="/js/build/libs/Typed.min.js"></script>
+
+
+
+
+    
+        
+<script>
+(function(){
+  var loading = false;
+  function renderMermaid() {
+    var nodes = document.querySelectorAll('.mermaid');
+    if (!nodes.length) return;
+    var isDark = document.documentElement.classList.contains('dark');
+    var themeName = (window.theme && window.theme.mermaid && window.theme.mermaid.style)
+      ? (isDark ? window.theme.mermaid.style.dark : window.theme.mermaid.style.light)
+      : (isDark ? 'dark' : 'default');
+    if (window.mermaid) {
+      try {
+        window.mermaid.initialize({ startOnLoad: false, theme: themeName || 'default' });
+        if (typeof window.mermaid.run === 'function') window.mermaid.run({ nodes: nodes });
+        else if (typeof window.mermaid.init === 'function') window.mermaid.init(undefined, nodes);
+      } catch (e) {}
+      return;
+    }
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = '/js/build/libs/mermaid.min.js';
+    s.async = true;
+    s.onload = function(){ loading = false; renderMermaid(); };
+    s.onerror = function(){ loading = false; };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderMermaid);
+  else renderMermaid();
+  window.addEventListener('redefine:swup:ready', function(ev) {
+    if (ev.detail && ev.detail.swup) ev.detail.swup.hooks.on('page:view', renderMermaid);
+  });
+  if (window.swup && window.swup.hooks) window.swup.hooks.on('page:view', renderMermaid);
+})();
+</script>
+
+    
+
+
+
+
+
+
+
+<div id="aplayer"></div>
+
+<script defer src="/js/build/libs/APlayer.min.js"></script>
+
+
+<script defer src="/js/build/plugins/aplayer.js"></script>
+
+
+	
+<script>
+(function(){
+  function tickRuntime() {
+    if (document.hidden) return;
+    var daysEl = document.getElementById('runtime_days');
+    var hoursEl = document.getElementById('runtime_hours');
+    var minsEl = document.getElementById('runtime_minutes');
+    var secsEl = document.getElementById('runtime_seconds');
+    if (!daysEl && !hoursEl && !minsEl && !secsEl) return;
+    var raw = (window.theme && (window.theme.footerStart || (window.theme.footer && window.theme.footer.start))) || '2023/9/24 19:02:20';
+    var start = new Date(raw.replace(/-/g, '/')).getTime();
+    if (!start || isNaN(start)) return;
+    var diff = Math.max(0, Date.now() - start);
+    var totalSec = Math.floor(diff / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    if (daysEl) daysEl.innerHTML = days;
+    if (hoursEl) hoursEl.innerHTML = hours;
+    if (minsEl) minsEl.innerHTML = mins;
+    if (secsEl) secsEl.innerHTML = secs;
+  }
+  function bootRuntime() {
+    tickRuntime();
+    if (window.__ELECMARK_RUNTIME_TIMER__) clearInterval(window.__ELECMARK_RUNTIME_TIMER__);
+    window.__ELECMARK_RUNTIME_TIMER__ = setInterval(tickRuntime, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootRuntime);
+  else bootRuntime();
+  window.addEventListener('redefine:swup:ready', function(ev) {
+    if (ev.detail && ev.detail.swup) ev.detail.swup.hooks.on('page:view', bootRuntime);
+  });
+  if (window.swup && window.swup.hooks) window.swup.hooks.on('page:view', bootRuntime);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) tickRuntime(); });
+})();
+</script>
+<script src="/js/fluid-glass-pills.js?v=20261225a" defer></script>
+<script src="/js/liquid-search.js?v=20261224b" defer></script>
+<script>
+(function(){
+  if (window.__EM_NAV_DRAWER_KEYS__) return;
+  window.__EM_NAV_DRAWER_KEYS__ = true;
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && document.body.classList.contains('navbar-drawer-show')) {
+      document.body.classList.remove('navbar-drawer-show');
+    } else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('navbar-bar')) {
+      e.preventDefault();
+      document.body.classList.toggle('navbar-drawer-show');
+    }
+  });
+  function updateFooterRuntime() {
+    var box = document.getElementById('em-footer-runtime');
+    if (!box) return;
+    var startStr = box.getAttribute('data-start') || '2023/9/24 19:02:20';
+    var start = new Date(startStr);
+    if (isNaN(start.getTime())) start = new Date(2023, 8, 24, 19, 2, 20);
+    var now = new Date();
+    var years = now.getFullYear() - start.getFullYear();
+    var anniv = new Date(start.getTime());
+    anniv.setFullYear(start.getFullYear() + years);
+    if (anniv > now) {
+      years--;
+      anniv.setFullYear(start.getFullYear() + years);
+    }
+    var rem = Math.max(0, Math.floor((now.getTime() - anniv.getTime()) / 1000));
+    var days = Math.floor(rem / 86400); rem -= days * 86400;
+    var hrs = Math.floor(rem / 3600); rem -= hrs * 3600;
+    var mins = Math.floor(rem / 60);
+    var secs = rem - mins * 60;
+    var yEl = document.getElementById('em_rt_years');
+    var dEl = document.getElementById('em_rt_days');
+    var hEl = document.getElementById('em_rt_hours');
+    var mEl = document.getElementById('em_rt_minutes');
+    var sEl = document.getElementById('em_rt_seconds');
+    if (yEl) yEl.textContent = String(Math.max(0, years));
+    if (dEl) dEl.textContent = String(days);
+    if (hEl) hEl.textContent = String(hrs);
+    if (mEl) mEl.textContent = String(mins);
+    if (sEl) sEl.textContent = String(secs);
+  }
+  updateFooterRuntime();
+  setInterval(updateFooterRuntime, 1000);
+  document.addEventListener('swup:content:replace', updateFooterRuntime);
+})();
+</script>
+</body>
+
+</html>

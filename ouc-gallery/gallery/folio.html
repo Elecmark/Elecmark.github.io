@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#004098">
+<meta name="color-scheme" content="light">
+<title>学习综合体 · 山海之间 | 海大西海岸影集</title>
+<link rel="icon" type="image/png" href="@@OUC_ICON@@">
+<link rel="preload" as="image" href="@@COVER@@">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<a class="skip" href="#pictures">跳到作品</a>
+<header id="top" class="sea">
+<div class="mast wrap">
+<a class="signature" href="#hub" aria-label="中国海洋大学西海岸校区建筑影集《山海之间》首页">
+<img src="@@OUC_MARK@@" width="343" height="88" alt="中国海洋大学 Ocean University of China">
+<span class="nameplate"><strong>山海之间</strong><span>西海岸校区 · 建筑影集</span></span>
+</a>
+<div class="status">
+<span id="numbers">本地影集</span>
+<button class="sync" id="sync" title="自动检查本地影集，点击立即刷新" aria-label="自动更新已开启，点击检查影集更新" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 10A8.7 8.7 0 0 0 5 6.7L3 10m0-6v6h6M3.5 14A8.7 8.7 0 0 0 19 17.3l2-3.3m0 6v-6h-6"/></svg><span class="live">自动更新</span></button>
+</div>
+</div>
+</header>
+<div class="navline"><nav class="wrap" id="shelf" aria-label="影集分册"></nav></div>
+<main class="wrap" id="content">
+<div id="cover"></div>
+<nav id="chapters" aria-label="本册目录"></nav>
+<div id="pictures" tabindex="-1"></div>
+<noscript><h1>学习综合体</h1><p>中国海洋大学西海岸校区 · 创想之舟</p>
+<a href="hub_rework/stills/hull.png"><img src="@@COVER@@" alt="从大厅仰望创想之舟"></a>
+<p>在浏览器中启用 JavaScript 即可浏览其他机位。</p></noscript>
+</main>
+<footer class="sea">
+<div class="wrap">
+<div class="base">
+<span class="motto"><img src="@@OUC_MOTTO@@" width="4962" height="3509" alt="海纳百川　取则行远" loading="lazy"></span>
+<a href="#hub" id="back">回到页首 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M4 11l8-8 8 8"/></svg></a>
+</div>
+<div class="notes">
+<div><strong>山海之间　/　西海岸校区建筑影集</strong>
+<p>本影集展示中国海洋大学西海岸校区的三维重建。各图保留出图时的模型版本，部分尺寸、室内陈设与植栽依据照片和空间用途推定。</p></div>
+<div><strong>浏览影集</strong><p>点击图片看全幅，左右键切换，Esc 退出。图片和视频均保存在本机，打开影集时会自动检查本地更新。</p></div>
+</div>
+<div class="colophon"><span>BLENDER　/　CYCLES</span><a href="https://news.ouc.edu.cn/15268/list1.htm" rel="noopener noreferrer" target="_blank">海大视觉标识来源 ↗</a></div>
+</div>
+</footer>
+<button id="notice" type="button" aria-live="polite" hidden></button>
+<dialog id="viewer" aria-labelledby="workTitle">
+<div class="bar"><span id="progress"></span><span id="technical"></span>
+<button id="scale" type="button" title="查看实际像素">1 : 1</button><a id="original" target="_blank" rel="noopener">打开原图 ↗</a>
+<button type="button" id="close" aria-label="关闭大图"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<div id="stage"></div>
+<button id="prev" type="button" aria-label="上一张"><svg viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></svg></button>
+<button id="next" type="button" aria-label="下一张"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+<div class="legend" aria-live="polite"><strong id="workTitle"></strong><span id="workDesc"></span></div>
+</dialog>
+<script>window.OUCfolio=/*BOOT*/;</script>
+<script>/*CODE*/</script>
+</body>
+</html>
