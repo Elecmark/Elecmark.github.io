@@ -19,14 +19,14 @@ def proof(mode):
     if mode=='viewer':
         after='document.querySelector("[data-view=a-letterbox]").click()'
     if mode=='hubviewer':
-        ids={'h-hull','h-high','j-bowl','j-window'}
+        ids={'i-tall','i-wide','j-bowl','j-window'}
         page=page.replace('jump(true)',"render(byBook('hub'))")
         after='document.querySelector("[data-view=j-window]").click();if(document.getElementById("close").getBoundingClientRect().right>innerWidth+1)throw Error("close button clipped!");console.log("hubviewer OK",document.getElementById("viewer").getBoundingClientRect().width,document.getElementById("close").getBoundingClientRect().right,innerWidth)'
     if mode=='footer':
         css='header,.navline,main{display:none}footer.sea{margin-top:0}'
     if mode=='hub':
         css='.series:not(:first-child), .row:not(:nth-child(2)),footer{display:none}'
-        ids={'h-hull','h-high','j-bowl','j-window'}
+        ids={'i-tall','i-wide','j-window','i-desk','i-greeting','i-spine'}
         page=page.replace('jump(true)',"render(byBook('hub'))")
     # T3's preview frame expands with its content. Stabilize viewport units only in the proof.
     html=re.sub(r'\b(\d+(?:\.\d+)?)s?d?vh\b',lambda m:f'{float(m[1])*8:g}px',page)

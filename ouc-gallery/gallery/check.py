@@ -21,7 +21,7 @@ for src in ('folio.css','folio.js'):
 assert 'id="chapters"' in html and '--blue:#004098' in html and '--sky:#00a0e9' in html
 books=record['books'];assert books[0]['key']=='exterior' and books[1]['key']=='hub'
 assert books[0]['chapters'][0]['photos'][0]['id']=='a-letterbox'
-assert books[1]['chapters'][0]['photos'][0]['id']=='h-hull'
+assert books[1]['chapters'][0]['photos'][0]['id']=='i-tall'
 assert '<h1>学习综合体</h1>' in html
 assert record['rev'] in html and record['rev'] in feed
 assert json.loads(feed.split('window.OUCfolio=')[-1].strip().rstrip(';'))==record

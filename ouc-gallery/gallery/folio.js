@@ -138,13 +138,15 @@ const heroConfigs={
   hub:{
     kicker:'OUC Monograph · 02',
     h1:'学习综合体',
-    h2:'室内 · 创想之舟',
-    pair:['h-hull','h-high'],
-    labels:['大厅仰望','回廊俯瞰'],
+    h2:'室内 · 创想之舟与图书馆',
+    pair:['i-tall','i-wide'],
+    labels:['中庭仰望','大厅与长梯'],
+    pano:'j-window',
+    panoLabel:'窗前的灵山岛 · 挑空海景阅览区',
     primary:{href:'#hub/atrium',text:'走进中庭'},
     video:'ma-02_Lantern',
     videoText:'天窗延时',
-    portrait:true
+    portrait:false
   }
 }
 function heroIdsFor(bookKey){
