@@ -30,9 +30,22 @@ function toggleTheme(){
   const next=document.documentElement.dataset.theme==='dark'?'light':'dark'
   if(next==='dark')document.documentElement.dataset.theme='dark'
   else delete document.documentElement.dataset.theme
-  try{localStorage.setItem('ouc-folio-theme',next)}catch(_){}
+  try{
+    if(!localStorage.getItem('REDEFINE-THEME-STATUS'))localStorage.setItem('ouc-folio-theme',next)
+  }catch(_){}
   syncThemeUI()
 }
+window.addEventListener('storage',e=>{
+  if(e.key!=='REDEFINE-THEME-STATUS'||!e.newValue)return
+  try{
+    const st=JSON.parse(e.newValue)
+    if(typeof st?.isDark==='boolean'){
+      if(st.isDark)document.documentElement.dataset.theme='dark'
+      else delete document.documentElement.dataset.theme
+      syncThemeUI()
+    }
+  }catch(_){}
+})
 $('themeToggle').onclick=toggleTheme
 syncThemeUI()
 

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="@@OUC_ICON@@">
 <link rel="preload" as="image" href="@@COVER@@">
 <style>/*STYLES*/</style>
-<script>(()=>{try{const t=localStorage.getItem('ouc-folio-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(_){}})()</script>
+<script>(()=>{if(document.documentElement.dataset.theme)return;try{const raw=localStorage.getItem('REDEFINE-THEME-STATUS');if(raw){const st=JSON.parse(raw);if(typeof st?.isDark==='boolean'){if(st.isDark)document.documentElement.dataset.theme='dark';return}}const t=localStorage.getItem('ouc-folio-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch(_){}})()</script>
 </head>
 <body>
 <a class="skip" href="#pictures">跳到作品</a>

@@ -329,7 +329,7 @@ dialog::backdrop{background:rgba(4,12,24,.94);backdrop-filter:blur(10px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>(()=>{try{const t=localStorage.getItem('ouc-folio-theme');if(t==='dark')document.documentElement.dataset.theme='dark'}catch(_){}})()</script>
+<script>(()=>{if(document.documentElement.dataset.theme)return;try{const raw=localStorage.getItem('REDEFINE-THEME-STATUS');if(raw){const st=JSON.parse(raw);if(typeof st?.isDark==='boolean'){if(st.isDark)document.documentElement.dataset.theme='dark';return}}const t=localStorage.getItem('ouc-folio-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark'}catch(_){}})()</script>
 </head>
 <body>
 <a class="skip" href="#pictures">跳到作品</a>
@@ -421,9 +421,22 @@ function toggleTheme(){
   const next=document.documentElement.dataset.theme==='dark'?'light':'dark'
   if(next==='dark')document.documentElement.dataset.theme='dark'
   else delete document.documentElement.dataset.theme
-  try{localStorage.setItem('ouc-folio-theme',next)}catch(_){}
+  try{
+    if(!localStorage.getItem('REDEFINE-THEME-STATUS'))localStorage.setItem('ouc-folio-theme',next)
+  }catch(_){}
   syncThemeUI()
 }
+window.addEventListener('storage',e=>{
+  if(e.key!=='REDEFINE-THEME-STATUS'||!e.newValue)return
+  try{
+    const st=JSON.parse(e.newValue)
+    if(typeof st?.isDark==='boolean'){
+      if(st.isDark)document.documentElement.dataset.theme='dark'
+      else delete document.documentElement.dataset.theme
+      syncThemeUI()
+    }
+  }catch(_){}
+})
 $('themeToggle').onclick=toggleTheme
 syncThemeUI()
 
