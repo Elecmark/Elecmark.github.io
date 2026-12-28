@@ -13141,13 +13141,13 @@ GC_Dash实现隐藏&#x2F;显示+粒子音效</p>
     <title>学习综合体 · 山海之间 | 海大西海岸影集</title>
     <url>/2026/12/28/%E6%B5%B7%E5%A4%A7%E8%A5%BF%E6%B5%B7%E5%B2%B8%E5%BD%B1%E9%9B%86/</url>
     <content><![CDATA[<div style="text-align:center;margin:1.2em 0 1.6em;">
-  <a href="/ouc-gallery/" style="display:inline-flex;align-items:center;gap:0.55em;background:#004098;color:#fff;padding:0.85em 2em;border-radius:999px;font-size:1.05em;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,64,152,0.28);">
+  <a href="/ouc-gallery/" data-no-swup style="display:inline-flex;align-items:center;gap:0.55em;background:#004098;color:#fff;padding:0.85em 2em;border-radius:999px;font-size:1.05em;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,64,152,0.28);">
     <i class="fa-solid fa-up-right-from-square"></i> 打开海大西海岸影集
   </a>
 </div>
 
 <blockquote>
-<p>也可以直接访问：<a href="/ouc-gallery/">点击这里打开独立影集页面</a>（海大蓝 <code>#004098</code> 主题，支持独立全屏浏览与分类筛选）。</p>
+<p>也可以直接访问：<a href="/ouc-gallery/" data-no-swup>点击这里打开独立影集页面</a>（海大蓝 <code>#004098</code> 主题，支持独立全屏浏览与分类筛选）。</p>
 </blockquote>
 <h3 id="简介"><a href="#简介" class="headerlink" title="简介"></a>简介</h3><p>本影集收录了中国海洋大学西海岸校区学习综合体及周边校园场景的 Blender 建模、材质与阶段性渲染成果，后续会随精修进度持续更新。</p>
 ]]></content>
