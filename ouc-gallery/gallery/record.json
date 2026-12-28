@@ -1,9 +1,223 @@
 {
   "books": [
     {
+      "key": "exterior",
+      "title": "综合体外观",
+      "en": "Learning complex · East & West",
+      "desc": "西侧海之门层层内收迎客，东侧浩海广场与书窗直面黄海，中轴贯穿校门与旗阵。",
+      "chapters": [
+        {
+          "key": "west",
+          "title": "西门 · 海之门",
+          "en": "West portal & square",
+          "desc": "从西广场步向海之门，红心字母、树影与层层内收的石框先后展开。",
+          "photos": [
+            {
+              "id": "a-letterbox",
+              "src": "axis_rework/stills/letterbox.png",
+              "version": "R3a",
+              "title": "从西广场望去",
+              "desc": "红心与白色字母在前，综合体的西门框出天光。",
+              "video": false,
+              "w": 3840,
+              "h": 2714,
+              "thumb": "gallery/prints/a-letterbox-bce0a83029.jpg",
+              "size": 12273505,
+              "when": 1798316736
+            },
+            {
+              "id": "h-gate",
+              "src": "hub_rework/stills/gate.png",
+              "version": "R2",
+              "title": "海之门",
+              "desc": "从大台阶前正看西入口，门框一层层退向玻璃幕墙。",
+              "video": false,
+              "w": 2880,
+              "h": 1778,
+              "thumb": "gallery/prints/h-gate-d1195d6a73.jpg",
+              "size": 6100740,
+              "when": 1798297699
+            },
+            {
+              "id": "h-threshold",
+              "src": "hub_rework/stills/threshold.png",
+              "version": "R2",
+              "title": "门下仰望",
+              "desc": "侧面观察门框进深和雨棚，路灯与停放的车辆给出尺度。",
+              "video": false,
+              "w": 2880,
+              "h": 2440,
+              "thumb": "gallery/prints/h-threshold-43bb16ca13.jpg",
+              "size": 8839550,
+              "when": 1798298083
+            },
+            {
+              "id": "a-heart_coastsun",
+              "src": "axis_rework/stills/heart_coastsun.png",
+              "version": "R3a",
+              "title": "I ♥ OUC",
+              "desc": "西广场上的合影点。白色字母背后是综合体入口。",
+              "video": false,
+              "w": 3840,
+              "h": 2612,
+              "thumb": "gallery/prints/a-heart_coastsun-20ac782b4d.jpg",
+              "size": 13036201,
+              "when": 1798317355
+            },
+            {
+              "id": "a-row",
+              "src": "axis_rework/stills/row.png",
+              "version": "R3a",
+              "title": "树影与门廊",
+              "desc": "从步行道一侧看林荫和台阶。",
+              "video": false,
+              "w": 3840,
+              "h": 2386,
+              "thumb": "gallery/prints/a-row-b027d4322d.jpg",
+              "size": 12783654,
+              "when": 1798317075
+            }
+          ]
+        },
+        {
+          "key": "eastface",
+          "title": "东门 · 浩海广场",
+          "en": "East facade & Haohai square",
+          "desc": "海大印章与百年年份立在东立面前，竖向石材与海景窗朝向黄海展开。",
+          "photos": [
+            {
+              "id": "a-crest",
+              "src": "axis_rework/stills/crest.png",
+              "version": "R3a",
+              "title": "从浩海广场回望",
+              "desc": "百年纪念装置、东侧台阶与海景窗落在中轴上。",
+              "video": false,
+              "w": 3840,
+              "h": 2386,
+              "thumb": "gallery/prints/a-crest-d1d6b47a49.jpg",
+              "size": 10436096,
+              "when": 1798316815
+            },
+            {
+              "id": "h-east",
+              "src": "hub_rework/stills/east.png",
+              "version": "R2",
+              "title": "面海的书窗",
+              "desc": "从东面看纵向窗间墙和中央的通高玻璃。",
+              "video": false,
+              "w": 2880,
+              "h": 1800,
+              "thumb": "gallery/prints/h-east-a53e1f689b.jpg",
+              "size": 6043393,
+              "when": 1798297729
+            },
+            {
+              "id": "a-bank_oceanam",
+              "src": "axis_rework/stills/bank_oceanam.png",
+              "version": "R3a",
+              "title": "海风里的广场",
+              "desc": "从侧面看广场、行人和综合体长窗。",
+              "video": false,
+              "w": 3840,
+              "h": 2400,
+              "thumb": "gallery/prints/a-bank_oceanam-dbfe67e13b.jpg",
+              "size": 11015463,
+              "when": 1798317249
+            },
+            {
+              "id": "a-seals_oceanam",
+              "src": "axis_rework/stills/seals_oceanam.png",
+              "version": "R3a",
+              "title": "1924 · 2024",
+              "desc": "靠近红色印章，看纪念装置与铺地之间的投影。",
+              "video": false,
+              "w": 3840,
+              "h": 2416,
+              "thumb": "gallery/prints/a-seals_oceanam-94c5eb1b5b.jpg",
+              "size": 11486373,
+              "when": 1798317175
+            },
+            {
+              "id": "a-steps_oceanam",
+              "src": "axis_rework/stills/steps_oceanam.png",
+              "version": "R3a",
+              "title": "从东阶出发",
+              "desc": "雨棚下的阴影越过石阶，海岸在中轴尽头。",
+              "video": false,
+              "w": 3840,
+              "h": 2048,
+              "thumb": "gallery/prints/a-steps_oceanam-0969031d20.jpg",
+              "size": 10805376,
+              "when": 1798317575
+            },
+            {
+              "id": "a-long",
+              "src": "axis_rework/stills/long.png",
+              "version": "R3a",
+              "title": "海天一线",
+              "desc": "视线从屋顶高度沿中轴一直越过校门。",
+              "video": false,
+              "w": 3840,
+              "h": 2510,
+              "thumb": "gallery/prints/a-long-c7dcb101fc.jpg",
+              "size": 12955986,
+              "when": 1798317463
+            }
+          ]
+        },
+        {
+          "key": "eastgate",
+          "title": "校门与旗阵",
+          "en": "The east gate",
+          "desc": "沿中轴离开综合体，在东门与旗阵之间回望建筑与山脊。",
+          "photos": [
+            {
+              "id": "a-facade",
+              "src": "axis_rework/stills/facade.png",
+              "version": "R3a",
+              "title": "东门正面",
+              "desc": "低矮的门岗分列两边，石质题名墙留在中间。",
+              "video": false,
+              "w": 3840,
+              "h": 1990,
+              "thumb": "gallery/prints/a-facade-d0f5c9ed38.jpg",
+              "size": 8484197,
+              "when": 1798316979
+            },
+            {
+              "id": "a-silk",
+              "src": "axis_rework/stills/silk.png",
+              "version": "R3a",
+              "title": "旗帜与远山",
+              "desc": "透过旗杆之间的空隙回望学习综合体。",
+              "video": false,
+              "w": 3840,
+              "h": 2052,
+              "thumb": "gallery/prints/a-silk-5bcfa36aba.jpg",
+              "size": 9100306,
+              "when": 1798317515
+            },
+            {
+              "id": "a-gateletter_oceanam",
+              "src": "axis_rework/stills/gateletter_oceanam.png",
+              "version": "R3a",
+              "title": "中国海洋大学",
+              "desc": "侧光在石材和红色校名之间留下窄窄的阴影。",
+              "video": false,
+              "w": 3840,
+              "h": 2314,
+              "thumb": "gallery/prints/a-gateletter_oceanam-283629ca6e.jpg",
+              "size": 11061979,
+              "when": 1798317406
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "hub",
-      "title": "学习综合体",
-      "en": "Learning complex",
+      "title": "综合体室内",
+      "en": "Learning complex · Interior",
       "desc": "从大厅仰望木舟，循连桥入内，再走到面向黄海的阅览席。",
       "chapters": [
         {
@@ -542,254 +756,6 @@
               "thumb": "gallery/prints/a-study-51448d5b86.jpg",
               "size": 13133790,
               "when": 1798316934
-            }
-          ]
-        },
-        {
-          "key": "portal",
-          "title": "东西两面",
-          "en": "Two elevations",
-          "desc": "西立面以层层内收的门框迎接来人，东立面将竖向石材与海景窗并置。",
-          "photos": [
-            {
-              "id": "h-gate",
-              "src": "hub_rework/stills/gate.png",
-              "version": "R2",
-              "title": "海之门",
-              "desc": "从大台阶前正看西入口，门框一层层退向玻璃幕墙。",
-              "video": false,
-              "w": 2880,
-              "h": 1778,
-              "thumb": "gallery/prints/h-gate-d1195d6a73.jpg",
-              "size": 6100740,
-              "when": 1798297699
-            },
-            {
-              "id": "h-threshold",
-              "src": "hub_rework/stills/threshold.png",
-              "version": "R2",
-              "title": "门下仰望",
-              "desc": "侧面观察门框进深和雨棚，路灯与停放的车辆给出尺度。",
-              "video": false,
-              "w": 2880,
-              "h": 2440,
-              "thumb": "gallery/prints/h-threshold-43bb16ca13.jpg",
-              "size": 8839550,
-              "when": 1798298083
-            },
-            {
-              "id": "h-east",
-              "src": "hub_rework/stills/east.png",
-              "version": "R2",
-              "title": "面海的书窗",
-              "desc": "从东面看纵向窗间墙和中央的通高玻璃。",
-              "video": false,
-              "w": 2880,
-              "h": 1800,
-              "thumb": "gallery/prints/h-east-a53e1f689b.jpg",
-              "size": 6043393,
-              "when": 1798297729
-            },
-            {
-              "id": "a-letterbox",
-              "src": "axis_rework/stills/letterbox.png",
-              "version": "R3a",
-              "title": "从西广场望去",
-              "desc": "红心与白色字母在前，综合体的西门框出天光。",
-              "video": false,
-              "w": 3840,
-              "h": 2714,
-              "thumb": "gallery/prints/a-letterbox-bce0a83029.jpg",
-              "size": 12273505,
-              "when": 1798316736
-            },
-            {
-              "id": "a-crest",
-              "src": "axis_rework/stills/crest.png",
-              "version": "R3a",
-              "title": "从浩海广场回望",
-              "desc": "百年纪念装置、东侧台阶与海景窗落在中轴上。",
-              "video": false,
-              "w": 3840,
-              "h": 2386,
-              "thumb": "gallery/prints/a-crest-d1d6b47a49.jpg",
-              "size": 10436096,
-              "when": 1798316815
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "key": "axis",
-      "title": "东西中轴",
-      "en": "Campus axis",
-      "desc": "从西广场穿过学习综合体，经过浩海广场，在东门回望。",
-      "chapters": [
-        {
-          "key": "west",
-          "title": "西广场",
-          "en": "West square",
-          "desc": "沿着广场走向海之门，红心、树影和层叠门框先后占满视野。",
-          "photos": [
-            {
-              "id": "a-heart_coastsun",
-              "src": "axis_rework/stills/heart_coastsun.png",
-              "version": "R3a",
-              "title": "I ♥ OUC",
-              "desc": "西广场上的合影点。白色字母背后是综合体入口。",
-              "video": false,
-              "w": 3840,
-              "h": 2612,
-              "thumb": "gallery/prints/a-heart_coastsun-20ac782b4d.jpg",
-              "size": 13036201,
-              "when": 1798317355
-            },
-            {
-              "id": "a-row",
-              "src": "axis_rework/stills/row.png",
-              "version": "R3a",
-              "title": "树影与门廊",
-              "desc": "从步行道一侧看林荫和台阶。",
-              "video": false,
-              "w": 3840,
-              "h": 2386,
-              "thumb": "gallery/prints/a-row-b027d4322d.jpg",
-              "size": 12783654,
-              "when": 1798317075
-            },
-            {
-              "id": "a-letterbox",
-              "src": "axis_rework/stills/letterbox.png",
-              "version": "R3a",
-              "title": "广场中轴",
-              "desc": "穿过红心与字母装置望向海之门。",
-              "video": false,
-              "w": 3840,
-              "h": 2714,
-              "thumb": "gallery/prints/a-letterbox-bce0a83029.jpg",
-              "size": 12273505,
-              "when": 1798316736
-            }
-          ]
-        },
-        {
-          "key": "square",
-          "title": "浩海广场",
-          "en": "Haohai square",
-          "desc": "海大印章和两组年份立在东立面前。台阶的另一端朝向黄海。",
-          "photos": [
-            {
-              "id": "a-bank_oceanam",
-              "src": "axis_rework/stills/bank_oceanam.png",
-              "version": "R3a",
-              "title": "海风里的广场",
-              "desc": "从侧面看广场、行人和综合体长窗。",
-              "video": false,
-              "w": 3840,
-              "h": 2400,
-              "thumb": "gallery/prints/a-bank_oceanam-dbfe67e13b.jpg",
-              "size": 11015463,
-              "when": 1798317249
-            },
-            {
-              "id": "a-seals_oceanam",
-              "src": "axis_rework/stills/seals_oceanam.png",
-              "version": "R3a",
-              "title": "1924 · 2024",
-              "desc": "靠近红色印章，看纪念装置与铺地之间的投影。",
-              "video": false,
-              "w": 3840,
-              "h": 2416,
-              "thumb": "gallery/prints/a-seals_oceanam-94c5eb1b5b.jpg",
-              "size": 11486373,
-              "when": 1798317175
-            },
-            {
-              "id": "a-crest",
-              "src": "axis_rework/stills/crest.png",
-              "version": "R3a",
-              "title": "东侧中轴",
-              "desc": "从远处看装置与建筑立面之间的尺度。",
-              "video": false,
-              "w": 3840,
-              "h": 2386,
-              "thumb": "gallery/prints/a-crest-d1d6b47a49.jpg",
-              "size": 10436096,
-              "when": 1798316815
-            },
-            {
-              "id": "a-steps_oceanam",
-              "src": "axis_rework/stills/steps_oceanam.png",
-              "version": "R3a",
-              "title": "从东阶出发",
-              "desc": "雨棚下的阴影越过石阶，海岸在中轴尽头。",
-              "video": false,
-              "w": 3840,
-              "h": 2048,
-              "thumb": "gallery/prints/a-steps_oceanam-0969031d20.jpg",
-              "size": 10805376,
-              "when": 1798317575
-            },
-            {
-              "id": "a-long",
-              "src": "axis_rework/stills/long.png",
-              "version": "R3a",
-              "title": "海天一线",
-              "desc": "视线从屋顶高度沿中轴一直越过校门。",
-              "video": false,
-              "w": 3840,
-              "h": 2510,
-              "thumb": "gallery/prints/a-long-c7dcb101fc.jpg",
-              "size": 12955986,
-              "when": 1798317463
-            }
-          ]
-        },
-        {
-          "key": "eastgate",
-          "title": "校门与旗阵",
-          "en": "The east gate",
-          "desc": "离开综合体，回看建筑和山脊。",
-          "photos": [
-            {
-              "id": "a-silk",
-              "src": "axis_rework/stills/silk.png",
-              "version": "R3a",
-              "title": "旗帜与远山",
-              "desc": "透过旗杆之间的空隙回望学习综合体。",
-              "video": false,
-              "w": 3840,
-              "h": 2052,
-              "thumb": "gallery/prints/a-silk-5bcfa36aba.jpg",
-              "size": 9100306,
-              "when": 1798317515
-            },
-            {
-              "id": "a-facade",
-              "src": "axis_rework/stills/facade.png",
-              "version": "R3a",
-              "title": "东门正面",
-              "desc": "低矮的门岗分列两边，石质题名墙留在中间。",
-              "video": false,
-              "w": 3840,
-              "h": 1990,
-              "thumb": "gallery/prints/a-facade-d0f5c9ed38.jpg",
-              "size": 8484197,
-              "when": 1798316979
-            },
-            {
-              "id": "a-gateletter_oceanam",
-              "src": "axis_rework/stills/gateletter_oceanam.png",
-              "version": "R3a",
-              "title": "中国海洋大学",
-              "desc": "侧光在石材和红色校名之间留下窄窄的阴影。",
-              "video": false,
-              "w": 3840,
-              "h": 2314,
-              "thumb": "gallery/prints/a-gateletter_oceanam-283629ca6e.jpg",
-              "size": 11061979,
-              "when": 1798317406
             }
           ]
         }
@@ -1792,6 +1758,6 @@
       ]
     }
   ],
-  "rev": "6b11c1e809fc3c75",
+  "rev": "447a22e700d2038b",
   "missing": []
 }

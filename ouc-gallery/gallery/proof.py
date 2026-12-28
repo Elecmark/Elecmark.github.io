@@ -8,7 +8,7 @@ BLANK='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='
 def proof(mode):
     data=json.loads((D/'record.json').read_text('utf8'))
     page=(BASE/'海大影集.html').read_text('utf8')
-    ids={'h-hull','h-high'}
+    ids={'a-letterbox','a-crest','a-facade'}
     css='#pictures,footer{display:none}'
     after=''
     if mode=='test':
@@ -17,13 +17,13 @@ def proof(mode):
         css='#cover,#chapters,.series:not(:first-child){display:none}'
         ids={'h-info','i-spine'}
     if mode=='viewer':
-        after='document.querySelector("[data-view=h-hull]").click()'
+        after='document.querySelector("[data-view=a-letterbox]").click()'
     if mode=='footer':
         css='header,.navline,main{display:none}footer.sea{margin-top:0}'
-    if mode=='axis':
+    if mode=='hub':
         css='.series:not(:first-child), .row:not(:nth-child(2)),footer{display:none}'
-        ids={data['books'][1]['chapters'][0]['photos'][0]['id']}
-        page=page.replace('jump(true)',"render(byBook('axis'))")
+        ids={'h-hull','h-high','j-bowl','j-window'}
+        page=page.replace('jump(true)',"render(byBook('hub'))")
     # T3's preview frame expands with its content. Stabilize viewport units only in the proof.
     html=re.sub(r'\b(\d+(?:\.\d+)?)s?d?vh\b',lambda m:f'{float(m[1])*8:g}px',page)
     html=html.replace('window.OUCfolio=','window.OUCpreview=true;window.OUCfolio=')
@@ -37,7 +37,7 @@ def proof(mode):
                 if p['id'] in urls:continue
                 urls[p['id']]=url='data:image/jpeg;base64,'+base64.b64encode((BASE/p['thumb']).read_bytes()).decode('ascii') if p['id'] in ids else BLANK
                 html=html.replace(p['thumb'],url)
-                html=html.replace('"src":"'+p['src']+'"','"src":"'+(url if mode=='viewer' and p['id']=='h-hull' else '#'+p['id'])+'"')
+                html=html.replace('"src":"'+p['src']+'"','"src":"'+(url if mode=='viewer' and p['id']=='a-letterbox' else '#'+p['id'])+'"')
     if after:html=html.replace('</body>','<script>'+after+'</script></body>')
     OUT.mkdir(exist_ok=True,parents=True)
     (OUT/('proof-'+mode+'.html')).write_text(html,'utf8')

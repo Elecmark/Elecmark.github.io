@@ -34,7 +34,28 @@ def seq(key,title,kicker,deck,body):
         photos.append(dict(id=p+'-'+f,src=url,version=release,title=caption,desc=desc,video=video))
     books[-1]['chapters'].append(dict(key=key,title=title,en=kicker,desc=deck,photos=photos))
 
-book('hub','学习综合体','Learning complex','从大厅仰望木舟，循连桥入内，再走到面向黄海的阅览席。')
+book('exterior','综合体外观','Learning complex · East & West','西侧海之门层层内收迎客，东侧浩海广场与书窗直面黄海，中轴贯穿校门与旗阵。')
+seq('west','西门 · 海之门','West portal & square','从西广场步向海之门，红心字母、树影与层层内收的石框先后展开。',"""
+a/letterbox | 从西广场望去 | 红心与白色字母在前，综合体的西门框出天光。
+h/gate | 海之门 | 从大台阶前正看西入口，门框一层层退向玻璃幕墙。
+h/threshold | 门下仰望 | 侧面观察门框进深和雨棚，路灯与停放的车辆给出尺度。
+a/heart_coastsun | I ♥ OUC | 西广场上的合影点。白色字母背后是综合体入口。
+a/row | 树影与门廊 | 从步行道一侧看林荫和台阶。
+""")
+seq('eastface','东门 · 浩海广场','East facade & Haohai square','海大印章与百年年份立在东立面前，竖向石材与海景窗朝向黄海展开。',"""
+a/crest | 从浩海广场回望 | 百年纪念装置、东侧台阶与海景窗落在中轴上。
+h/east | 面海的书窗 | 从东面看纵向窗间墙和中央的通高玻璃。
+a/bank_oceanam | 海风里的广场 | 从侧面看广场、行人和综合体长窗。
+a/seals_oceanam | 1924 · 2024 | 靠近红色印章，看纪念装置与铺地之间的投影。
+a/steps_oceanam | 从东阶出发 | 雨棚下的阴影越过石阶，海岸在中轴尽头。
+a/long | 海天一线 | 视线从屋顶高度沿中轴一直越过校门。
+""")
+seq('eastgate','校门与旗阵','The east gate','沿中轴离开综合体，在东门与旗阵之间回望建筑与山脊。',"""
+a/facade | 东门正面 | 低矮的门岗分列两边，石质题名墙留在中间。
+a/silk | 旗帜与远山 | 透过旗杆之间的空隙回望学习综合体。
+a/gateletter_oceanam | 中国海洋大学 | 侧光在石材和红色校名之间留下窄窄的阴影。
+""")
+book('hub','综合体室内','Learning complex · Interior','从大厅仰望木舟，循连桥入内，再走到面向黄海的阅览席。')
 seq('atrium','中庭仰望','The atrium','西侧入口通向一个高敞的中庭。走到舟底，头顶的木肋一层层向外张开，三角形天窗把阳光送到大厅地面。',"""
 h/hull | 创想之舟 | 从大厅正中抬头。舟底、两层连桥与天窗落在同一条视线上。
 h/high | 舟首与天光 | 升到回廊的高度，悬索在三角网格前显出细密的线条。
@@ -88,31 +109,6 @@ i/sunlit | 桌面上的晨光 | 桌沿之上，灯罩的弧线与玻璃外的水
 mi/11_ReadingBay | 走近海景窗 | 推过书架和环灯，穿过玻璃看灵山岛。
 i/ocean | 窗前 | 视点移向玻璃栏板，桌椅和中轴远景逐渐重叠。
 a/study | 面朝黄海 | 越过窗框，视线沿校园中轴一直抵达远处的灵山岛。
-""")
-seq('portal','东西两面','Two elevations','西立面以层层内收的门框迎接来人，东立面将竖向石材与海景窗并置。',"""
-h/gate | 海之门 | 从大台阶前正看西入口，门框一层层退向玻璃幕墙。
-h/threshold | 门下仰望 | 侧面观察门框进深和雨棚，路灯与停放的车辆给出尺度。
-h/east | 面海的书窗 | 从东面看纵向窗间墙和中央的通高玻璃。
-a/letterbox | 从西广场望去 | 红心与白色字母在前，综合体的西门框出天光。
-a/crest | 从浩海广场回望 | 百年纪念装置、东侧台阶与海景窗落在中轴上。
-""")
-book('axis','东西中轴','Campus axis','从西广场穿过学习综合体，经过浩海广场，在东门回望。')
-seq('west','西广场','West square','沿着广场走向海之门，红心、树影和层叠门框先后占满视野。',"""
-a/heart_coastsun | I ♥ OUC | 西广场上的合影点。白色字母背后是综合体入口。
-a/row | 树影与门廊 | 从步行道一侧看林荫和台阶。
-a/letterbox | 广场中轴 | 穿过红心与字母装置望向海之门。
-""")
-seq('square','浩海广场','Haohai square','海大印章和两组年份立在东立面前。台阶的另一端朝向黄海。',"""
-a/bank_oceanam | 海风里的广场 | 从侧面看广场、行人和综合体长窗。
-a/seals_oceanam | 1924 · 2024 | 靠近红色印章，看纪念装置与铺地之间的投影。
-a/crest | 东侧中轴 | 从远处看装置与建筑立面之间的尺度。
-a/steps_oceanam | 从东阶出发 | 雨棚下的阴影越过石阶，海岸在中轴尽头。
-a/long | 海天一线 | 视线从屋顶高度沿中轴一直越过校门。
-""")
-seq('eastgate','校门与旗阵','The east gate','离开综合体，回看建筑和山脊。',"""
-a/silk | 旗帜与远山 | 透过旗杆之间的空隙回望学习综合体。
-a/facade | 东门正面 | 低矮的门岗分列两边，石质题名墙留在中间。
-a/gateletter_oceanam | 中国海洋大学 | 侧光在石材和红色校名之间留下窄窄的阴影。
 """)
 book('east','东区学院','East campus','从海德楼走进信息楼群，再向智慧海洋大楼的临海一侧转去。楼群部分细节依据公开设计图推定。')
 seq('haide','海德楼与交叉学科楼','Courtyards','银灰挂板、深色窗带与沿街树列形成不同尺度的边界。',"""

@@ -37,7 +37,7 @@ def plate(p):
         assert ffmpeg,'Need ffmpeg to generate a new preview'
         tmp=short.with_suffix('.'+str(os.getpid())+'.tmp.jpg')
         # Only make a small display proxy. Do not alter the source pixels, crop, grade or sharpen.
-        maxsize=1920 if p['id'] in ('h-hull','h-high','h-loft','i-tall','i-wide') else 1344
+        maxsize=1920 if p['id'] in ('a-letterbox','a-crest','h-gate','h-east','h-hull','h-high','h-loft','i-tall','i-wide') else 1344
         factor=min(maxsize/max(w,h),1.)
         tw,th=round(factor*w/2)*2,round(factor*h/2)*2
         cmd=[str(ffmpeg),'-v','error','-nostdin','-threads','3','-y']
@@ -98,7 +98,7 @@ def publish(dry=False):
     js=(D/'folio.js').read_text('utf8')
     html=template.replace('/*STYLES*/',styles).replace('/*CODE*/',js).replace('/*BOOT*/',text)
     required=[p for b in data['books'] for c in b['chapters'] for p in c['photos']]
-    cover=next(p for p in required if p['id']=='h-hull')
+    cover=data['books'][0]['chapters'][0]['photos'][0]
     html=embed_art(html.replace('@@COVER@@',cover['thumb']))
     assert '/*BOOT*/' not in html and '@@COVER@@' not in html
     # The older one-page edition still reads window.albums until the reader reloads it.
