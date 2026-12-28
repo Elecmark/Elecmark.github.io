@@ -18,6 +18,10 @@ def proof(mode):
         ids={'h-info','i-spine'}
     if mode=='viewer':
         after='document.querySelector("[data-view=a-letterbox]").click()'
+    if mode=='hubviewer':
+        ids={'h-hull','h-high','j-bowl','j-window'}
+        page=page.replace('jump(true)',"render(byBook('hub'))")
+        after='document.querySelector("[data-view=j-window]").click();if(document.getElementById("close").getBoundingClientRect().right>innerWidth+1)throw Error("close button clipped!");console.log("hubviewer OK",document.getElementById("viewer").getBoundingClientRect().width,document.getElementById("close").getBoundingClientRect().right,innerWidth)'
     if mode=='footer':
         css='header,.navline,main{display:none}footer.sea{margin-top:0}'
     if mode=='hub':

@@ -287,9 +287,49 @@ function onClick(e){
   if(!btn)return
   openViewer(btn.dataset.view)
 }
+let zoomLevel=1
+function applyZoom(level,anchor){
+  const img=stage.querySelector('img'),p=items[index]
+  const nw=img&&(img.naturalWidth||(p&&p.w))||0,nh=img&&(img.naturalHeight||(p&&p.h))||0
+  if(!img||!nw||!nh)return
+  const box=stage.getBoundingClientRect()
+  const pad=24
+  const fitScale=Math.min((box.width-pad)/nw,(box.height-pad)/nh)
+  const fitW=nw*fitScale
+  const fitH=nh*fitScale
+  const clamped=Math.max(1,Math.min(4,level))
+  const prevZoom=zoomLevel
+  const prevW=img.getBoundingClientRect().width||fitW
+  const prevH=img.getBoundingClientRect().height||fitH
+  const prevRect=img.getBoundingClientRect()
+  zoomLevel=clamped
+  if(clamped<=1.01){
+    zoomLevel=1
+    stage.classList.remove('magnify','holding')
+    img.style.width='';img.style.height=''
+    $('scale').textContent='1 : 1'
+    stage.scrollTo(0,0)
+    return
+  }
+  const targetW=Math.round(fitW*clamped)
+  const targetH=Math.round(fitH*clamped)
+  let relX=0.5,relY=0.5,clientX=box.left+box.width/2,clientY=box.top+box.height/2
+  if(anchor&&Number.isFinite(anchor.clientX)){
+    clientX=anchor.clientX;clientY=anchor.clientY
+    relX=Math.max(0,Math.min(1,(clientX-prevRect.left)/prevW))
+    relY=Math.max(0,Math.min(1,(clientY-prevRect.top)/prevH))
+  }
+  stage.classList.add('magnify')
+  img.style.width=targetW+'px'
+  img.style.height=targetH+'px'
+  $('scale').textContent=Math.round(clamped*100)+'%'
+  const viewX=clientX-box.left,viewY=clientY-box.top
+  stage.scrollTo(Math.max(0,relX*targetW-viewX),Math.max(0,relY*targetH-viewY))
+}
 function show(direction){
   index=(index+direction+items.length)%items.length
   const p=items[index]
+  zoomLevel=1
   stage.className=''
   stage.replaceChildren()
   $('progress').textContent=two(index+1)+' / '+two(items.length)
@@ -311,26 +351,35 @@ function show(direction){
     const img=new Image()
     img.alt=p.title;img.draggable=false;img.src=p.thumb
     stage.append(img)
-    const original=new Image()
-    original.onload=()=>{if(img.isConnected)img.src=p.src}
-    original.onerror=()=>{if(img.isConnected)$('technical').textContent=verTag(p.version)+' · 仅预览'}
-    original.src=p.src
+    if(p.src&&p.src!==p.thumb){
+      const original=new Image()
+      original.onload=()=>{if(img.isConnected)img.src=p.src}
+      original.onerror=()=>{if(img.isConnected)$('technical').textContent=verTag(p.version)+' · 仅预览'}
+      original.src=p.src
+    }
   }
   stage.scrollTo(0,0)
 }
 function zoom(e){
-  const img=stage.querySelector('img')
-  if(!img)return
-  const box=stage.getBoundingClientRect(),z=stage.classList.toggle('magnify')
-  $('scale').textContent=z?'适应':'1 : 1'
-  if(!z){stage.scrollTo(0,0);return}
-  let x=box.width/2,y=box.height/2
-  if(e&&e.target===img){x=e.clientX-box.left;y=e.clientY-box.top}
-  const s=Math.min(box.width/img.naturalWidth,box.height/img.naturalHeight)
-  stage.scrollTo(img.naturalWidth/2+(x-box.width/2)/s-x,img.naturalHeight/2+(y-box.height/2)/s-y)
+  const img=stage.querySelector('img'),p=items[index]
+  const nw=img&&(img.naturalWidth||(p&&p.w))||0,nh=img&&(img.naturalHeight||(p&&p.h))||0
+  if(!img||!nw||!nh)return
+  if(zoomLevel>1.01){applyZoom(1);return}
+  const box=stage.getBoundingClientRect()
+  const fitScale=Math.min((box.width-24)/nw,(box.height-24)/nh)
+  const target=Math.max(2,Math.min(4,1/Math.max(fitScale,0.25)))
+  applyZoom(target,e)
 }
+stage.addEventListener('wheel',e=>{
+  const img=stage.querySelector('img')
+  if(!img||!img.naturalWidth)return
+  e.preventDefault()
+  const factor=e.deltaY<0?1.25:0.8
+  applyZoom(zoomLevel*factor,e)
+},{passive:false})
 let origin=null
 stage.addEventListener('pointerdown',e=>{
+  if(e.target===stage&&zoomLevel<=1.01){viewer.close();return}
   if(e.target.tagName!=='IMG')return
   origin={id:e.pointerId,x:e.clientX,y:e.clientY,l:stage.scrollLeft,t:stage.scrollTop}
   stage.setPointerCapture(e.pointerId)
@@ -348,7 +397,7 @@ stage.addEventListener('pointerup',e=>{
   else if(!stage.classList.contains('magnify')&&Math.abs(d)>54&&Math.abs(d)>1.3*Math.abs(h))show(d>0?-1:1)
 })
 stage.addEventListener('pointercancel',()=>{origin=null;stage.classList.remove('holding')})
-$('scale').onclick=zoom
+$('scale').onclick=()=>zoom()
 $('prev').onclick=()=>show(-1)
 $('next').onclick=()=>show(1)
 $('close').onclick=()=>viewer.close()
